@@ -1,47 +1,29 @@
-# Autonomous bootstrap handoff
+# Autonomous bootstrap handoff - SUPERSEDED
 
 Date: 2026-12-06
+Status: superseded by `docs/MASTER_PLAN.md` and `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
 
-## Mission
+## Do not execute this handoff
 
-Build Boardwalk Bets into a finished private Android casino adventure for the owner's mother. The game should feel joyful, generous, readable, and easy to use. Original slot play is the main attraction.
+This historical handoff incorrectly directs an Android-first Godot vertical slice. It is retained only to show the earlier planning state.
 
-## Nonnegotiable outcomes
+The current locked path is:
 
-- Personally installable and updateable Android build.
-- At least 10 distinct slot themes.
-- Large, clear tablet controls.
-- Local saves that survive interruption and signed updates.
-- No real-money systems, ads, purchases, payment UI, or public-release dependency.
-- No copied game assets, branding, sounds, writing, or proprietary layouts.
-- No runtime dependency on the development ecosystem.
+- website first;
+- cached offline website play;
+- versioned save export/import;
+- at least 10 themes and approximately 20 distinct playable cabinets;
+- Android packaging around 20+ cabinets after save migration, signed-update, compatibility, and target-tablet validation;
+- engine/stack chosen only after documented compatibility checks;
+- six core cabinet families and 30 core bonus tiers preserved;
+- named themes and owner-designed reward/story mechanics preserved;
+- AI fills gaps rather than replacing established decisions.
 
-## Authority
+## Current execution sources
 
-Proceed autonomously on reversible technical and creative work. Invent the campaign and supporting content from the master plan. Choose the simplest good solution when alternatives are close. Record meaningful decisions rather than asking routine questions.
+1. `docs/MASTER_PLAN.md`
+2. `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`
+3. `AGENTS.md`
+4. `docs/DECISIONS.md`
 
-Stop only for spending, secrets, destructive data changes, deployment/public release, or a contradiction that materially changes the recipient experience.
-
-## First build target
-
-Create a Godot Android vertical slice with:
-
-- one small explorable casino area;
-- two substantially different original slot themes;
-- approach-to-cabinet and return-to-world flow;
-- touch movement and large cabinet controls;
-- committed outcomes and exactly-once settlement;
-- local save/continue;
-- one energetic multi-stage bonus;
-- basic offline probability simulation;
-- installable signed development build for the target tablet.
-
-Then perform one proportionate end-of-session verification pass. Do not run GitHub Actions.
-
-## Ecosystem use
-
-Use Storage Index for context, Oracle for implementation knowledge, Evolution Chamber for visuals, Science Facility for reviewed media/manifests, Dark Swarm for bounded research, Patch Probe for deterministic approved changes, Spawning Pool / Arbiter for controlled sensitive relationships, and Observatory for usage visibility. Respect each repository's ownership boundary and current contract.
-
-## Success signal
-
-The owner can install the slice on the tablet, walk to a machine, play repeatedly, trigger a satisfying bonus, close and reopen the app without losing or duplicating progress, and understand every major control without instruction.
+No agent should use this historical handoff as implementation authority.
