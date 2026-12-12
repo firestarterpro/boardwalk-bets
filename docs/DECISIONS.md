@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-12: retain native web for the website build
+
+The comparison in `docs/WEBSITE_STACK.md` records the website choice and remaining Android questions. Local browser evidence covers the offline shell, recovery, responsive cabinet controls, and playable world loop. The stack choice is scoped to the website. A signed app, tablet validation, final art approval, and private deployment remain separate acceptance work.
+
 ## 2026-12-11: begin website implementation autonomously
 
 The owner clarified that compatibility and vertical-slice milestones are engineering gates, not approval gates. Continue implementation through ordinary repairs and validation, using replaceable art placeholders. Pause only at the already documented consequential boundaries.

@@ -106,9 +106,56 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   assert.throws(() => game.settleRound(oldTab), /saved game changed/);
   assert.equal(oldTab.pendingRound.id,grandRound.id);
   assert.equal(storage.loadSave().credits,newTab.credits);
-  const cabinets = ['harbor','starboard','mission','signal','sunday','starlight'];
-  for (const cabinetId of cabinets) assert.ok(game.CABINETS[cabinetId], cabinetId + ' cabinet is playable');
-  process.stdout.write(JSON.stringify(Object.fromEntries(cabinets.map(id=>[id,game.simulate(id,100000,10)]))));
+  const content = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/content.js')).href)});
+  const cabinets = Object.keys(game.CABINETS);
+  assert.equal(cabinets.length, 20);
+  assert.equal(new Set(Object.values(game.BOARDS).flatMap(board => board.machines.map(machine => machine.placementId))).size, 20);
+  for (const [id, tiers] of Object.entries(content.CORE_FEATURES)) {
+    let walk = storage.emptySave();
+    for (let tier = 0; tier < tiers.length; tier++) {
+      walk.bonuses[id].charge = 3;
+      const round = game.makeRound(walk,id,10,tier + 1);
+      game.commitRound(walk,round);
+      const resumed = storage.loadSave();
+      game.settleRound(resumed);
+      const prize = resumed.bonuses[id].pendingPrize;
+      assert.equal(prize.title,tiers[tier][0]);
+      const choice = prize.options.findIndex(option => option.effect);
+      const result = game.revealBonus(resumed,id,choice);
+      assert.equal(result.effect,tiers[tier][3]);
+      assert.equal(game.revealBonus(resumed,id,choice),null);
+      if (result.effect === 'ticket') assert.ok(resumed.tickets > 0);
+      else assert.equal(resumed.cabinets[id].modifier,result.effect);
+      walk = resumed;
+    }
+    assert.equal(walk.bonuses[id].tier,5);
+  }
+  for (const path of ['active','passive']) {
+    const story = storage.emptySave();
+    story.credits = 0;
+    story.storyPoints = 30;
+    for (const scene of content.STORY) {
+      assert.equal(game.completeStory(story,scene.id,path),true);
+      assert.equal(game.completeStory(story,scene.id,path),false);
+    }
+    assert.equal(game.nextStory(story),null);
+    assert.equal(story.credits,0);
+  }
+  for (const id of cabinets) for (const grid of Object.values(game.GRIDS)) {
+    const player = storage.emptySave();
+    player.tickets = 1;
+    player.cabinets[id] = {nextSequence:1,bet:10,grid:grid.id};
+    const round = game.makeRound(player,id,10,1,true);
+    assert.equal(round.reels.length,grid.columns);
+    assert.ok(round.reels.every(column => column.length === grid.rows));
+    assert.equal(round.reels[1][Math.floor(grid.rows / 2)],'✦');
+    game.commitRound(player,round);
+    assert.equal(player.tickets,0);
+    game.settleRound(player);
+    const stats = game.simulate(id,10000,10,'easy','virtual',grid.id);
+    assert.ok(Number.isFinite(stats.returnRate));
+  }
+  process.stdout.write('Verified all 20 cabinets on three grids, 30 bonus choices, both zero-credit story paths, save migration, and award recovery.');
 `], { encoding: 'utf8' });
 rmSync(scratch, { recursive: true, force: true });
 if (output.status !== 0) { process.stderr.write(output.stderr); process.exit(output.status ?? 1); }

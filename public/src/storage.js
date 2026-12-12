@@ -1,8 +1,8 @@
-import { CABINET_RULES } from './content.js';
+import { BONUS_EFFECTS, CABINET_RULES, CORE_FEATURES, EXPANSION_CABINETS, STORY } from './content.js';
 
 export const SAVE_KEY = 'boardwalk-bets-save';
 export const SAVE_VERSION = 2;
-const CABINET_IDS = ['harbor','starboard','mission','signal','sunday','starlight'];
+const CABINET_IDS = [...Object.keys(CORE_FEATURES), ...Object.keys(EXPANSION_CABINETS)];
 const emptyBonus = () => ({ charge:0, tier:0, streak:0, pendingPrize:null });
 const snapshots = new WeakMap();
 const legacyPrizes = [50, 100, 150, 250, 500];
@@ -10,11 +10,11 @@ const grids = Object.fromEntries(CABINET_RULES.grids.map(grid => [grid.id, grid]
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
-  && ['boardwalk', 'casino', 'corridor'].includes(value.scene)
+  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck'].includes(value.scene)
   && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {
-  return { version: SAVE_VERSION, credits: 500, tickets: 0, storyPoints: 0, location: { scene: 'boardwalk', x: 9, y: 9, facing: 'up' }, returnContext: null, discovered: [], cabinets: {}, pendingRound: null, settledAwards: [], bonuses: Object.fromEntries(CABINET_IDS.map(id=>[id,emptyBonus()])), activities:{wordGamesCompleted:[]}, settings: { reducedMotion: false, sound: false, matchProfile: 'easy', bonusIntensity: 'standard', creditRisk: 'free', portrait: false } };
+  return { version: SAVE_VERSION, credits: 500, tickets: 0, storyPoints: 0, storyPath: [], location: { scene: 'boardwalk', x: 9, y: 9, facing: 'up' }, returnContext: null, discovered: [], cabinets: {}, pendingRound: null, settledAwards: [], bonuses: Object.fromEntries(CABINET_IDS.map(id=>[id,emptyBonus()])), activities:{wordGamesCompleted:[]}, settings: { reducedMotion: false, sound: false, matchProfile: 'easy', bonusIntensity: 'standard', creditRisk: 'free', portrait: false } };
 }
 
 export function validateSave(candidate) {
@@ -25,7 +25,11 @@ export function validateSave(candidate) {
   if (!Number.isSafeInteger(candidate.storyPoints) || candidate.storyPoints < 0 || !Array.isArray(candidate.discovered)) throw new Error('Story or discovery data is invalid.');
   const migrated = structuredClone(candidate);
   migrated.version = SAVE_VERSION;
+  migrated.storyPath ??= [];
+  if (!Array.isArray(migrated.storyPath) || migrated.storyPath.length > STORY.length || !migrated.storyPath.every(path => ['active','passive'].includes(path))) throw new Error('Story choices are invalid.');
   migrated.settings = { ...emptySave().settings, ...migrated.settings };
+  migrated.favorites ??= [];
+  if (!Array.isArray(migrated.favorites) || !migrated.favorites.every(id => CABINET_IDS.includes(id))) throw new Error('Saved favorites are invalid.');
   migrated.activities ??= {wordGamesCompleted:[]};
   if (!Array.isArray(migrated.activities.wordGamesCompleted)) throw new Error('Word activity progress is invalid.');
   for (const id of CABINET_IDS) {
@@ -37,9 +41,11 @@ export function validateSave(candidate) {
       if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || prize.tier !== bonus.tier + 1 || prize.tier > 5 || prize.phase !== 'committed') throw new Error(`Pending bonus for ${id} is invalid.`);
       prize.amount ??= legacyPrizes[prize.tier - 1];
       if (!isCount(prize.amount)) throw new Error(`Pending bonus award for ${id} is invalid.`);
+      if (prize.options !== undefined && (!Array.isArray(prize.options) || prize.options.length !== 2 || typeof prize.title !== 'string' || !prize.options.every(option => isRecord(option) && typeof option.label === 'string' && isCount(option.amount) && (option.effect === undefined || Object.hasOwn(BONUS_EFFECTS, option.effect))))) throw new Error(`Pending bonus choices for ${id} are invalid.`);
     }
     const cabinet = migrated.cabinets[id];
     if (cabinet != null && (!isRecord(cabinet) || !isCount(cabinet.nextSequence) || cabinet.nextSequence < 1 || !isCount(cabinet.bet) || cabinet.bet < 1 || cabinet.bet > 50 || !Object.hasOwn(grids, cabinet.grid ?? 'classic'))) throw new Error(`Cabinet progress for ${id} is invalid.`);
+    if (cabinet?.modifier !== undefined && !['wild','diagonal','double'].includes(cabinet.modifier)) throw new Error(`Cabinet feature for ${id} is invalid.`);
   }
   const round = migrated.pendingRound;
   if (round != null) validateRound(round);
@@ -55,9 +61,16 @@ function validateRound(round) {
   }
   if (!Object.hasOwn(grids, round.grid)) throw new Error('Pending round grid is invalid.');
   const { columns, rows } = grids[round.grid];
-  if (!Array.isArray(round.reels) || round.reels.length !== columns || !round.reels.every(column => Array.isArray(column) && column.length === rows && column.every(symbol => typeof symbol === 'string' && symbol.length <= 16))) throw new Error('Pending reels are invalid.');
   const validCell = cell => Array.isArray(cell) && cell.length === 2 && isCount(cell[0]) && cell[0] < columns && isCount(cell[1]) && cell[1] < rows;
-  if (!Array.isArray(round.winningLines) || !round.winningLines.every(line => Array.isArray(line) && line.length === 3 && line.every(validCell))) throw new Error('Pending winning lines are invalid.');
+  function validateBoard(board) {
+    if (!isRecord(board) || !Array.isArray(board.reels) || board.reels.length !== columns || !board.reels.every(column => Array.isArray(column) && column.length === rows && column.every(symbol => typeof symbol === 'string' && symbol.length <= 16))) throw new Error('Pending reels are invalid.');
+    if (!Array.isArray(board.winningLines) || !board.winningLines.every(line => Array.isArray(line) && line.length === 3 && line.every(validCell))) throw new Error('Pending winning lines are invalid.');
+  }
+  validateBoard(round);
+  if (round.cascade !== undefined) {
+    validateBoard(round.cascade);
+    if (!isCount(round.cascade.amount)) throw new Error('Pending cascade award is invalid.');
+  }
 }
 
 export function loadSave() {

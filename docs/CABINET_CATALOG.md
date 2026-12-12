@@ -9,21 +9,23 @@ This catalog records the website prototype cabinets and keeps the graphics repla
 | `harbor` | Harbor Lights | Boardwalk waterfront | Americana and service | Match three lights horizontally | `harborLights` manifest slots |
 | `starboard` | Starboard Showdown | General sports | General sports | Match three symbols horizontally or diagonally | `starboardShowdown` manifest slots |
 
-Both cabinets offer Classic (3×3), Tower (3×5), and Grand Tower (5×5), with dimensions given as columns × rows. Every distinct matching three-cell line counts once, and overlapping lines can each pay. For example, five identical symbols in a Grand Tower row score three horizontal lines. A diagonal running from top left to bottom right pays in Starboard Showdown. Harbor Lights counts only the horizontal lines on that board. Base payout units are 2, 4, and 8 for one, two, and three lines, plus 2 per line above three, before the selected profile multiplier. These weights and payouts are provisional. The two cabinets still share the prototype bonus rules and need distinct feature mechanics before catalog expansion.
+All 20 cabinets offer Classic (3×3), Tower (3×5), and Grand Tower (5×5), with dimensions given as columns × rows. Each eligible matching triple scores once, including overlapping triples. Five identical symbols in a Grand Tower row score three horizontal triples. A top-left to bottom-right diagonal pays in Starboard Showdown. Harbor Lights counts horizontal triples. The wild substitutes for any ordinary symbol in a line. Scatter awards count across the board, and cascade cabinets refill once from the committed result.
+
+Base line units are 2, 4, and 8 for one, two, and three lines, plus 2 per line above three. Cabinet, grid, and profile scales account for differences in scoring opportunities. Calibration used 10,000 sampled spins per cabinet, grid, and profile at a ten-credit virtual stake. Bonus choices, tickets, and Free Play are outside the calibrated base return.
 
 ## Six family campaign mapping
 
 | Core family | Approved theme direction | Prototype status |
 |---|---|---|
-| 1 | Americana, service, tall ships | Harbor Lights is a placeholder seed |
-| 2 | NASA and space | Not implemented |
-| 3 | AI and technology | Not implemented |
-| 4 | General sports | Starboard Showdown is a placeholder seed |
-| 5 | Dallas Cowboys | Not implemented |
-| 6 | Dolly Parton, country, older stars | Not implemented |
+| 1 | Americana, service, tall ships | Harbor Lights |
+| 2 | NASA and space | Mission Control |
+| 3 | AI and technology | Signal & Spark |
+| 4 | General sports | Starboard Showdown |
+| 5 | Dallas Cowboys | Sunday at Sea |
+| 6 | Dolly Parton, country, older stars | Starlight & Song |
 
-The 30 tier campaign is a master-plan requirement. Prototype tier prizes currently exercise the shared five step mechanics only and are not the campaign content.
+Each core cabinet defines five named reveals with a guaranteed credit route and optional choice effects. Effects include Spin Tickets, a wild, a temporary diagonal pattern, and doubled line awards. The committed choices survive reload. The six story chapters use completed-spin milestones, with separate active and default scenes and a guaranteed transmitter reveal.
 
 ## Expansion runway
 
-The named theme directions for Internet and social trends and movies, music, television and games remain in the master plan. The two additional themes and the path toward at least ten distinct themes and about twenty cabinets remain open content work.
+The four additional themes are Internet/social trends, movies/music/TV/games, seaside gardening, and American road trips. The latter two add nature and roadside nostalgia. Fourteen expansion cabinets across the two floors use combinations of vertical and diagonal lines, wandering wilds, scatters, full-line awards, or a single cascade. Their definitions and the core feature records live in `public/src/content.js`.

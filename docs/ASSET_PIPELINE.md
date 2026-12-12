@@ -11,7 +11,9 @@ node tools/asset-pipeline.mjs stage theme.americana.topper "C:\path\to\approved-
 
 `stage` preserves the supplied source and copies it to `public/assets/production/`. It updates the selected slot’s `src`, `status`, and provenance in `slots.json`. Slot IDs stay stable; the generated filename is derived from the ID.
 
-The command copies files as-is. It does not resize, crop, slice sprite sheets, optimize images, or connect staged artwork to runtime rendering. Compare the actual file with the slot’s target dimensions and focal point, then make runtime integration as a separate change. Do not stage unapproved artwork as final art.
+The command copies files as-is. Compare the actual file with the slot’s target dimensions and focal point before staging. The website reads world art, the walking sheet, cabinet backgrounds, and toppers from the slot manifest. The existing portrait, symbol, and overlay sources remain available for future approved artwork. The walking sheet runtime accepts the supplied reference or an aligned 512×384 production sheet. Keep changing labels and results in the UI.
+
+When releasing changed assets, increment the shell cache version in `public/sw.js`. The service worker stages the manifest and its referenced assets before switching to the new cache.
 
 ## Current supplied references
 

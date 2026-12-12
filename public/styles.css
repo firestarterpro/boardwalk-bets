@@ -43,3 +43,24 @@
   .spin-button { height: 48px; }
   .feature-track { margin-top: 8px; }
 }
+.cabinet-topper { display: block; width: min(360px, 72vw); max-height: 72px; object-fit: contain; margin: 0 auto 6px; }
+.modal-actions { flex-wrap: wrap; }
+.bonus-button:disabled { opacity: .6; cursor: default; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
+@media (max-width: 470px) {
+  .cabinet-top .back-button span { font-size: 10px; }
+  .cabinet-top .icon-button { flex: 0 0 32px; }
+  .grid-choice select { max-width: 105px; }
+}
+.cabinet-art .cabinet-title {
+  position: relative;
+  z-index: 1;
+  padding-inline: 12px;
+  text-shadow: 0 2px 12px #131019;
+}
+.cabinet-art .cabinet-title > p:last-child { color: #eee1c9; }
+.cabinet-art .feature-track { background: #1e1c24; }

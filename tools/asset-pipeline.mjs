@@ -44,7 +44,7 @@ if (command === 'list') {
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   process.stdout.write(`Staged ${slotId} -> ${slot.src}\n`);
   process.stdout.write(`Expected dimensions: ${slot.targetDimensions[0]}x${slot.targetDimensions[1]} (image was copied without resizing).\n`);
-  process.stdout.write('Runtime integration remains a separate change.\n');
+  process.stdout.write('Bump the service-worker cache version when releasing the updated asset set.\n');
 } else {
   help();
 }

@@ -71,7 +71,15 @@ Boardwalk Bets may use the owner's shared development ecosystem while remaining 
 
 ## Run the local website
 
-From this repository folder, run `npm run dev` in PowerShell. Open `http://127.0.0.1:4173/` in a browser. Do not open `public/index.html` directly from disk because browsers block the game modules and offline service worker on `file://` pages.
+Run this from PowerShell and open the URL printed by the server. Leave PowerShell running while you play.
+
+```powershell
+node 'C:\Templar Archives\Boardwalk Bets\tools\serve.mjs'
+```
+
+Walk north from the boardwalk to board the ship. The corridor connects Seafarer Casino and Promenade Casino. Use the journal to continue the six-chapter mystery, revisit discovered destinations, and launch favorite cabinets. Story progress comes from completed spins, including misses in Free Play. Boardwalk Words and Lucky Letter award optional Spin Tickets.
+
+The website has 20 cabinets across 10 themes, 30 core bonus tiers, and three reel grids. Use the save controls to download or import a portable save. Export a save before changing the local server port, because browser storage is scoped to the exact address and port.
 
 1. Read `AGENTS.md`.
 2. Read `docs/MASTER_PLAN.md`.
