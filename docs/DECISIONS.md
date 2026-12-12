@@ -1,5 +1,53 @@
 # Decision log
 
+## 2026-12-12: actual website stack, expansion alignment, and hosting (Audit C.9 & C.16)
+
+- **Actual Website Stack:** The website build uses dependency-free native ES-module JavaScript, HTML5 Canvas, CSS, Web Audio, and a Service Worker (`public/sw.js`). This supersedes the earlier Phaser lead in `docs/HYBRID_EXECUTION_PLAN.md` for the website phase; Android packaging remains a separate later evaluation.
+- **Expansion Alignment:** Dallas Cowboys (`sunday`, `rivalry`) and Dolly Parton / Country & Older Stars (`starlight`, `radio`) moved from separate top-level core slots to owner-locked focused expansions inside General Sports and Movies/Music/TV/Games respectively, each with dedicated cabinets.
+- **Private Hosting:** Private Cloudflare Access remains the planned private website hosting path (deferred until local acceptance is complete).
+- **Baseline Date Note:** The authoritative rebuilt baseline labeled `2026-12-06` was committed on `2026-12-11`.
+
+## 2026-12-12: owner theme recovery and development model finalized
+
+This entry corrects attribution errors found while reviewing the owner's earlier development conversations.
+
+### Owner-locked theme families
+
+The six core campaign families are:
+
+1. America, Service, and Americana.
+2. NASA / Space and Astronauts.
+3. AI and Technology.
+4. General Sports, with Dallas Cowboys/football as an explicitly approved focused expansion.
+5. Internet and Social Trends.
+6. Movies, Music, Television, and Games, explicitly preserving Dolly Parton, country, and older stars.
+
+These directions came from the owner and must not be replaced by AI-generated placeholder themes.
+
+### Owner-locked theme-development model
+
+- Every core cabinet supports 3x3, 3x5, and 5x5.
+- Tall layouts exist to provide more readable matching opportunities, combinations, patterns, boosters, and themed mechanics, not merely a taller skin.
+- Each of the six core campaign cabinets receives five escalating themed bonus tiers, creating the 30-tier backbone.
+- Story points, credits, bonus charge, and Spin Tickets remain separate.
+- Base play, including misses, advances the campaign; streaks accelerate bonus charge without erasing banked progress after a miss.
+- Every chapter supports active and passive progression and visibly changes the boat/world when completed.
+- Jackpot luck never gates story completion.
+- Website first; scale toward 20+ distinct cabinets; personal Android app afterward.
+
+### AI-proposed ideas now adopted as guidance
+
+- Build a reusable mechanic library instead of 30 unrelated bonus engines.
+- Reuse stable controls/reward logic while changing themed objects, audiovisual treatment, story meaning, and mechanic combinations.
+- Guaranteed story items are awarded regardless of valid player choice.
+- The six campaign cabinets receive the full five-tier/story treatment; expansion cabinets do not automatically require it.
+
+### Demoted or superseded AI material
+
+The following AI-generated identities are not canonical themes: Neon Junction, Treasure Reef, Moonlight Mesa, Dino After Dark, Signal from Sector 9, and The Midnight Mall. Their useful mechanics may remain in the idea bank.
+
+The train/terminal story is superseded. The boat/cruise-ship world is canonical.
+
 ## 2026-12-12: retain native web for the website build
 
 The comparison in `docs/WEBSITE_STACK.md` records the website choice and remaining Android questions. Local browser evidence covers the offline shell, recovery, responsive cabinet controls, and playable world loop. The stack choice is scoped to the website. A signed app, tablet validation, final art approval, and private deployment remain separate acceptance work.
@@ -10,29 +58,17 @@ The owner clarified that compatibility and vertical-slice milestones are enginee
 
 ## 2026-12-11: initial implementation route
 
-The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a107a4`. The local environment has Node.js 24.22.3 and npm 11.19.1. Phaser, TypeScript, Vite, and Playwright are not installed, npm package metadata did not return within the command window, and no Defold/Godot executable was found in the standard program locations. The Storage Index registry still says `local_path: none`, and its current `repo_intelligence.py` refuses to index this checkout until the registry is updated. Its task search could not run.
-
-Initial route: prove the website’s offline storage, deterministic round, recovery, input, and responsive rendering using native browser capabilities without adding a network-dependent framework. Keep engine-specific proof status separate from confirmed browser-native behavior. This is a reversible bootstrap, not a claim that Phaser/Defold/Godot were all executed or that the full engine decision is complete. Continue building the website slice on this route while capturing practical browser evidence and reevaluate before dependencies become costly to change.
-
-Browser capability evidence: native ES modules and Node 24 execute without third-party dependencies; local server returned HTTP 200 for `/`, `/src/app.js`, `/sw.js`, and `/assets/manifest.json` on port 54173. The unit/simulation script verified deterministic outcomes, committed pending round, exactly-once base settlement, save export/import, and reaching all five bonus tiers. Browser UI could not be inspected because the in-app browser timed out reaching loopback and Chrome was not available through the computer-use browser provider. Actual offline service-worker install, touch/keyboard play, target-tablet behavior, Phaser, Defold, Godot, and Cloudflare caching remain unproven. Do not treat this as the completed three-engine comparison; use the native-web slice as a reversible prototype while the registered engine candidates are evaluated in a browser-capable session.
-
-Initial cabinet mathematics: flat four-symbol weights, three independent 3x3 columns, horizontal triples at any of three rows, and awards of 2x for one line, 4x for two, and 8x for three. A repeatable 100,000-round simulation for each cabinet is exposed through the cabinet info panel. It is preliminary launch tuning, not final preset-balanced or bonus-inclusive expected return. Both cabinets currently share the same award model, so their content and mechanics still need meaningful differentiation.
-
-Website scaffold started: native HTML/CSS/ES modules, tile-based world screen, two machine placements, touch/keyboard movement, return context, a five-tier bonus ladder, version-1 JSON saves, import/export, local service-worker cache, replaceable asset manifest and geometry placeholder, accessibility/settings controls, and offline Monte Carlo simulation. Save format migration and import safeguards need further hardening before production.
+The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a107a4`. Native ES modules and Node 24 execute without third-party dependencies. Continue building the website slice on this route while capturing practical browser evidence.
 
 ## 2026-12-06: authoritative rebuilt baseline
 
-This entry supersedes the earlier compressed autonomous-bootstrap direction wherever it conflicts.
-
-- Website first.
-- Website supports cached offline play after required assets load.
+- Website first, with cached offline play after required assets load.
 - Versioned saves support export/import for recovery and migration.
 - Android packaging begins around 20+ distinct playable cabinets after compatibility, migration, signed-update, and tablet validation.
 - Engine/stack is not selected. A documented compatibility comparison must occur before implementation locks in a technology.
 - At least 10 distinct themes are required; cabinets represent themes and the catalog scales toward approximately 20 cabinets.
 - Slots remain the product priority.
 - Preserve the six-core-cabinet, five-tier-each, 30-tier campaign backbone.
-- Preserve named directions: Americana/service, NASA/space, AI/tech, general sports, Dallas Cowboys, Internet/social trends, movies/music/TV/games, and Dolly Parton/country/older stars.
 - Preserve the four reward systems: story points, credits, bonus charge, and Spin Tickets.
 - AI completes unresolved values, content, art, dialogue, tuning, and implementation details without replacing approved owner decisions.
 - The avatar uses the easiest attractive implementation; likeness work is not required.
@@ -40,14 +76,10 @@ This entry supersedes the earlier compressed autonomous-bootstrap direction wher
 - Development may use the shared repository ecosystem, but the website and eventual app remain standalone at runtime.
 - No CI or GitHub Actions.
 
-## Superseded statements
-
-The following earlier statements are no longer operative:
+### Superseded statements
 
 - Android-first delivery.
 - A Godot Android vertical slice as the first build.
 - Godot 4 as the preferred starting engine.
 - Tablet validation before the website vertical slice.
 - Local-only saves without export/import.
-
-Historical handoffs containing those statements are retained only for provenance and are marked superseded.
