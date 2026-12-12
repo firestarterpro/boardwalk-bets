@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12232a">
+  <meta name="description" content="A cozy boardwalk casino adventure.">
+  <title>Boardwalk Bets</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="app-loading">
+  
+  <main class="game-shell">
+    <p id="startup-error" class="startup-error hidden" role="alert"></p>
+    <header class="topbar">
+      <a class="brand" href="#world" aria-label="Boardwalk Bets home"><span class="brand-mark">B</span><span>BOARDWALK <b>BETS</b></span></a>
+      <div class="wallet" aria-live="polite"><span>Credits</span><strong id="credits">0</strong><span class="wallet-divider"></span><span>Tickets</span><strong id="tickets">0</strong></div>
+      <div class="top-actions"><button id="save-export" class="quiet-button">Save</button><label class="quiet-button import-button">Load<input id="save-import" type="file" accept="application/json,.json"></label><button id="settings" class="icon-button" aria-label="Settings">⚙</button></div>
+    </header>
+    <section id="world-screen" class="world-screen hidden" aria-label="Boardwalk">
+      <div class="scene-heading"><div><p class="eyebrow" id="venue-label">THE ATLANTIC BOARDWALK</p><h1 id="scene-title">The Boardwalk</h1></div><div class="scene-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span id="control-hint">Walk east along the pier. Press Enter at the casino door.</span></div></div>
+      <div class="world-frame"><canvas id="world-canvas" aria-label="Boardwalk world. Use arrow keys or WASD to move, and Enter to interact."></canvas><div id="world-prompt" class="world-prompt" aria-live="polite"></div><div class="touch-pad" aria-label="Touch movement"><button data-move="up" aria-label="Move up">⌃</button><div><button data-move="left" aria-label="Move left">‹</button><button data-move="down" aria-label="Move down">⌄</button><button data-move="right" aria-label="Move right">›</button></div></div><button id="interact-button" class="interact-button hidden">Interact <kbd>↵</kbd></button></div>
+      <footer class="world-footer"><span class="status-dot"></span><span id="save-status">Your adventure is saved on this device</span><button id="journal-open" class="footer-link">Journal <span>↗</span></button></footer>
+    </section>
+    <section id="cabinet-screen" class="cabinet-screen hidden" aria-label="Slot cabinet"><div class="cabinet-top"><button id="leave-cabinet" class="back-button">← <span>Back to the floor</span></button><div class="round-label" id="round-label">FREE PLAY</div><button id="cabinet-info" class="icon-button" aria-label="Game details">ⓘ</button><button id="sound-toggle" class="icon-button" aria-label="Toggle sound">♪</button></div><div id="cabinet-art" class="cabinet-art"><div class="cabinet-title"><p class="eyebrow" id="cabinet-kicker">BOARDWALK CLASSIC</p><h1 id="cabinet-title">Harbor Lights</h1><p id="cabinet-subtitle">The lights of home shine brightest.</p></div><div class="reel-stage"><div id="reel-window" class="reel-window" aria-label="Slot reels"><div class="reel-column"></div><div class="reel-column"></div><div class="reel-column"></div></div><div id="win-message" class="win-message" aria-live="polite"></div></div><div class="cabinet-controls"><div class="stake-control"><span>BET</span><button id="bet-down" aria-label="Lower bet">−</button><strong id="bet-value">10</strong><button id="bet-up" aria-label="Raise bet">+</button></div><button id="spin" class="spin-button">SPIN <span>↻</span></button><div class="cabinet-balance"><span>YOUR CREDITS</span><strong id="cabinet-credits">0</strong></div></div><div class="feature-track"><div><span class="feature-icon">✦</span><span>Bonus trail</span></div><div id="bonus-pips" class="bonus-pips" aria-label="Bonus tier progress"></div><span id="bonus-caption">5 tiers to discover</span><button id="resolve-bonus" class="bonus-button hidden">Reveal prize</button></div></div><p class="cabinet-disclaimer">Just for fun · No purchases · No cash value</p></section>
+    <section id="modal-layer" class="modal-layer hidden" aria-modal="true" role="dialog" aria-labelledby="modal-title"><article class="modal-card"><button id="modal-close" class="modal-close" aria-label="Close">×</button><p class="eyebrow" id="modal-kicker">BOARDWALK BETS</p><h2 id="modal-title"></h2><div id="modal-content"></div><div id="modal-actions" class="modal-actions"></div></article></section>
+  </main>
+  <script type="module" src="./src/startup.js"></script>
+</body>
+</html>
+

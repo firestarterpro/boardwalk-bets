@@ -1,5 +1,21 @@
 # Decision log
 
+## 2026-12-11: begin website implementation autonomously
+
+The owner clarified that compatibility and vertical-slice milestones are engineering gates, not approval gates. Continue implementation through ordinary repairs and validation, using replaceable art placeholders. Pause only at the already documented consequential boundaries.
+
+## 2026-12-11: initial implementation route
+
+The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a107a4`. The local environment has Node.js 24.22.3 and npm 11.19.1. Phaser, TypeScript, Vite, and Playwright are not installed, npm package metadata did not return within the command window, and no Defold/Godot executable was found in the standard program locations. The Storage Index registry still says `local_path: none`, and its current `repo_intelligence.py` refuses to index this checkout until the registry is updated. Its task search could not run.
+
+Initial route: prove the website’s offline storage, deterministic round, recovery, input, and responsive rendering using native browser capabilities without adding a network-dependent framework. Keep engine-specific proof status separate from confirmed browser-native behavior. This is a reversible bootstrap, not a claim that Phaser/Defold/Godot were all executed or that the full engine decision is complete. Continue building the website slice on this route while capturing practical browser evidence and reevaluate before dependencies become costly to change.
+
+Browser capability evidence: native ES modules and Node 24 execute without third-party dependencies; local server returned HTTP 200 for `/`, `/src/app.js`, `/sw.js`, and `/assets/manifest.json` on port 54173. The unit/simulation script verified deterministic outcomes, committed pending round, exactly-once base settlement, save export/import, and reaching all five bonus tiers. Browser UI could not be inspected because the in-app browser timed out reaching loopback and Chrome was not available through the computer-use browser provider. Actual offline service-worker install, touch/keyboard play, target-tablet behavior, Phaser, Defold, Godot, and Cloudflare caching remain unproven. Do not treat this as the completed three-engine comparison; use the native-web slice as a reversible prototype while the registered engine candidates are evaluated in a browser-capable session.
+
+Initial cabinet mathematics: flat four-symbol weights, three independent 3x3 columns, horizontal triples at any of three rows, and awards of 2x for one line, 4x for two, and 8x for three. A repeatable 100,000-round simulation for each cabinet is exposed through the cabinet info panel. It is preliminary launch tuning, not final preset-balanced or bonus-inclusive expected return. Both cabinets currently share the same award model, so their content and mechanics still need meaningful differentiation.
+
+Website scaffold started: native HTML/CSS/ES modules, tile-based world screen, two machine placements, touch/keyboard movement, return context, a five-tier bonus ladder, version-1 JSON saves, import/export, local service-worker cache, replaceable asset manifest and geometry placeholder, accessibility/settings controls, and offline Monte Carlo simulation. Save format migration and import safeguards need further hardening before production.
+
 ## 2026-12-06: authoritative rebuilt baseline
 
 This entry supersedes the earlier compressed autonomous-bootstrap direction wherever it conflicts.

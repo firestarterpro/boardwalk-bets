@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "graphicsContract": {
+    "worldTile": [64, 64],
+    "characterFrame": [64, 96],
+    "characterSheet": [512, 384],
+    "portrait": [512, 512],
+    "worldCabinet": [128, 192],
+    "symbolMaster": [256, 256],
+    "symbolRuntime": [128, 128],
+    "topper": [1024, 192],
+    "themeArt": [512, 512],
+    "bonusOverlay": [1280, 800],
+    "largeBonus": [1024, 1024],
+    "storyArt": [960, 540],
+    "logicalCabinet": [1280, 800],
+    "anchors": ["topper_center", "reel_window", "character_anchor", "bonus_overlay", "primary_control", "story_panel"]
+  },
+  "placeholders": {
+    "world": { "src": "/assets/placeholder-atlas.svg", "currentDimensions": [512, 512], "intendedSlots": [[64, 64], [64, 96], [512, 384]], "focalPoint": "center", "scale": "nearest-neighbor", "variants": ["boardwalk", "casino", "water", "character"], "provenance": "Original geometric placeholder, generated in repository" },
+    "harborLights": { "src": "/assets/placeholder-atlas.svg", "currentDimensions": [512, 512], "intendedSlots": [[512, 512], [1024, 192], [256, 256]], "focalPoint": "center", "scale": "contain", "variants": ["anchor", "lighthouse", "shell", "starfish", "wild", "scatter"], "provenance": "Original geometric placeholder, generated in repository" },
+    "starboardShowdown": { "src": "/assets/placeholder-atlas.svg", "currentDimensions": [512, 512], "intendedSlots": [[512, 512], [1024, 192], [256, 256]], "focalPoint": "center", "scale": "contain", "variants": ["football", "helmet", "trophy", "star", "wild", "scatter"], "provenance": "Original geometric placeholder, generated in repository" },
+    "dialoguePortrait": { "src": null, "targetDimensions": [512, 512], "focalPoint": "center", "scale": "contain", "variants": [], "provenance": "Awaiting approved production artwork" }
+  },
+  "suppliedReferenceArt": {
+    "dockScene": {"src":"/assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg","role":"boardwalk and casino ship scene background","provenance":"Owner supplied 2026-12-11","status":"integrated as scene reference"},
+    "characterPortraits": {"src":"/assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg","role":"tourist, businessman, soccer mom and nurse dialogue portrait reference","provenance":"Owner supplied 2026-12-11","status":"retained as reference sheet"},
+    "walkingSprites": {"src":"/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg","role":"four character directional sprite reference","provenance":"Owner supplied 2026-12-11","status":"retained as reference sheet"},
+    "shipCorridor": {"src":"/assets/reference/1ddd8b64-7a89-430f-8981-1cbd576a3804.jpg","role":"ship corridor scene background","provenance":"Owner supplied 2026-12-11","status":"integrated as scene reference"},
+    "casinoFloor": {"src":"/assets/reference/63db2467-dcfc-47b6-a4a3-7134252c78da.jpg","role":"casino floor and cabinet placement reference","provenance":"Owner supplied 2026-12-11","status":"integrated as scene reference"},
+    "egyptianCabinetPlaceholder": {"src":"/assets/reference/egypt-slot-placeholder.png","role":"replaceable cabinet frame and theme art while reels and controls remain live UI","provenance":"Owner supplied 2026-12-11","status":"integrated as placeholder presentation"}
+  }
+}

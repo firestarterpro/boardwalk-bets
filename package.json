@@ -1,0 +1,11 @@
+{
+  "name": "boardwalk-bets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "check": "node --check public/src/startup.js && node --check public/src/app.js && node --check public/src/game.js && node --check public/src/storage.js && node --check public/sw.js",
+    "simulate": "node tools/simulate.mjs"
+  }
+}

@@ -69,6 +69,10 @@ Boardwalk Bets may use the owner's shared development ecosystem while remaining 
 
 ## Start here
 
+## Run the local website
+
+From this repository folder, run `npm run dev` in PowerShell. Open `http://127.0.0.1:4173/` in a browser. Do not open `public/index.html` directly from disk because browsers block the game modules and offline service worker on `file://` pages.
+
 1. Read `AGENTS.md`.
 2. Read `docs/MASTER_PLAN.md`.
 3. Read `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
