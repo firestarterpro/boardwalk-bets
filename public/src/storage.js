@@ -3,10 +3,12 @@ import { BONUS_EFFECTS, CABINET_RULES, CORE_FEATURES, EXPANSION_CABINETS, STORY 
 export const SAVE_KEY = 'boardwalk-bets-save';
 export const SAVE_VERSION = 2;
 const CABINET_IDS = [...Object.keys(CORE_FEATURES), ...Object.keys(EXPANSION_CABINETS)];
-const emptyBonus = () => ({ charge:0, tier:0, streak:0, pendingPrize:null });
+const emptyBonus = () => ({ charge: 0, tier: 0, streak: 0, pendingPrize: null });
 const snapshots = new WeakMap();
 const legacyPrizes = [50, 100, 150, 250, 500];
 const grids = Object.fromEntries(CABINET_RULES.grids.map(grid => [grid.id, grid]));
+const VALID_MODIFIERS = ['wild', 'stretched_wild', 'section_wild', 'diagonal', 'zigzag', 'double'];
+
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
@@ -14,47 +16,107 @@ const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Numbe
   && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {
-  return { version: SAVE_VERSION, credits: 500, tickets: 0, storyPoints: 0, storyPath: [], location: { scene: 'boardwalk', x: 9, y: 9, facing: 'up' }, returnContext: null, discovered: [], cabinets: {}, pendingRound: null, settledAwards: [], bonuses: Object.fromEntries(CABINET_IDS.map(id=>[id,emptyBonus()])), activities:{wordGamesCompleted:[]}, settings: { reducedMotion: false, sound: false, matchProfile: 'easy', bonusIntensity: 'standard', creditRisk: 'free', portrait: false } };
+  return {
+    version: SAVE_VERSION,
+    credits: 500,
+    tickets: 0,
+    storyPoints: 0,
+    storyPath: [],
+    storyContact: null,
+    location: { scene: 'boardwalk', x: 9, y: 9, facing: 'up' },
+    returnContext: null,
+    discovered: [],
+    favorites: [],
+    cabinets: {},
+    pendingRound: null,
+    settledAwards: [],
+    bonuses: Object.fromEntries(CABINET_IDS.map(id => [id, emptyBonus()])),
+    activities: { wordGamesCompleted: [] },
+    settings: {
+      reducedMotion: false,
+      sound: true,
+      volume: 0.7,
+      matchProfile: 'easy',
+      bonusIntensity: 'standard',
+      creditRisk: 'free',
+      portrait: false,
+    },
+  };
 }
 
 export function validateSave(candidate) {
-  if (!isRecord(candidate) || ![1, SAVE_VERSION].includes(candidate.version)) throw new Error(`Unsupported save version. Expected version 1 or ${SAVE_VERSION}.`);
-  if (!Number.isSafeInteger(candidate.credits) || candidate.credits < 0 || !Number.isSafeInteger(candidate.tickets) || candidate.tickets < 0) throw new Error('Credits or tickets are invalid.');
+  if (!isRecord(candidate) || ![1, SAVE_VERSION].includes(candidate.version)) {
+    throw new Error(`Unsupported save version. Expected version 1 or ${SAVE_VERSION}.`);
+  }
+  if (!Number.isSafeInteger(candidate.credits) || candidate.credits < 0 || !Number.isSafeInteger(candidate.tickets) || candidate.tickets < 0) {
+    throw new Error('Credits or tickets are invalid.');
+  }
   if (!isLocation(candidate.location)) throw new Error('Saved location is invalid.');
-  if (!Array.isArray(candidate.settledAwards) || !candidate.settledAwards.every(id => typeof id === 'string') || !isRecord(candidate.cabinets) || !isRecord(candidate.settings) || !isRecord(candidate.bonuses)) throw new Error('Save structure is incomplete.');
-  if (!Number.isSafeInteger(candidate.storyPoints) || candidate.storyPoints < 0 || !Array.isArray(candidate.discovered)) throw new Error('Story or discovery data is invalid.');
+  if (!Array.isArray(candidate.settledAwards) || !candidate.settledAwards.every(id => typeof id === 'string') || !isRecord(candidate.cabinets) || !isRecord(candidate.settings) || !isRecord(candidate.bonuses)) {
+    throw new Error('Save structure is incomplete.');
+  }
+  if (!Number.isSafeInteger(candidate.storyPoints) || candidate.storyPoints < 0 || !Array.isArray(candidate.discovered)) {
+    throw new Error('Story or discovery data is invalid.');
+  }
   const migrated = structuredClone(candidate);
   migrated.version = SAVE_VERSION;
   migrated.storyPath ??= [];
-  if (!Array.isArray(migrated.storyPath) || migrated.storyPath.length > STORY.length || !migrated.storyPath.every(path => ['active','passive'].includes(path))) throw new Error('Story choices are invalid.');
+  migrated.storyContact ??= null;
+  if (!Array.isArray(migrated.storyPath) || migrated.storyPath.length > STORY.length || !migrated.storyPath.every(path => ['active', 'passive'].includes(path))) {
+    throw new Error('Story choices are invalid.');
+  }
   migrated.settings = { ...emptySave().settings, ...migrated.settings };
+  if (!Number.isFinite(migrated.settings.volume) || migrated.settings.volume < 0 || migrated.settings.volume > 1) {
+    migrated.settings.volume = 0.7;
+  }
   migrated.favorites ??= [];
-  if (!Array.isArray(migrated.favorites) || !migrated.favorites.every(id => CABINET_IDS.includes(id))) throw new Error('Saved favorites are invalid.');
-  migrated.activities ??= {wordGamesCompleted:[]};
-  if (!Array.isArray(migrated.activities.wordGamesCompleted)) throw new Error('Word activity progress is invalid.');
+  if (!Array.isArray(migrated.favorites) || !migrated.favorites.every(id => CABINET_IDS.includes(id))) {
+    throw new Error('Saved favorites are invalid.');
+  }
+  migrated.activities ??= { wordGamesCompleted: [] };
+  if (!Array.isArray(migrated.activities.wordGamesCompleted)) {
+    throw new Error('Word activity progress is invalid.');
+  }
   for (const id of CABINET_IDS) {
     migrated.bonuses[id] ??= emptyBonus();
     const bonus = migrated.bonuses[id];
-    if (!isRecord(bonus) || !isCount(bonus.charge) || bonus.charge > 4 || !isCount(bonus.tier) || bonus.tier > 5 || !isCount(bonus.streak)) throw new Error(`Bonus progress for ${id} is invalid.`);
+    if (!isRecord(bonus) || !isCount(bonus.charge) || bonus.charge > 4 || !isCount(bonus.tier) || bonus.tier > 5 || !isCount(bonus.streak)) {
+      throw new Error(`Bonus progress for ${id} is invalid.`);
+    }
     const prize = bonus.pendingPrize;
     if (prize != null) {
-      if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || prize.tier !== bonus.tier + 1 || prize.tier > 5 || prize.phase !== 'committed') throw new Error(`Pending bonus for ${id} is invalid.`);
+      if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || prize.tier !== bonus.tier + 1 || prize.tier > 5 || prize.phase !== 'committed') {
+        throw new Error(`Pending bonus for ${id} is invalid.`);
+      }
       prize.amount ??= legacyPrizes[prize.tier - 1];
       if (!isCount(prize.amount)) throw new Error(`Pending bonus award for ${id} is invalid.`);
-      if (prize.options !== undefined && (!Array.isArray(prize.options) || prize.options.length !== 2 || typeof prize.title !== 'string' || !prize.options.every(option => isRecord(option) && typeof option.label === 'string' && isCount(option.amount) && (option.effect === undefined || Object.hasOwn(BONUS_EFFECTS, option.effect))))) throw new Error(`Pending bonus choices for ${id} are invalid.`);
+      if (prize.options !== undefined && (!Array.isArray(prize.options) || prize.options.length < 1 || typeof prize.title !== 'string' || !prize.options.every(option => isRecord(option) && typeof option.label === 'string' && isCount(option.amount) && (option.effect === undefined || option.effect === null || Object.hasOwn(BONUS_EFFECTS, option.effect))))) {
+        throw new Error(`Pending bonus choices for ${id} are invalid.`);
+      }
     }
     const cabinet = migrated.cabinets[id];
-    if (cabinet != null && (!isRecord(cabinet) || !isCount(cabinet.nextSequence) || cabinet.nextSequence < 1 || !isCount(cabinet.bet) || cabinet.bet < 1 || cabinet.bet > 50 || !Object.hasOwn(grids, cabinet.grid ?? 'classic'))) throw new Error(`Cabinet progress for ${id} is invalid.`);
-    if (cabinet?.modifier !== undefined && !['wild','diagonal','double'].includes(cabinet.modifier)) throw new Error(`Cabinet feature for ${id} is invalid.`);
+    if (cabinet != null && (!isRecord(cabinet) || !isCount(cabinet.nextSequence) || cabinet.nextSequence < 1 || !isCount(cabinet.bet) || cabinet.bet < 1 || cabinet.bet > 50 || !Object.hasOwn(grids, cabinet.grid ?? 'classic'))) {
+      throw new Error(`Cabinet progress for ${id} is invalid.`);
+    }
+    if (cabinet?.modifier !== undefined && cabinet.modifier !== null && !VALID_MODIFIERS.includes(cabinet.modifier)) {
+      throw new Error(`Cabinet feature for ${id} is invalid.`);
+    }
+    if (cabinet?.placedWildCol !== undefined && cabinet.placedWildCol !== null && (!isCount(cabinet.placedWildCol) || cabinet.placedWildCol > 4)) {
+      throw new Error(`Placed wild column for ${id} is invalid.`);
+    }
   }
   const round = migrated.pendingRound;
   if (round != null) validateRound(round);
-  if (candidate.returnContext != null && (!isLocation(candidate.returnContext) || !CABINET_IDS.includes(candidate.returnContext.cabinetId))) throw new Error('Return context is invalid.');
+  if (candidate.returnContext != null && (!isLocation(candidate.returnContext) || !CABINET_IDS.includes(candidate.returnContext.cabinetId))) {
+    throw new Error('Return context is invalid.');
+  }
   return migrated;
 }
 
 function validateRound(round) {
-  if (!isRecord(round) || !CABINET_IDS.includes(round.cabinetId) || !isCount(round.sequence) || round.sequence < 1 || round.id !== `round-${round.cabinetId}-${round.sequence}` || round.phase !== 'committed' || !isCount(round.bet) || round.bet > 50 || !isCount(round.baseAward)) throw new Error('Pending round is invalid.');
+  if (!isRecord(round) || !CABINET_IDS.includes(round.cabinetId) || !isCount(round.sequence) || round.sequence < 1 || round.id !== `round-${round.cabinetId}-${round.sequence}` || round.phase !== 'committed' || !isCount(round.bet) || round.bet > 50 || !isCount(round.baseAward)) {
+    throw new Error('Pending round is invalid.');
+  }
   if (round.grid === undefined && Array.isArray(round.winningRows) && round.winningRows.every(row => isCount(row) && row < 3)) {
     round.grid = 'classic';
     round.winningLines = round.winningRows.map(row => [[0, row], [1, row], [2, row]]);
@@ -63,11 +125,15 @@ function validateRound(round) {
   const { columns, rows } = grids[round.grid];
   const validCell = cell => Array.isArray(cell) && cell.length === 2 && isCount(cell[0]) && cell[0] < columns && isCount(cell[1]) && cell[1] < rows;
   function validateBoard(board) {
-    if (!isRecord(board) || !Array.isArray(board.reels) || board.reels.length !== columns || !board.reels.every(column => Array.isArray(column) && column.length === rows && column.every(symbol => typeof symbol === 'string' && symbol.length <= 16))) throw new Error('Pending reels are invalid.');
-    if (!Array.isArray(board.winningLines) || !board.winningLines.every(line => Array.isArray(line) && line.length === 3 && line.every(validCell))) throw new Error('Pending winning lines are invalid.');
+    if (!isRecord(board) || !Array.isArray(board.reels) || board.reels.length !== columns || !board.reels.every(column => Array.isArray(column) && column.length === rows && column.every(symbol => typeof symbol === 'string' && symbol.length <= 16))) {
+      throw new Error('Pending reels are invalid.');
+    }
+    if (!Array.isArray(board.winningLines) || !board.winningLines.every(line => Array.isArray(line) && line.length === 3 && line.every(validCell))) {
+      throw new Error('Pending winning lines are invalid.');
+    }
   }
   validateBoard(round);
-  if (round.cascade !== undefined) {
+  if (round.cascade !== undefined && round.cascade !== null) {
     validateBoard(round.cascade);
     if (!isCount(round.cascade.amount)) throw new Error('Pending cascade award is invalid.');
   }

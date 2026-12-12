@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/serve.mjs",
-    "check": "node --check public/src/startup.js && node --check public/src/app.js && node --check public/src/game.js && node --check public/src/storage.js && node --check public/sw.js",
+    "check": "node --check public/src/startup.js && node --check public/src/app.js && node --check public/src/game.js && node --check public/src/storage.js && node --check public/src/content.js && node --check public/src/audio.js && node --check public/src/symbols.js && node --check public/src/bonus-ui.js && node --check public/src/cabinet-ui.js && node --check public/src/world-campaign.js && node --check public/sw.js",
     "simulate": "node tools/simulate.mjs"
   }
 }

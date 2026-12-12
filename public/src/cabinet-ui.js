@@ -1,0 +1,824 @@
+import { BONUS_EFFECTS, CABINET_RULES, CORE_BONUS_TIERS, CORE_FEATURES, STORY } from './content.js';
+import { CABINETS, GRIDS, getModeLabel, nextStory, simulate } from './game.js';
+import { playSound } from './audio.js';
+import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML } from './symbols.js';
+import { renderBonusOverlay } from './bonus-ui.js';
+
+// Shared Slot Cabinet presentation & animation controller.
+// Implements explicit round phases, visible reel spin, staggered reel-by-reel stops,
+// anticipation, SVG win-pattern tracing, animated cascades, and all 6 required anchors.
+
+const LINE_COLORS = ['#ffe082', '#7ee8ff', '#ff9ec7', '#8ef5a8', '#ffb36b', '#c6a8ff'];
+
+export function createCabinetController({
+  getSave,
+  writeSave,
+  onSettleRound,
+  onRevealBonus,
+  onOpenStory,
+  onOpenModal,
+  onUpdateWallet,
+}) {
+  const $ = (id) => document.getElementById(id);
+
+  let activeCabinetId = null;
+  let phase = 'idle'; // idle | committing | spinning | stopping | evaluating | cascading | celebrating | feature-pending | feature-playing | complete
+  let timers = [];
+  let spinToken = 0;
+  let selectedSuperSymbol = null;
+
+  function clearTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function schedule(fn, ms) {
+    const id = window.setTimeout(fn, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function setPhase(nextPhase) {
+    phase = nextPhase;
+    const screen = $('cabinet-screen');
+    if (screen) screen.dataset.phase = nextPhase;
+    const badge = $('phase-indicator');
+    if (badge) {
+      const labels = {
+        idle: 'Ready',
+        committing: 'Locking round…',
+        spinning: 'Spinning reels…',
+        stopping: 'Stopping reels…',
+        evaluating: 'Checking patterns…',
+        cascading: 'Cascade drop!',
+        celebrating: 'Winner!',
+        'feature-pending': 'Bonus Ready!',
+        'feature-playing': 'Playing Bonus',
+        complete: 'Settled',
+      };
+      badge.textContent = labels[nextPhase] ?? nextPhase;
+      badge.dataset.phase = nextPhase;
+    }
+  }
+
+  function getPhase() {
+    return phase;
+  }
+
+  function showFloatFeedback(text, kind = 'credits') {
+    const host = $('feedback-floats');
+    if (!host) return;
+    const item = document.createElement('span');
+    item.className = `float-pill float-${kind}`;
+    item.textContent = text;
+    host.append(item);
+    window.setTimeout(() => item.remove(), 1700);
+  }
+
+  function applyCabinetTheme(cabinet, artwork) {
+    const art = $('cabinet-art');
+    const p = cabinet.palette ?? { accent: '#d7b778', accent2: '#63849a', bg1: '#2e2736', bg2: '#181c24', frame: '#d0aa64' };
+    art.style.setProperty('--machine-accent', p.accent);
+    art.style.setProperty('--machine-accent2', p.accent2);
+    art.style.setProperty('--machine-bg1', p.bg1);
+    art.style.setProperty('--machine-bg2', p.bg2);
+    art.style.setProperty('--machine-frame', p.frame);
+
+    const theme = cabinet.theme ?? cabinet.id;
+    const topperSrc = artwork?.[`theme.${theme}.topper`]?.src?.startsWith('/assets/')
+      ? artwork[`theme.${theme}.topper`].src
+      : null;
+    const topperImg = $('cabinet-topper');
+    if (topperImg) {
+      topperImg.classList.toggle('hidden', !topperSrc);
+      if (topperSrc) topperImg.src = topperSrc;
+    }
+
+    // Character anchor
+    const charAnchor = $('character-anchor');
+    if (charAnchor) {
+      const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host');
+      charAnchor.innerHTML = `
+        <div class="char-avatar">${portrait.html}</div>
+        <div class="char-bubble">
+          <strong class="char-name">${portrait.label}</strong>
+          <p id="character-line" class="char-line">${cabinet.promise ?? cabinet.subtitle}</p>
+        </div>
+      `;
+    }
+  }
+
+  function setCharacterLine(text) {
+    const el = $('character-line');
+    if (el) el.textContent = text;
+  }
+
+  function renderGridSwitcher(save, locked) {
+    const currentGrid = save.cabinets[activeCabinetId]?.grid ?? 'classic';
+    const wrap = $('grid-pills');
+    if (!wrap) return;
+    wrap.querySelectorAll('button[data-grid]').forEach((btn) => {
+      const isSelected = btn.dataset.grid === currentGrid;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.disabled = locked;
+    });
+    const select = $('grid-select');
+    if (select) {
+      select.value = currentGrid;
+      select.disabled = locked;
+    }
+    const rw = $('reel-window');
+    if (rw) rw.dataset.grid = currentGrid;
+  }
+
+  function renderModeAndStake(save, bet) {
+    const modeLabel = $('round-label');
+    if (modeLabel) modeLabel.textContent = getModeLabel(save.settings);
+    const isFree = save.settings.creditRisk === 'free';
+    const stakeBox = $('stake-control');
+    if (stakeBox) {
+      stakeBox.classList.toggle('hidden', isFree);
+    }
+    const freeTag = $('free-play-badge');
+    if (freeTag) {
+      freeTag.classList.toggle('hidden', !isFree);
+    }
+    const betVal = $('bet-value');
+    if (betVal) betVal.textContent = String(bet);
+  }
+
+  function renderStoryPanel(save) {
+    const panel = $('story-panel');
+    if (!panel) return;
+    const chapter = nextStory(save);
+    if (!chapter) {
+      panel.innerHTML = `
+        <div class="story-panel-inner">
+          <span class="story-badge done">★ ROUTE RESTORED</span>
+          <span class="story-panel-text">All 6 chapters complete · Every cabinet remains replayable (${save.storyPoints} Story Points)</span>
+        </div>
+      `;
+      return;
+    }
+    const needed = (chapter.index + 1) * 5;
+    const remaining = Math.max(0, needed - save.storyPoints);
+    const pct = Math.min(100, Math.round((save.storyPoints / needed) * 100));
+    panel.innerHTML = `
+      <div class="story-panel-inner">
+        <span class="story-badge${chapter.ready ? ' ready' : ''}">CH ${chapter.chapter} · ${chapter.title}</span>
+        <div class="story-bar-wrap">
+          <div class="story-bar-track"><div class="story-bar-fill" style="width:${pct}%"></div></div>
+          <span class="story-panel-text">${chapter.ready ? 'Scene ready! Visit the world or open now.' : `${save.storyPoints}/${needed} Story Points (${remaining} spin${remaining === 1 ? '' : 's'} to next clue · misses count)`}</span>
+        </div>
+        ${chapter.ready ? '<button type="button" class="bonus-button story-jump-btn">Play Story Scene</button>' : ''}
+      </div>
+    `;
+    const jump = panel.querySelector('.story-jump-btn');
+    if (jump) jump.addEventListener('click', () => onOpenStory?.(chapter));
+  }
+
+  function renderSuperSpinBar(save, locked) {
+    const cabinet = CABINETS[activeCabinetId];
+    const btn = $('ticket-spin');
+    const picker = $('super-symbol-picker');
+    if (!cabinet || !btn) return;
+
+    const mode = cabinet.superSpinMode ?? 'center-wild';
+    const modeNames = {
+      'center-wild': 'Super Spin · Center Wild',
+      'chosen-symbol': 'Super Spin · Chosen Symbol',
+      'preview-pattern': 'Super Spin · Diagonal+V Pattern',
+      'expanded-wild': 'Super Spin · Expanded Wild',
+    };
+    btn.textContent = `${modeNames[mode] ?? 'Super Spin'} (1 🎟)`;
+    btn.disabled = !save.tickets || locked;
+
+    if (picker) {
+      if (mode === 'chosen-symbol') {
+        selectedSuperSymbol = cabinet.symbols.includes(selectedSuperSymbol) ? selectedSuperSymbol : cabinet.symbols[0];
+        picker.classList.remove('hidden');
+        picker.innerHTML = `<span class="super-pick-label">Boost:</span>` + cabinet.symbols.map((sym) =>
+          `<button type="button" class="super-sym-btn${sym === selectedSuperSymbol ? ' active' : ''}" data-sym="${sym}" title="Boost ${getSymbolLabel(sym)}" ${locked ? 'disabled' : ''}>${sym}</button>`
+        ).join('');
+        picker.querySelectorAll('.super-sym-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedSuperSymbol = b.dataset.sym;
+            renderSuperSpinBar(getSave(), locked);
+          });
+        });
+      } else {
+        picker.classList.add('hidden');
+        picker.innerHTML = '';
+      }
+    }
+  }
+
+  function renderBonusTrack(save) {
+    if (!activeCabinetId) return;
+    const bonus = save.bonuses[activeCabinetId];
+    const cabinet = CABINETS[activeCabinetId];
+    const tier = bonus.tier;
+    const nextTier = CORE_FEATURES[activeCabinetId]?.[tier];
+    const modifier = save.cabinets[activeCabinetId]?.modifier;
+    const isLocked = Boolean(save.pendingRound || phase === 'spinning' || phase === 'stopping' || phase === 'cascading');
+
+    const pipsEl = $('bonus-pips');
+    if (pipsEl) {
+      pipsEl.innerHTML = Array.from({ length: 5 }, (_, index) =>
+        `<i class="bonus-pip${index < tier ? ' earned' : ''}${index === tier && tier < 5 ? ' next' : ''}" title="Tier ${index + 1}">${index < tier ? '✦' : index + 1}</i>`
+      ).join('');
+      pipsEl.classList.toggle('hidden', !CORE_FEATURES[activeCabinetId]);
+    }
+
+    const chargeFill = $('charge-bar-fill');
+    if (chargeFill) {
+      const pct = CORE_FEATURES[activeCabinetId] ? Math.min(100, (bonus.charge / 4) * 100) : 0;
+      chargeFill.style.width = `${pct}%`;
+    }
+
+    const streakBadge = $('streak-badge');
+    if (streakBadge) {
+      if (bonus.streak > 0) {
+        streakBadge.textContent = `🔥 Streak ${bonus.streak} (+${Math.min(bonus.streak, 4) * 15} cr bonus)`;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+    }
+
+    const caption = $('bonus-caption');
+    if (caption) {
+      if (bonus.pendingPrize) {
+        caption.textContent = `★ Tier ${bonus.pendingPrize.tier}: ${bonus.pendingPrize.title} READY!`;
+      } else if (modifier) {
+        caption.textContent = `Active boost: ${BONUS_EFFECTS[modifier]}`;
+      } else if (nextTier) {
+        caption.textContent = `${nextTier[0]} · ${bonus.charge}/4 charge`;
+      } else if (CORE_FEATURES[activeCabinetId]) {
+        caption.textContent = 'All 5 bonus tiers completed · Replayable!';
+      } else {
+        caption.textContent = cabinet.promise ?? 'Expansion cabinet · Free Play available';
+      }
+    }
+
+    const resolveBtn = $('resolve-bonus');
+    if (resolveBtn) {
+      resolveBtn.classList.toggle('hidden', Boolean(save.pendingRound) || !bonus.pendingPrize);
+      if (bonus.pendingPrize) {
+        resolveBtn.textContent = `Play Tier ${bonus.pendingPrize.tier}: ${bonus.pendingPrize.title}`;
+      }
+    }
+
+    // Primary Spin button adapts when a bonus is pending so the player is NEVER stuck!
+    const spinBtn = $('spin');
+    if (spinBtn) {
+      if (bonus.pendingPrize && !save.pendingRound && !isLocked) {
+        spinBtn.disabled = false;
+        spinBtn.classList.add('bonus-ready-cta');
+        spinBtn.innerHTML = `✦ PLAY TIER ${bonus.pendingPrize.tier} BONUS`;
+      } else {
+        spinBtn.classList.remove('bonus-ready-cta');
+        spinBtn.innerHTML = `SPIN <span>↻</span>`;
+        spinBtn.disabled = isLocked;
+      }
+    }
+
+    renderGridSwitcher(save, isLocked || Boolean(bonus.pendingPrize));
+    renderSuperSpinBar(save, isLocked || Boolean(bonus.pendingPrize));
+    renderStoryPanel(save);
+  }
+
+  function renderBoard(reels, options = {}) {
+    const rw = $('reel-window');
+    if (!rw) return;
+    const cabinet = CABINETS[activeCabinetId];
+    const cols = reels.length;
+    const rows = reels[0].length;
+    const litRow = options.litRow ?? (cabinet?.litRow ? Math.floor(rows / 2) : null);
+    const winningCells = new Set((options.winningLines ?? []).flat(1).map(c => c.join(':')));
+    const scatterCells = new Set((options.scatterCells ?? []).map(c => c.join(':')));
+    const clearedCells = new Set((options.clearedCells ?? []).map(c => c.join(':')));
+    const dropping = Boolean(options.dropping);
+
+    rw.style.setProperty('--columns', cols);
+    rw.style.setProperty('--rows', rows);
+    rw.dataset.stoppedCols = String(cols);
+
+    const existingOverlay = $('pattern-overlay');
+    const colEls = reels.map((column, c) => {
+      const colEl = document.createElement('div');
+      colEl.className = 'reel-column stopped';
+      colEl.dataset.col = String(c);
+      const strip = document.createElement('div');
+      strip.className = 'reel-strip';
+      column.forEach((symbol, r) => {
+        const key = `${c}:${r}`;
+        const cell = document.createElement('div');
+        const classes = ['reel-cell'];
+        if (litRow === r) classes.push('lit-row-cell');
+        if (winningCells.has(key)) classes.push('winner');
+        if (scatterCells.has(key)) classes.push('scatter-hit');
+        if (clearedCells.has(key)) classes.push('clearing');
+        if (dropping) classes.push('dropping');
+        cell.className = classes.join(' ');
+        cell.dataset.col = String(c);
+        cell.dataset.row = String(r);
+        cell.innerHTML = renderSymbolHTML(symbol, { isScatter: cabinet?.scatter === symbol });
+        strip.append(cell);
+      });
+      colEl.append(strip);
+      return colEl;
+    });
+
+    rw.replaceChildren(...colEls);
+    const svg = existingOverlay ?? document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'pattern-overlay';
+    svg.setAttribute('class', 'pattern-overlay');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '';
+    rw.append(svg);
+
+    if ((options.lineDetails?.length ?? 0) > 0 || (options.fullLineDetails?.length ?? 0) > 0) {
+      drawPatternLines(svg, cols, rows, options.lineDetails ?? [], options.fullLineDetails ?? []);
+    }
+  }
+
+  function drawPatternLines(svg, cols, rows, lineDetails, fullLineDetails) {
+    svg.setAttribute('viewBox', `0 0 ${cols * 100} ${rows * 100}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const parts = [];
+
+    lineDetails.forEach((detail, idx) => {
+      const color = LINE_COLORS[idx % LINE_COLORS.length];
+      const pts = detail.cells.map(([c, r]) => `${c * 100 + 50},${r * 100 + 50}`).join(' ');
+      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82" class="pattern-trace-line"/>`);
+      detail.cells.forEach(([c, r]) => {
+        parts.push(`<circle cx="${c * 100 + 50}" cy="${r * 100 + 50}" r="11" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="3"/>`);
+      });
+    });
+
+    fullLineDetails.forEach((fl) => {
+      const pts = fl.cells.map(([c, r]) => `${c * 100 + 50},${r * 100 + 50}`).join(' ');
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#fff3a8" stroke-width="10" stroke-dasharray="14 8" stroke-linecap="round" stroke-opacity="0.9"/>`);
+    });
+
+    svg.innerHTML = parts.join('');
+  }
+
+  function renderWinBreakdown(round, cascadePhase = false) {
+    const el = $('win-breakdown');
+    if (!el) return;
+    const chips = [];
+    const details = cascadePhase && round.cascade ? round.cascade.lineDetails : (round.lineDetails ?? []);
+
+    details.forEach((d, idx) => {
+      const color = LINE_COLORS[idx % LINE_COLORS.length];
+      const kindLabel = d.kind === 'diagonal' ? 'Diagonal' : d.kind === 'vertical' ? 'Vertical' : d.kind === 'zigzag' ? 'V-Wave' : 'Row';
+      chips.push(`<span class="win-chip" style="--chip-color:${color}">${d.symbol} ${kindLabel}${d.litRow ? ' · LIT ROW' : ''}${d.hasWild ? ' · WILD' : ''} <strong>+${d.award}</strong></span>`);
+    });
+
+    if (!cascadePhase && round.scatterAward > 0) {
+      chips.push(`<span class="win-chip chip-scatter">✦ ${round.scatterCells.length}× Scatter <strong>+${round.scatterAward}</strong></span>`);
+    }
+    if (!cascadePhase && round.fullLineAward > 0) {
+      chips.push(`<span class="win-chip chip-full">★ Full Line <strong>+${round.fullLineAward}</strong></span>`);
+    }
+    if (cascadePhase && round.cascade?.amount > 0) {
+      chips.push(`<span class="win-chip chip-cascade">⚡ 2× Cascade Bonus <strong>+${round.cascade.amount}</strong></span>`);
+    }
+
+    el.innerHTML = chips.join('');
+    el.classList.toggle('hidden', chips.length === 0);
+  }
+
+  function renderIdleReels(save) {
+    if (!activeCabinetId) return;
+    const cabinet = CABINETS[activeCabinetId];
+    const grid = GRIDS[save.cabinets[activeCabinetId]?.grid ?? 'classic'];
+    const idleReels = Array.from({ length: grid.columns }, (_, c) =>
+      Array.from({ length: grid.rows }, (_, r) => cabinet.symbols[(c + r) % cabinet.symbols.length])
+    );
+    renderBoard(idleReels, {});
+    const breakdown = $('win-breakdown');
+    if (breakdown) {
+      breakdown.innerHTML = '';
+      breakdown.classList.add('hidden');
+    }
+  }
+
+  function showWinMessage(text, kind = '') {
+    const el = $('win-message');
+    if (!el) return;
+    el.textContent = text;
+    el.className = `win-message visible ${kind}`;
+  }
+
+  function buildSpinningReels(round) {
+    const rw = $('reel-window');
+    const cabinet = CABINETS[round.cabinetId];
+    const cols = round.reels.length;
+    const rows = round.reels[0].length;
+    const litRow = round.litRow ?? null;
+
+    rw.style.setProperty('--columns', cols);
+    rw.style.setProperty('--rows', rows);
+    rw.dataset.stoppedCols = '0';
+
+    const colEls = round.reels.map((finalCol, c) => {
+      const colEl = document.createElement('div');
+      colEl.className = 'reel-column is-spinning';
+      colEl.dataset.col = String(c);
+
+      const strip = document.createElement('div');
+      strip.className = 'reel-strip spinning-strip';
+
+      // Build cycling filler symbols + final committed symbols for genuine visible vertical spin
+      const fillerCount = rows * 3;
+      const cells = [];
+      for (let i = 0; i < fillerCount; i++) {
+        const sym = cabinet.symbols[(c * 3 + i) % cabinet.symbols.length];
+        const cell = document.createElement('div');
+        cell.className = 'reel-cell spin-blur-cell';
+        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym });
+        cells.push(cell);
+      }
+      finalCol.forEach((sym, r) => {
+        const cell = document.createElement('div');
+        cell.className = `reel-cell final-cell${litRow === r ? ' lit-row-cell' : ''}`;
+        cell.dataset.col = String(c);
+        cell.dataset.row = String(r);
+        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym });
+        cells.push(cell);
+      });
+
+      strip.append(...cells);
+      colEl.append(strip);
+      return colEl;
+    });
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'pattern-overlay';
+    svg.setAttribute('class', 'pattern-overlay');
+    svg.setAttribute('aria-hidden', 'true');
+    rw.replaceChildren(...colEls, svg);
+  }
+
+  function hasEarlyAnticipation(round) {
+    if (round.reels.length < 3) return false;
+    const col0 = round.reels[0];
+    const col1 = round.reels[1];
+    for (let r = 0; r < col0.length; r++) {
+      if (col0[r] === col1[r] || col0[r] === '✦' || col1[r] === '✦') return true;
+    }
+    const cabinet = CABINETS[round.cabinetId];
+    if (cabinet.scatter) {
+      const earlyScatters = [...col0, ...col1].filter(s => s === cabinet.scatter).length;
+      if (earlyScatters >= 2) return true;
+    }
+    return false;
+  }
+
+  function animateRound(round, recovering = false) {
+    clearTimers();
+    const myToken = ++spinToken;
+    const save = getSave();
+    const reduced = Boolean(save.settings.reducedMotion);
+    const cols = round.reels.length;
+
+    $('bonus-overlay')?.classList.add('hidden');
+    $('win-breakdown')?.classList.add('hidden');
+    setPhase('spinning');
+    renderBonusTrack(save);
+    showWinMessage(recovering ? 'Restoring your committed spin…' : 'Reels spinning — good luck!');
+    setCharacterLine(recovering ? 'Welcome back! Resuming your saved spin.' : 'Watch the reels lock in!');
+
+    playSound('spinStart', save.settings);
+
+    if (reduced) {
+      // Reduced-motion readable sequential reveal (column-by-column without rapid scroll)
+      const rw = $('reel-window');
+      rw.dataset.stoppedCols = '0';
+      renderBoard(round.reels, { litRow: round.litRow });
+      const colEls = [...rw.querySelectorAll('.reel-column')];
+      colEls.forEach(el => el.classList.add('rm-hidden-col'));
+
+      colEls.forEach((colEl, c) => {
+        schedule(() => {
+          if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+          setPhase('stopping');
+          colEl.classList.remove('rm-hidden-col');
+          colEl.classList.add('rm-revealed-col');
+          rw.dataset.stoppedCols = String(c + 1);
+          playSound('reelStop', getSave().settings, { column: c });
+          showWinMessage(`Reel ${c + 1} of ${cols} locked…`);
+        }, 110 * (c + 1));
+      });
+
+      schedule(() => finalizeRound(round, myToken, true), 110 * cols + 150);
+      return;
+    }
+
+    // Normal motion: genuine spinning strips + staggered reel-by-reel stops + anticipation
+    buildSpinningReels(round);
+    const anticipate = hasEarlyAnticipation(round);
+    const baseStop = 420;
+    const stepStop = 260;
+
+    for (let c = 0; c < cols; c++) {
+      const extraDelay = anticipate && c >= 2 ? 220 : 0;
+      const stopAt = baseStop + c * stepStop + extraDelay;
+
+      if (anticipate && c === 2) {
+        schedule(() => {
+          if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+          const rw = $('reel-window');
+          rw.querySelectorAll('.reel-column.is-spinning').forEach(el => el.classList.add('anticipation'));
+          playSound('anticipation', getSave().settings);
+          showWinMessage('Match building — watch the remaining reels!');
+        }, baseStop + stepStop + 30);
+      }
+
+      schedule(() => {
+        if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+        setPhase('stopping');
+        const rw = $('reel-window');
+        const colEl = rw.querySelector(`.reel-column[data-col="${c}"]`);
+        if (colEl) {
+          colEl.classList.remove('is-spinning', 'anticipation');
+          colEl.classList.add('stopped', 'landing-bounce');
+          const strip = colEl.querySelector('.reel-strip');
+          if (strip) {
+            // Keep only the final committed cells so the column locks cleanly on exact outcomes
+            const finals = [...strip.querySelectorAll('.final-cell')];
+            strip.classList.remove('spinning-strip');
+            strip.replaceChildren(...finals);
+          }
+        }
+        rw.dataset.stoppedCols = String(c + 1);
+        playSound('reelStop', getSave().settings, { column: c });
+      }, stopAt);
+    }
+
+    const allStoppedAt = baseStop + (cols - 1) * stepStop + (anticipate ? 220 : 0) + 180;
+    schedule(() => finalizeRound(round, myToken, false), allStoppedAt);
+  }
+
+  function finalizeRound(round, myToken, reduced) {
+    if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+    setPhase('evaluating');
+    const settledOk = onSettleRound(round.id);
+    if (!settledOk) {
+      setPhase('idle');
+      renderBonusTrack(getSave());
+      return;
+    }
+
+    const save = getSave();
+    renderBoard(round.reels, {
+      litRow: round.litRow,
+      winningLines: round.winningLines,
+      lineDetails: round.lineDetails,
+      scatterCells: round.scatterCells,
+      fullLineDetails: round.fullLineDetails,
+    });
+    renderWinBreakdown(round, false);
+
+    // Point-of-play floating feedback
+    showFloatFeedback('+1 Story', 'story');
+    if (round.chargeAfter > round.chargeBefore) {
+      showFloatFeedback(`Charge ${round.chargeAfter}/4`, 'charge');
+      playSound('chargeGain', save.settings, { charge: round.chargeAfter });
+    }
+    if (round.baseAward > 0) {
+      showFloatFeedback(`+${round.baseAward.toLocaleString()} Credits`, 'credits');
+      if (round.streakAfter > 1) showFloatFeedback(`Streak ×${round.streakAfter}!`, 'streak');
+      playSound(round.baseAward >= 60 ? 'winBig' : 'winSmall', save.settings);
+      if (round.scatterAward > 0) playSound('scatterHit', save.settings);
+    }
+
+    const initialSummary = buildWinSummary(round, false);
+    showWinMessage(initialSummary, round.baseAward ? 'positive' : 'soft');
+    setCharacterLine(round.baseAward ? `Nice hit! ${initialSummary}` : 'Every spin moves your story forward!');
+    onUpdateWallet();
+
+    // Animated cascade sequence if applicable
+    if (round.cascade && round.cascade.clearedCells?.length) {
+      schedule(() => {
+        if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+        setPhase('cascading');
+        showWinMessage('Matched symbols clearing for Cascade Drop!', 'feature');
+        playSound('cascadeClear', getSave().settings);
+        renderBoard(round.reels, {
+          litRow: round.litRow,
+          clearedCells: round.cascade.clearedCells,
+        });
+
+        schedule(() => {
+          if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+          playSound('cascadeDrop', getSave().settings);
+          renderBoard(round.cascade.reels, {
+            litRow: round.litRow,
+            winningLines: round.cascade.winningLines,
+            lineDetails: round.cascade.lineDetails,
+            dropping: true,
+          });
+          renderWinBreakdown(round, true);
+          const cascadeMsg = round.cascade.amount > 0
+            ? `2× Cascade Hit! +${round.cascade.amount.toLocaleString()} cr · Total ${round.baseAward.toLocaleString()} credits`
+            : `Cascade dropped! Total win: ${round.baseAward.toLocaleString()} credits`;
+          showWinMessage(cascadeMsg, 'positive');
+          if (round.cascade.amount > 0) {
+            playSound('winBig', getSave().settings);
+          }
+          finishEvaluation(round, myToken);
+        }, reduced ? 160 : 480);
+      }, reduced ? 180 : 720);
+      return;
+    }
+
+    finishEvaluation(round, myToken);
+  }
+
+  function finishEvaluation(round, myToken) {
+    if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+    const save = getSave();
+    const pendingPrize = save.bonuses[round.cabinetId]?.pendingPrize;
+    if (pendingPrize) {
+      setPhase('feature-pending');
+      playSound('bonusUnlock', save.settings);
+      showWinMessage(`✦ Tier ${pendingPrize.tier} Unlocked: ${pendingPrize.title}! Press Play Bonus!`, 'feature');
+      setCharacterLine(`Bonus ready! Open "${pendingPrize.title}" right now or come back to it anytime.`);
+    } else {
+      setPhase(round.baseAward > 0 ? 'celebrating' : 'idle');
+      schedule(() => {
+        if (myToken === spinToken && phase === 'celebrating') setPhase('idle');
+      }, 900);
+    }
+    renderBonusTrack(save);
+    onUpdateWallet();
+  }
+
+  function buildWinSummary(round, includeCascade = true) {
+    if (!round.baseAward) return 'Story progress earned (+1) · Spin again!';
+    const parts = [];
+    const lineCount = round.winningLines.length + (includeCascade ? (round.cascade?.winningLines.length ?? 0) : 0);
+    if (lineCount) parts.push(`${lineCount} line${lineCount === 1 ? '' : 's'}`);
+    if (round.scatterAward) parts.push(`scatter +${round.scatterAward}`);
+    if (round.fullLineAward) parts.push(`full line +${round.fullLineAward}`);
+    if (includeCascade && round.cascade?.amount) parts.push(`cascade +${round.cascade.amount}`);
+    return `${round.baseAward.toLocaleString()} credits · ${parts.join(' · ')}`;
+  }
+
+  function openBonusFeature() {
+    const save = getSave();
+    if (!activeCabinetId || save.pendingRound) return;
+    const prize = save.bonuses[activeCabinetId]?.pendingPrize;
+    if (!prize) return;
+    setPhase('feature-playing');
+    renderBonusOverlay({
+      overlayEl: $('bonus-overlay'),
+      cabinet: CABINETS[activeCabinetId],
+      prize,
+      gridId: save.cabinets[activeCabinetId]?.grid ?? 'classic',
+      settings: save.settings,
+      onSettle: (choiceIndex, extra) => {
+        const reward = onRevealBonus(activeCabinetId, choiceIndex, extra);
+        $('bonus-overlay').classList.add('hidden');
+        if (reward) {
+          showFloatFeedback(`+${reward.amount.toLocaleString()} Credits`, 'credits');
+          if (reward.effect === 'ticket') showFloatFeedback('+1 Spin Ticket', 'ticket');
+          showWinMessage(
+            `Tier ${reward.tier} Complete · +${reward.amount.toLocaleString()} credits${reward.effect ? ` + ${BONUS_EFFECTS[reward.effect]}` : ''}`,
+            'positive'
+          );
+          setCharacterLine(`Awesome! You cleared Tier ${reward.tier} (${reward.title}).`);
+        }
+        setPhase('idle');
+        renderBonusTrack(getSave());
+        onUpdateWallet();
+      },
+      onClose: () => {
+        setPhase('feature-pending');
+        renderBonusTrack(getSave());
+      },
+    });
+  }
+
+  function openPaytableModal() {
+    const save = getSave();
+    const cabinet = CABINETS[activeCabinetId];
+    if (!cabinet) return;
+    const gridId = save.cabinets[activeCabinetId]?.grid ?? 'classic';
+    const grid = GRIDS[gridId];
+    const stats = simulate(activeCabinetId, 20_000, 10, save.settings.matchProfile, save.settings.creditRisk, gridId);
+    const tiers = CORE_BONUS_TIERS[activeCabinetId];
+
+    const activePatterns = ['Horizontal triples (left-to-right)'];
+    if (cabinet.diagonals) activePatterns.push('Diagonal triples (up & down)');
+    if (cabinet.vertical) activePatterns.push('Vertical triples (top-to-bottom)');
+    if (cabinet.litRow) activePatterns.push('Lit Center Row (+50% boost)');
+    if (cabinet.scatter) activePatterns.push(`Scatter anywhere: 3+ ${cabinet.scatter}`);
+    if (cabinet.fullLine) activePatterns.push('Full-Line Bonus (entire row/column)');
+    if (cabinet.cascade) activePatterns.push('Animated Cascade Refill (2× cascade wins)');
+    if (cabinet.wild || cabinet.wildMode === 'roaming') activePatterns.push('Guaranteed Roaming Wild ✦ every spin');
+
+    const symbolCards = cabinet.symbols.map((sym, idx) => `
+      <div class="paytable-sym">
+        ${renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym })}
+        <strong>${getSymbolLabel(sym)}</strong>
+        <small>${idx === 0 ? 'Primary · Higher weight' : cabinet.scatter === sym ? 'Pays as Scatter (3+)' : 'Standard Line Symbol'}</small>
+      </div>
+    `).join('');
+
+    const tierHtml = tiers
+      ? `<div class="paytable-section">
+          <h3>5-Tier Interactive Bonus Ladder</h3>
+          <ol class="paytable-tiers">${tiers.map((t, i) => `<li><strong>Tier ${i + 1}: ${t.title}</strong> — ${t.prompt}</li>`).join('')}</ol>
+        </div>`
+      : '';
+
+    onOpenModal(
+      `${cabinet.title} · Paytable & Rules`,
+      `
+        <p class="modal-lede">${cabinet.promise ?? cabinet.subtitle}</p>
+        <div class="paytable-section">
+          <h3>Symbols (${grid.label})</h3>
+          <div class="paytable-sym-grid">${symbolCards}</div>
+        </div>
+        <div class="paytable-section">
+          <h3>Active Patterns & Mechanics</h3>
+          <ul class="paytable-list">${activePatterns.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div class="paytable-section">
+          <h3>Worked Scoring Example</h3>
+          <p class="paytable-example">${cabinet.workedExample ?? '3 matching symbols on an active line score base line units scaled by grid and profile.'}</p>
+        </div>
+        <div class="paytable-section">
+          <h3>Award Precedence & Overlap Rules</h3>
+          <ul class="paytable-list">${CABINET_RULES.awardOrder.map(r => `<li>${r}</li>`).join('')}</ul>
+          <p class="paytable-note">${CABINET_RULES.overlap} ${CABINET_RULES.wildRule}</p>
+        </div>
+        ${tierHtml}
+        <div class="paytable-stats">
+          <div class="journal-stat"><span>Base hit rate (${grid.short})</span><strong>${(stats.hitRate * 100).toFixed(1)}%</strong></div>
+          <div class="journal-stat"><span>Base return (${save.settings.creditRisk === 'free' ? 'Free Play' : save.settings.matchProfile})</span><strong>${stats.returnRate === null ? 'Free Play' : (stats.returnRate * 100).toFixed(1) + '%'}</strong></div>
+          ${stats.scatterRate ? `<div class="journal-stat"><span>Scatter trigger rate</span><strong>${(stats.scatterRate * 100).toFixed(1)}%</strong></div>` : ''}
+          ${stats.cascadeRate ? `<div class="journal-stat"><span>Cascade hit rate</span><strong>${(stats.cascadeRate * 100).toFixed(1)}%</strong></div>` : ''}
+        </div>
+      `,
+      [],
+      'CABINET PAYTABLE & RULES'
+    );
+  }
+
+  return {
+    open(id, save, bet, artwork) {
+      clearTimers();
+      spinToken++;
+      activeCabinetId = id;
+      selectedSuperSymbol = CABINETS[id]?.symbols?.[0] ?? null;
+      const cabinet = CABINETS[id];
+      $('cabinet-title').textContent = cabinet.title;
+      $('cabinet-kicker').textContent = cabinet.kicker;
+      $('cabinet-subtitle').textContent = cabinet.subtitle;
+      $('bonus-overlay')?.classList.add('hidden');
+      applyCabinetTheme(cabinet, artwork);
+      renderModeAndStake(save, bet);
+      renderIdleReels(save);
+      if (save.pendingRound?.cabinetId === id) {
+        animateRound(save.pendingRound, true);
+      } else if (save.bonuses[id]?.pendingPrize) {
+        setPhase('feature-pending');
+        showWinMessage(`✦ Tier ${save.bonuses[id].pendingPrize.tier} Bonus waiting: ${save.bonuses[id].pendingPrize.title}`, 'feature');
+        renderBonusTrack(save);
+      } else {
+        setPhase('idle');
+        showWinMessage('Press Spin or Space/Enter to play!', 'soft');
+        renderBonusTrack(save);
+      }
+    },
+    close() {
+      clearTimers();
+      spinToken++;
+      activeCabinetId = null;
+      setPhase('idle');
+      $('bonus-overlay')?.classList.add('hidden');
+    },
+    getActiveId: () => activeCabinetId,
+    getPhase,
+    getSuperOptions: () => ({
+      superVariant: CABINETS[activeCabinetId]?.superSpinMode ?? 'center-wild',
+      chosenSymbol: selectedSuperSymbol,
+    }),
+    animateRound,
+    renderIdleReels,
+    renderBonusTrack,
+    renderModeAndStake,
+    renderStoryPanel,
+    openBonusFeature,
+    openPaytableModal,
+    applyCabinetTheme,
+    showWinMessage,
+  };
+}

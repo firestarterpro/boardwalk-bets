@@ -3,43 +3,347 @@
   "purpose": "Replaceable artwork slots staged independently from gameplay code.",
   "replacementPolicy": "Keep slot ids stable. Stage a new image with tools/asset-pipeline.mjs; integrate it into runtime presentation in a separate reviewed change.",
   "slots": {
-    "world.boardwalk": { "targetDimensions": [600, 400], "src": "/assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg", "status": "reference", "provenance": "Owner supplied 2026-12-11" },
-    "world.corridor": { "targetDimensions": [600, 400], "src": "/assets/reference/1ddd8b64-7a89-430f-8981-1cbd576a3804.jpg", "status": "reference", "provenance": "Owner supplied 2026-12-11" },
-    "world.casino": { "targetDimensions": [600, 400], "src": "/assets/reference/63db2467-dcfc-47b6-a4a3-7134252c78da.jpg", "status": "reference", "provenance": "Owner supplied 2026-12-11" },
-    "character.walking-sheet": { "targetDimensions": [512, 384], "src": "/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg", "status": "reference", "provenance": "Owner supplied 2026-12-11; directional sprite reference, needs production sheet slicing" },
-    "character.portraits": { "targetDimensions": [512, 512], "src": "/assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg", "status": "reference", "provenance": "Owner supplied 2026-12-11; four-character portrait sheet" },
-    "cabinet.frame": { "targetDimensions": [512, 768], "src": "/assets/reference/egypt-slot-placeholder.png", "status": "replaceable-placeholder", "provenance": "Owner supplied 2026-12-11; placeholder artwork, keep controls and reels as live UI" },
-    "theme.americana.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.americana.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.americana.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.space.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.space.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.space.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.technology.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.technology.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.technology.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.sports.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.sports.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.sports.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.cowboys.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.cowboys.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.cowboys.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.country.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.country.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.country.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.internet.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.internet.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.internet.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.entertainment.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.entertainment.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.entertainment.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.garden.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.garden.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.garden.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.roadtrip.topper": { "targetDimensions": [1024, 192], "src": null, "status": "awaiting-art", "provenance": null },
-    "theme.roadtrip.background": { "targetDimensions": [512, 512], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "theme.roadtrip.symbols": { "targetDimensions": [256, 256], "src": "/assets/placeholder-atlas.svg", "status": "placeholder", "provenance": "Repository placeholder atlas" },
-    "overlay.bonus": { "targetDimensions": [1280, 800], "src": null, "status": "awaiting-art", "provenance": null },
-    "overlay.story": { "targetDimensions": [960, 540], "src": null, "status": "awaiting-art", "provenance": null }
+    "world.boardwalk": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11"
+    },
+    "world.corridor": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/reference/1ddd8b64-7a89-430f-8981-1cbd576a3804.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11"
+    },
+    "world.casino": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/reference/63db2467-dcfc-47b6-a4a3-7134252c78da.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11"
+    },
+    "character.walking-sheet": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11; directional sprite reference, needs production sheet slicing"
+    },
+    "character.portraits": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11; four-character portrait sheet"
+    },
+    "cabinet.frame": {
+      "targetDimensions": [
+        512,
+        768
+      ],
+      "src": "/assets/reference/egypt-slot-placeholder.png",
+      "status": "replaceable-placeholder",
+      "provenance": "Owner supplied 2026-12-11; placeholder artwork, keep controls and reels as live UI"
+    },
+    "theme.americana.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": "/assets/production/theme-americana-topper.png",
+      "status": "staged",
+      "provenance": "Staged from harbor-lights-topper-1024x192.png; source retained outside generated slot."
+    },
+    "theme.americana.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.americana.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.space.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": "/assets/production/theme-space-topper.png",
+      "status": "staged",
+      "provenance": "Staged from mission-control-topper-1024x192.png; source retained outside generated slot."
+    },
+    "theme.space.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.space.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.technology.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.technology.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.technology.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.sports.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.sports.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.sports.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.cowboys.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.cowboys.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.cowboys.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.country.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.country.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.country.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.internet.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.internet.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.internet.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.entertainment.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.entertainment.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.entertainment.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.garden.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.garden.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.garden.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.roadtrip.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.roadtrip.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.roadtrip.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "overlay.bonus": {
+      "targetDimensions": [
+        1280,
+        800
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "overlay.story": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    }
   }
 }

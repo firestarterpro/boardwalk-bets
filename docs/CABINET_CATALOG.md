@@ -1,31 +1,66 @@
-# Boardwalk Bets Cabinet Catalog
+# Boardwalk Bets Cabinet Catalog & Production Records
 
-This catalog records the website prototype cabinets and keeps the graphics replaceable. The current symbols and results are implementation placeholders pending the full cabinet production records and mathematical review.
+> **Authoritative Reference:** `docs/MASTER_PLAN.md`  
+> **Branch:** `feat/gameplay-reconstruction`  
+> **Note:** Production artwork is currently represented by cohesive SVG/canvas/CSS placeholders and two staged 1024×192 toppers (`theme.space.topper`, `theme.americana.topper`) via `public/assets/slots.json`.
 
-## Seafarer Casino launch floor
+## 1. Shared Engine & Presentation Contract
 
-| ID | Cabinet | Theme | Core family | Prototype promise | Graphics |
+- **Grids Supported (all 20 cabinets):** `3×3 Classic` (3 horizontal slots), `3×5 Tower` (5 horizontal slots), `5×5 Grand Tower` (15 horizontal slots).
+- **Round Phases:** `idle` → `committing` → `spinning` (visible reel strip scroll) → `stopping` (staggered reel-by-reel stops with early-match anticipation) → `evaluating` (SVG pattern tracing + per-pattern breakdown) → `cascading` (clear, drop, refill, 2× re-eval) → `celebrating` / `feature-pending` / `feature-playing` → `idle`.
+- **Award Precedence:**
+  1. Ordinary line triples (horizontal, diagonal, vertical, V-wave)
+  2. Lit-Row +50% boost (where applicable)
+  3. Scatter awards (3+ scatter symbols anywhere)
+  4. Full-Line bonuses (full matching row or column)
+  5. Cascade refills (2× cascade multiplier on refill wins)
+- **Overlap & Wilds:** Each distinct winning line pays once; a cell may contribute to multiple overlapping lines. Wild Beacons (`✦`) substitute for any ordinary symbol in line matches (never Scatters).
+- **Required Anchors:** `topper_center`, `reel_window`, `character_anchor`, `bonus_overlay`, `primary_control`, `story_panel`.
+- **Non-Destructive Exit:** Leaving a cabinet settles any committed base spin, but **preserves** any earned `pendingPrize` so the player can return later to play it.
+
+---
+
+## 2. Core Campaign Cabinets (6 Families · 30 Interactive Bonus Tiers)
+
+| ID | Cabinet | Theme | Distinct Gameplay Promise | Super Spin Mode | 5-Tier Interactive Bonus Ladder |
 |---|---|---|---|---|---|
-| `harbor` | Harbor Lights | Boardwalk waterfront | Americana and service | Match three lights horizontally | `harborLights` manifest slots |
-| `starboard` | Starboard Showdown | General sports | General sports | Match three symbols horizontally or diagonally | `starboardShowdown` manifest slots |
+| `harbor` | **Harbor Lights** | Americana & Tall Ships | Horizontal triples + Lit Center Row (+50%) + Roaming Harbor Wilds | `chosen-symbol` (player picks symbol to boost) | 1. Light the Pier (`portholes`) · 2. Harbor Prize Wheel (`wheel`) · 3. Signal Lamp Drop (`drop_side`) · 4. Captain's Chart (`pattern_vs_wild`) · 5. Harbor Grand Vault (`vault_cascade`) |
+| `mission` | **Mission Control** | NASA & Space | Horizontal triples + Animated Cascades (2×) + Orbital Relay Scatters (`🛰️`) | `expanded-wild` (full-column wild on reel 2) | 1. Power the Console (`restore_lights`) · 2. Telemetry Band (`pattern_select`) · 3. Antenna Alignment (`wild_place` stretched wild) · 4. Return Signal (`route_choice`) · 5. Mission Reply Vault (`vault_cascade`) |
+| `signal` | **Signal & Spark** | AI & Technology | Horizontal + Vertical triples + Full-Line Archive Bonus | `preview-pattern` (activates diagonal + V-wave) | 1. Wake the Archive (`portholes` crates) · 2. Select a Prompt (`wild_place` section) · 3. Restore the Index (`restore_lights`) · 4. Signal Path (`route_choice`) · 5. Transmitter Vault (`vault_cascade`) |
+| `starboard` | **Starboard Showdown** | General Sports | Horizontal + Diagonal triples + Full-Line Trophy Bonus | `center-wild` (center wild beacon) | 1. Replay Booth Drop (`drop_side`) · 2. Photo Finish Wheel (`wheel`) · 3. Scoreboard Surge (`restore_lights`) · 4. Timing Wire Wild (`pattern_vs_wild`) · 5. Overtime Trophy Vault (`vault_cascade`) |
+| `sunday` | **Sunday at Sea** | Dallas Cowboys | Horizontal + Diagonal triples + Red-Zone Lit Row + Star Scatters (`⭐`) | `chosen-symbol` (player picks symbol to boost) | 1. Tune the Radio (`portholes` signals) · 2. Call the Play (`pattern_select`) · 3. Broadcast Wilds (`wild_place`) · 4. Follow the Signal (`route_choice`) · 5. Championship Vault (`vault_cascade`) |
+| `starlight` | **Starlight & Song** | Dolly Parton / Country | Horizontal + Vertical triples + Encore Cascades (2×) | `preview-pattern` (activates diagonal + V-wave) | 1. Open the Songbook (`portholes` tiles) · 2. Chorus Wheel (`wheel`) · 3. Stage Spotlights (`restore_lights`) · 4. Harmony or Wild (`pattern_vs_wild`) · 5. Grand Encore Vault (`vault_cascade`) |
 
-All 20 cabinets offer Classic (3×3), Tower (3×5), and Grand Tower (5×5), with dimensions given as columns × rows. Each eligible matching triple scores once, including overlapping triples. Five identical symbols in a Grand Tower row score three horizontal triples. A top-left to bottom-right diagonal pays in Starboard Showdown. Harbor Lights counts horizontal triples. The wild substitutes for any ordinary symbol in a line. Scatter awards count across the board, and cascade cabinets refill once from the committed result.
+---
 
-Base line units are 2, 4, and 8 for one, two, and three lines, plus 2 per line above three. Cabinet, grid, and profile scales account for differences in scoring opportunities. Calibration used 10,000 sampled spins per cabinet, grid, and profile at a ten-credit virtual stake. Bonus choices, tickets, and Free Play are outside the calibrated base return.
+## 3. Expansion Cabinets (14 Distinct Cabinets Across 10 Themes)
 
-## Six family campaign mapping
+| ID | Cabinet | Theme | Venue | Distinct Gameplay Promise | Super Spin Mode |
+|---|---|---|---|---|---|
+| `internet` | **Good News Travels** | Internet & Social | Promenade | Horizontal + Diagonal + Vertical triples | `preview-pattern` |
+| `entertainment` | **Marquee Memories** | Movies/Music/TV/Games | Promenade | Horizontal + Diagonal triples + Premiere Lit Row | `chosen-symbol` |
+| `garden` | **Seaside Garden** | Seaside Garden (Original) | Promenade | Horizontal + Vertical triples + Petal Cascades (2×) | `expanded-wild` |
+| `roadtrip` | **Great American Road Trip** | Road Trip (Original) | Promenade | All-direction triples + 2× Highway Line Bonus | `center-wild` |
+| `tallships` | **Tall Ship Signal** | Americana | Promenade | Horizontal triples + Flag Scatters (`🚩`) + Lit Row | `chosen-symbol` |
+| `moon` | **Moon Relay** | NASA & Space | Promenade | Guaranteed Roaming Wild every spin + Vertical & Horizontal | `expanded-wild` |
+| `synth` | **Portrait Lab** | AI & Technology | Promenade | All-direction triples + Full-Line Studio Bonus | `preview-pattern` |
+| `track` | **Finish Line** | General Sports | Promenade | Horizontal triples + Sprint Cascades (2×) + Lit Row | `center-wild` |
+| `rivalry` | **Sunday Rivalry** | Dallas Cowboys | Promenade | Horizontal + Diagonal triples + Helmet Scatters (`⛑️`) | `chosen-symbol` |
+| `radio` | **Country Radio** | Country & Older Stars | Promenade | Horizontal + Vertical triples + Full-Column Encore Bonus | `preview-pattern` |
+| `keepsakes` | **Keepsake Feed** | Internet & Social | Seafarer | Horizontal triples + High-Value Scatters (`💾`, 5-unit) | `chosen-symbol` |
+| `arcade` | **High Score Arcade** | Movies/Music/TV/Games | Seafarer | Horizontal + Vertical triples + Arcade Cascades (2×) | `expanded-wild` |
+| `butterfly` | **Butterfly Conservatory** | Seaside Garden | Seafarer | Roaming Wild every spin + Diagonals + Butterfly Scatters (`🦋`) | `center-wild` |
+| `motel` | **Neon Motor Inn** | Road Trip | Seafarer | Roaming Wild every spin + Full-Line Neon Bonus + Lit Row | `expanded-wild` |
 
-| Core family | Approved theme direction | Prototype status |
-|---|---|---|
-| 1 | Americana, service, tall ships | Harbor Lights |
-| 2 | NASA and space | Mission Control |
-| 3 | AI and technology | Signal & Spark |
-| 4 | General sports | Starboard Showdown |
-| 5 | Dallas Cowboys | Sunday at Sea |
-| 6 | Dolly Parton, country, older stars | Starlight & Song |
+---
 
-Each core cabinet defines five named reveals with a guaranteed credit route and optional choice effects. Effects include Spin Tickets, a wild, a temporary diagonal pattern, and doubled line awards. The committed choices survive reload. The six story chapters use completed-spin milestones, with separate active and default scenes and a guaranteed transmitter reveal.
+## 4. Honest Evidence Matrix
 
-## Expansion runway
-
-The four additional themes are Internet/social trends, movies/music/TV/games, seaside gardening, and American road trips. The latter two add nature and roadside nostalgia. Fourteen expansion cabinets across the two floors use combinations of vertical and diagonal lines, wandering wilds, scatters, full-line awards, or a single cascade. Their definitions and the core feature records live in `public/src/content.js`.
+| System / Scope | Impl. Inspection | Automated State Test | Math Simulation | Browser Interaction | Visual Verification | Hands-On Play Review | Physical Tablet | Owner Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| Shared Slot Engine & 6 Anchors | **PASS** | **PASS** | **PASS** | **PASS** (Mission Control & Harbor Lights) | **PASS** (Desktop `1280×800` & Mobile `390×844` screenshots) | Pending | Blocked (no tablet/ADB) | Pending |
+| Mission Control (6-anchor, 3 grids, cascades, Tier 1–5) | **PASS** | **PASS** | **PASS** (4k×3 grids) | **PASS** (Spin phases, 3 grids, Paytable, Tier 1 preserve + settle) | **PASS** (Screenshots) | Pending | Blocked | Pending |
+| Harbor Lights (Lit row, portholes, wheel, Chosen-Symbol) | **PASS** | **PASS** | **PASS** (4k×3 grids) | **PASS** (Tier 1 portholes, Chosen-Symbol, 390×844 & 1280×800) | **PASS** (Screenshots) | Pending | Blocked | Pending |
+| Remaining 18 Cabinets (rules, 30-tier backbone, scales) | **PASS** | **PASS** (all 20×3 grids & 30 tiers) | **PASS** (4k×3 grids each) | Partial (all 20 reachable on floor) | Partial | Pending | Blocked | Pending |
+| 6-Chapter In-World Campaign & 3 Optional Activities | **PASS** | **PASS** (both 0-credit paths) | N/A | **PASS** (Boardwalk Words in browser) | **PASS** (Boardwalk & Casino floor screenshots) | Pending | Blocked | Pending |
+| Save/Load, Offline SW (`v10`), Mode Labels, Audio/Volume | **PASS** | **PASS** (`v1`→`v2`, export/import, concurrency) | N/A | **PASS** (Settings, Casino Real Feel, Volume, Reduce Motion) | **PASS** | Pending | Blocked | Pending |
