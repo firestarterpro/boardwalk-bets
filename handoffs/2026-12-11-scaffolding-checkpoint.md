@@ -20,5 +20,7 @@ Ken directed this pass toward scaffolding, boilerplate, asset pipelines, and sim
 ## Verification and publication
 
 - No verification was performed after the user's instruction not to test this pass.
-- GitHub publication was requested and authorized. Record the resulting commit and remote only after the focused scaffold change is published; do not include unrelated pre-existing local build work.
-- Focused local checkpoint: commit `9137192` (`Add replaceable artwork slot pipeline`) on branch `codex/asset-pipeline-checkpoint`; publication to `origin` is the next action.
+- GitHub publication was requested and authorized. Keep unrelated pre-existing local build work out of the focused scaffold commits.
+- Focused checkpoint commit `58f8c92` (`Add replaceable artwork slot pipeline`) is published on `origin/codex/asset-pipeline-checkpoint`.
+- Branch link: https://github.com/firestarterpro/boardwalk-bets/tree/codex/asset-pipeline-checkpoint
+- No pull request was opened; the branch is available for the next agent to inspect or extend.
