@@ -1,104 +1,113 @@
 # Boardwalk Bets - Developer Build Artifact
 
-Artifact version: 1.0, rebuilt 2026-12-06
+Artifact version: 1.1, theme recovery finalized 2026-12-12
 Authority: `docs/MASTER_PLAN.md`
 
 ## Mission
 
-Build a private website-first casino-and-boardwalk adventure for Mom. Slots are the star. The website must support cached offline play and save export/import. Grow the catalog to at least 10 themes and approximately 20 distinct playable cabinets, then package a personal Android app after compatibility, migration, and signed-update behavior are proven.
+Build a private website-first casino-and-boardwalk adventure for Mom. Slots are the star. Support cached offline website play and versioned save export/import. Scale toward at least 10 themes and approximately 20 distinct playable cabinets, then package a personal Android app after compatibility, migration, signed-update, and tablet behavior are proven.
 
-## Product in plain English
+## Owner-selected core campaign families
 
-Mom walks around a colorful boardwalk and boat, enters casinos, approaches machines, and opens each one as a full-screen slot game. She wins virtual credits, story progress, bonus charge, and special-spin tickets. Six core cabinet families deliver 30 escalating bonus tiers and a light mystery campaign. Word and puzzle games provide optional variety. There is no real money, advertising, cash-out, paid currency, public store, combat, or required multiplayer.
+1. America, Service, and Americana: America 250, tall ships, time capsule, military milestones, Route 66, and older history; remembrance is separate from jackpot comedy.
+2. NASA / Space and Astronauts: Mission Control, crewed/uncrewed missions, Starliner return, Blue Ghost, Artemis II; distinguish announcements from completed events.
+3. AI and Technology: prompts, portraits, video, sound, synthetic feeds, evolving tools; multiple cabinets allowed when mechanics are truly distinct.
+4. General Sports and Dallas Cowboys: general competition plus an explicitly approved Cowboys/football-focused expansion.
+5. Internet and Social Trends: human-interest stories, nostalgia, viral moments, collectibles, and trends; separate verified events from rumors.
+6. Movies, Music, Television, and Games: broad entertainment family explicitly preserving Dolly Parton, country, and older stars.
+
+Do not replace these with the earlier AI-generated themes Neon Junction, Treasure Reef, Moonlight Mesa, Dino After Dark, Signal from Sector 9, or The Midnight Mall. Those identities are idea-bank material only.
+
+## Theme Development Standard
+
+For each core cabinet implement:
+
+`theme/reference -> symbols and patterns -> signature mechanic -> five escalating bonus tiers -> Tier 5 payoff -> story integration -> visible world change -> replay variation`
+
+Each record must define the theme promise, recognizable symbols, pattern vocabulary, one board-relevant signature mechanic, all five tier triggers/actions/defaults/rewards/save states, story clue/item, completion change, shared versus custom production work, and simulation evidence.
+
+Tall grids are functional: 3x5 and 5x5 must visibly create more eligible matching/pattern/modifier opportunities rather than simply adding decorative cells. Clearly highlight what matched, why it counted, and what it awarded.
 
 ## Immutable product requirements
 
-- Website first.
-- Cached offline website play after required assets load.
-- Versioned save plus export/import.
-- Android packaging around 20+ distinct cabinets, not before compatibility and migration validation.
-- At least 10 distinct themes; cabinets represent themes and may share theme families.
-- Named themes preserved: Americana/service, NASA/space, AI/tech, general sports, Dallas Cowboys, Internet/social trends, movies/music/TV/games, Dolly Parton/country/older stars, plus at least two AI-selected appropriate themes.
-- Slots outrank story, exploration, minigames, and architectural cleverness.
-- Six core cabinet families, five bonus tiers each, 30 core tiers.
-- 3x3, 3x5, and 5x5 grids in portrait and landscape.
-- Three-in-a-row baseline with explicit pattern, overlap, wild, and award rules.
+- Website first; cached offline play; versioned save plus export/import.
+- Approximately 20+ cabinets before Android packaging.
+- Slots outrank story, exploration, side games, and infrastructure cleverness.
+- Six core families, five bonus tiers each, 30 core tiers.
+- 3x3, 3x5, and 5x5 in portrait and landscape.
 - Outcome selected and persisted before animation.
-- Rewards settle exactly once through close, reload, rotation, backgrounding, and network interruption.
-- Story can finish at zero credits without lucky wins.
-- No hidden pity odds, artificial near-misses, expiration timers, or worn-out-machine logic.
-- Engine/stack chosen only after documented compatibility evaluation.
-- No GitHub Actions/CI.
+- Story points, credits, bonus charge, and Spin Tickets remain separate.
+- Story advances without wins; streaks accelerate charge; misses never remove banked progress.
+- Rewards settle exactly once through close, reload, rotation, backgrounding, duplicate input, and network interruption.
+- Story can finish at zero credits without lucky wins, wagers, jackpots, or word-game victories.
+- No hidden pity odds, artificial near-misses, expiration pressure, disguised losses, or worn-out-machine logic.
+- Boat/cruise-ship setting is canonical; train/terminal stories are superseded.
+- No purchases, ads, real-money behavior, cash-out, public store, or CI/Actions.
 
-## Required reward systems
+## Adopted shared mechanic library
 
-- Story points: base rounds advance story, including misses; never spent.
-- Credits: matches, milestones, bonuses, jackpots, word games; always free/nonredeemable; zero never strands the player.
-- Bonus charge: banked tier progress; streaks accelerate/grow it; misses may reset multiplier but never erase banked progress.
-- Spin Tickets: optional word-game rewards for Super Spins, wild boosts, or previewed scoring patterns.
+Use a small stable systems library and vary theme, presentation, order, and combinations:
 
-Presets: Easy Win, Super Bonus, Casino Real Feel, Free Play. Store match profile, bonus intensity, and credit risk separately. Apply changes only to future rounds.
+- pick-and-reveal;
+- reward wheel;
+- selected/temporary scoring pattern;
+- placed, expanded, or stretched wilds;
+- Super Spins and chosen-symbol modifiers;
+- cascades and tumbling symbols;
+- choose-a-side drops;
+- route/story choices;
+- lucky shapes and diagonals;
+- pattern-versus-wild decisions;
+- themed tile/object/clue reveals;
+- section boosters;
+- restore-system reveals;
+- charge-built or vault-style finales.
 
-## Preserved winning-mechanic library
+Required story items are guaranteed regardless of valid bonus choice. Expansion cabinets do not automatically inherit the full five-tier campaign scope.
 
-Use and evolve: lit-row awards, selected scoring patterns, placed/expanded wilds, reward wheels, charge-built payouts, Super Spins, pick-and-reveal prizes, cascades, vault finales, choose-a-side drops, route choices, diagonal patterns, pattern-versus-wild choices, reveal tiles/crates, section wild boosters, signal reveals, stretched wilds, chosen-symbol modifiers, and restore-lights wild reveals.
+## World and story contract
 
-AI supplies the final values, odds, tables, combinations, theme mapping, and simulation evidence.
+Continue restores exact world state. The player explores a top-down boardwalk/boat, enters venues, approaches placed cabinets, plays full-screen, and returns beside the same placement. Include collision, camera, foreground layers, doors, prompts, touch/keyboard controls, journal, discoveries, fast travel, favorites, safe fallbacks, and saved return context.
 
-## Story spine
+Each campaign chapter has an opening, ordinary-play objective, guaranteed reveal, completion beat, and permanent visible world change. It supports active choices and passive defaults with identical core unlocks and ending. Jackpot scenes are celebrations, not gates.
 
-Invitation -> missing marker -> false route -> transmitter -> decoded reply -> missing-crew finale and restored route. AI writes final names, cast, dialogue, scenes, and details. Every required scene has active and passive/default paths with identical core unlocks and ending. Required story items appear regardless of choice. Tier 5 never gates the ending.
+## Rewards and presets
 
-## World contract
+- Story points: ordinary completed rounds advance story, including misses.
+- Credits: free/nonredeemable rewards; zero cannot strand the player.
+- Bonus charge: banked tier progress; streaks accelerate/grow it; misses may reset the multiplier but not banked progress.
+- Spin Tickets: optional word-game rewards for special spins.
 
-Continue restores exact world state. The player explores a top-down boardwalk/boat, enters venues, approaches placed machines, plays full-screen, and returns beside the same placement. Include collision, camera, foreground layers, doors, prompts, touch/keyboard controls, journal, discoveries, fast travel, favorites, indoor/outdoor transitions, safe fallback positions, and version-compatible saved return context.
+Presets are Easy Win, Super Bonus, Casino Real Feel, and Free Play. Store match behavior, bonus intensity, and credit risk separately. Apply changes only to future rounds.
 
-## Graphics Contract v1
+## Graphics Contract
 
-- Logical canvas: 1280x800.
-- Tile: 64x64.
-- Character frame: 64x96.
-- Character sheet: 512x384, 8x4 frames, rows down/left/right/up.
-- Character collision: 40x28 at feet; anchor bottom-center.
-- Portrait: 512x512.
-- World cabinet: 128x192; footprint 96x48.
-- Symbol master: 256x256; runtime reference 128x128.
-- Topper: 1024x192.
-- Theme art: 512x512.
-- Bonus overlay: 1280x800.
-- Large bonus art: 1024x1024.
-- Story art: 960x540.
-- Button/icon master: up to 256x256.
-- VFX sprite: 128x128.
+Logical cabinet canvas: 1280x800. Tile: 64x64. Character frame: 64x96. Character sheet: 512x384. Portrait: 512x512. World cabinet: 128x192 with 96x48 footprint. Symbol master: 256x256, runtime reference 128x128. Topper: 1024x192. Theme art: 512x512. Bonus overlay: 1280x800. Large bonus art: 1024x1024. Story art: 960x540.
 
 Anchors: `topper_center`, `reel_window`, `character_anchor`, `bonus_overlay`, `primary_control`, `story_panel`.
 
-Do not bake buttons, changing text, outcomes, values, meters, or win highlights into art. Strip guide layers. Every asset manifest records focal point, crop/scale behavior, variants, intended slot, and provenance.
+Do not bake buttons, changing text, outcomes, values, meters, or win highlights into art. Strip guide layers. Record focal point, crop/scale behavior, variants, intended slot, and provenance.
 
 ## Engine decision gate
 
-Compare candidate stacks against website-first delivery, offline caching, save export/import, top-down 2D world systems, responsive slot UI, deterministic state recovery, data-driven 20+ cabinet expansion, Android packaging, signed updates, modest-tablet performance, and private maintainability. Record evidence and rejected choices before implementation locks in a stack.
+Compare candidate stacks against website-first delivery, offline caching, export/import, responsive slot UI, top-down 2D world systems, deterministic recovery, data-driven 20+ cabinet expansion, Android packaging/signed updates, modest-tablet performance, and private maintainability. Record evidence and rejected choices before locking a stack.
 
 ## First implementation slice
 
-Deliver one boardwalk/boat area, one casino, two substantially different cabinets, full approach/play/return flow, touch and keyboard movement, versioned save, export/import, cached offline relaunch, all grid/layout contracts represented or testable, deterministic committed outcomes, exactly-once awards, one representative escalating bonus flow, and offline probability simulation.
-
-End-to-end proof:
-
-outside -> enter casino -> approach machine -> play -> trigger/resolve reward -> exit -> return beside machine -> leave casino -> reload -> recover exact location, progress, credits, tickets, and pending state.
+Deliver one boardwalk/boat area, one casino, two substantially different owner-selected-theme cabinets, approach/play/return flow, touch and keyboard movement, versioned save, export/import, cached offline relaunch, deterministic committed outcomes, exactly-once awards, one representative escalating bonus flow, and probability/recovery simulation.
 
 ## Cabinet definition schema
 
-Every cabinet must document identity, factual references, exclusions, supported grids, symbols, generation/weights, patterns, overlaps, wilds/scatters, worked scoring, rewards, streak rules, stable award IDs, five-tier ladder when core, story paths, guaranteed items, assets/audio/reduced motion, world placements, favorite launch, return behavior, save/recovery phases, update compatibility, and acceptance evidence.
+Every cabinet documents identity/family/status, references and exclusions, all supported grids, symbols and weights, patterns and overlaps, wild/scatter behavior, worked scoring, all reward systems, streak rules, stable IDs, five tiers when core, story paths and guaranteed items, presentation/reduced motion, world placements/return context, save phases, recovery, update compatibility, and acceptance evidence.
 
-## AI autonomy
+## AI autonomy and source discipline
 
-AI completes gaps rather than rewriting owner decisions. It may invent final cabinet names, remaining themes, cast/dialogue, exact values, payout tables, art details, code structure, and tuning. It must preserve the named themes, core loop, rewards, mechanics library, mystery spine, 30-tier backbone, website/offline/export path, 20+ Android transition, graphics contract, and exclusions.
+AI fills gaps rather than rewriting owner decisions. It may invent exact values, payout tables, cabinet names inside approved families, expansion themes, cast/dialogue, art details, implementation structure, and simulation-based tuning.
 
-Stop only for spending, secrets, destructive data changes, public deployment/distribution, or a material product contradiction.
+Label recovered material as OWNER-LOCKED, AI-PROPOSED / ADOPTED, IDEA BANK, or SUPERSEDED. Never present an AI proposal as the owner's original decision without direct approval evidence.
 
 ## Definition of done
 
-Website phase: private website, cached offline play, export/import, version-compatible saves, complete exploration loop, reliable rewards/recovery, accessible responsive play, 10+ themes minimum, and catalog scaling toward 20+ cabinets.
+Website phase: private launch, cached offline play, export/import, version-compatible saves, complete exploration loop, reliable settlement/recovery, accessible responsive play, six fully developed core cabinets/30 tiers, at least 10 themes direction, and catalog scaling toward 20+ cabinets.
 
-Android phase: approximately 20+ distinct cabinets, tested migration/recovery, personal signed installation and updates preserving progress, acceptable performance on the target tablet, and no dependency on development services or a public store.
+Android phase: approximately 20+ distinct cabinets, tested migration/recovery, personal signed installation and updates preserving progress, acceptable target-tablet performance, and no dependency on a public store or development service.
