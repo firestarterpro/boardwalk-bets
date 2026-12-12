@@ -8,8 +8,9 @@ Import and follow `firestarterpro/stacks-attacks/AGENTS.md`. These additions are
 1. `docs/MASTER_PLAN.md` is authoritative.
 2. `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md` is the execution artifact.
 3. `docs/DECISIONS.md` records locked decisions and supersessions.
-4. `README.md` is the concise entry point.
-5. Older handoffs are historical and cannot override the files above.
+4. `docs/HYBRID_EXECUTION_PLAN.md` records hybrid execution and hosting context (website stack superseded by `docs/DECISIONS.md`).
+5. `README.md` is the concise entry point.
+6. Older handoffs are historical and cannot override the files above.
 
 If sources conflict, follow the higher authority and correct the stale source. Do not silently average incompatible plans.
 

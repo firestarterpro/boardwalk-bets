@@ -9,9 +9,16 @@ import {
   settleRound,
 } from './game.js';
 import { CORE_FEATURES, STORY, THEMES, VENUES } from './content.js';
-import { exportSave, importSave, loadSave, persistSave, replaceSave } from './storage.js';
+import { exportSave, importSave, loadSaveWithStatus, emptySave, persistSave, replaceSave, SAVE_KEY } from './storage.js';
 import { playSound } from './audio.js';
 import { createCabinetController } from './cabinet-ui.js';
+import {
+  canStandAt,
+  drawCollisionDebug,
+  fitWorldRect,
+  getAmbientNpcPositions,
+  hasLineOfAccess,
+} from './world-maps.js';
 import {
   drawWorldStoryLayer,
   getWorldStoryProps,
@@ -25,7 +32,9 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('world-canvas');
 const context = canvas.getContext('2d');
 
-let save = loadSave();
+const loadResult = loadSaveWithStatus();
+let save = loadResult.save;
+let showCollisionDebug = false;
 let bet = 10;
 let moveCooldown = 0;
 let previousFrame = 0;
@@ -177,20 +186,28 @@ function renderWorld(timestamp = 0) {
   }
 
   context.clearRect(0, 0, width, height);
+  context.fillStyle = '#0e171d';
+  context.fillRect(0, 0, width, height);
+
+  const rect = fitWorldRect(width, height);
   const sceneArt = worldArt[world.scene];
-  const unit = unitSize(width, height);
 
   if (sceneArt?.complete && sceneArt.naturalWidth) {
-    context.drawImage(sceneArt, 0, 0, width, height);
-    drawSceneHotspots(width, height, unit);
-    drawWorldStoryLayer(context, world.scene, width, height, unit, save, timestamp);
-    drawPlayer(width, height, unit);
+    context.drawImage(sceneArt, rect.x, rect.y, rect.w, rect.h);
   } else {
-    renderProceduralWorld(width, height, board, base, timestamp);
-    drawWorldStoryLayer(context, world.scene, width, height, unit, save, timestamp);
+    renderProceduralWorld(rect, board, base);
   }
 
   const target = getInteractable();
+  drawBayHighlight(rect, target);
+  drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
+  drawAmbientNpcs(rect, timestamp);
+  drawPlayer(rect);
+  if (showCollisionDebug) {
+    drawCollisionDebug(context, rect, world.scene, world, target);
+  }
+  updateDevTelemetry(target);
+
   $('world-prompt').textContent = target ? `${target.prompt} · Press Enter or tap Interact` : sceneGuidance();
   $('world-prompt').classList.toggle('visible', true);
   $('interact-button').disabled = !target;
@@ -202,62 +219,65 @@ function renderWorld(timestamp = 0) {
     : 'Move near a machine, clue, or door';
 }
 
-function renderProceduralWorld(width, height, board, base, timestamp) {
-  context.fillStyle = world.scene === 'boardwalk' ? '#123e49' : '#201c25';
-  context.fillRect(0, 0, width, height);
-  const scale = Math.min(width / (18 * tile), height / (11 * tile));
-  const unit = tile * scale;
-  const offsetX = Math.max(0, (width - board.width * unit) / 2);
-  const offsetY = Math.max(0, (height - board.height * unit) / 2);
+function drawBayHighlight(rect, target) {
+  if (!target || target.kind !== 'machine') return;
+  const bx = rect.x + (target.x / 18) * rect.w;
+  const by = rect.y + (target.y / 12) * rect.h;
+  context.save();
+  context.strokeStyle = '#ffe082';
+  context.lineWidth = 3;
+  context.shadowColor = '#ffe082';
+  context.shadowBlur = 12;
+  context.strokeRect(bx - rect.unit * 0.42, by - rect.unit * 0.45, rect.unit * 0.84, rect.unit * 0.9);
+  context.restore();
+}
 
+function drawSpriteAt(rect, gx, gy, facing, avatarIdx) {
+  const x = rect.x + (gx / 18) * rect.w;
+  const y = rect.y + (gy / 12) * rect.h;
+  const unit = rect.unit;
+  context.fillStyle = 'rgba(0,0,0,.4)';
+  context.beginPath();
+  context.ellipse(x, y + unit * 0.14, unit * 0.2, unit * 0.09, 0, 0, Math.PI * 2);
+  context.fill();
+  const direction = { down: 0, up: 1, left: 2, right: 3 }[facing] ?? 0;
+  const frames = [[0, 1, 2], [3, 4, 5], [6, 7], [8, 9]][direction];
+  const row = Number.isInteger(avatarIdx) ? avatarIdx : 0;
+  const sprite = stagedWalking
+    ? walkingFrames?.[[0, 3, 1, 2][direction]][stepFrame % 8]
+    : walkingFrames?.[row]?.[frames[stepFrame % frames.length]] ?? walkingFrames?.[0]?.[frames[stepFrame % frames.length]];
+  if (sprite) {
+    context.drawImage(sprite, x - unit * 0.34, y - unit * 0.88, unit * 0.68, unit * 1.08);
+  } else {
+    context.fillStyle = '#a84e46';
+    context.fillRect(x - unit * 0.14, y - unit * 0.24, unit * 0.28, unit * 0.42);
+  }
+}
+
+function drawAmbientNpcs(rect, timestamp) {
+  const npcs = getAmbientNpcPositions(world.scene, timestamp);
+  for (const npc of npcs) {
+    drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex);
+  }
+}
+
+function drawPlayer(rect) {
+  drawSpriteAt(rect, avatar.x, avatar.y, world.facing, save.settings.avatarIndex ?? 0);
+}
+
+function renderProceduralWorld(rect, board, base) {
+  context.fillStyle = world.scene === 'boardwalk' ? '#123e49' : '#201c25';
+  context.fillRect(rect.x, rect.y, rect.w, rect.h);
+  const unit = rect.unit;
   for (let row = 0; row < board.height; row++) {
     for (let column = 0; column < board.width; column++) {
-      const px = offsetX + column * unit;
-      const py = offsetY + row * unit;
-      const water = world.scene === 'boardwalk' && (row < 3 || (column < 2 && row < 7));
+      const px = rect.x + column * unit;
+      const py = rect.y + row * unit;
       const colorIndex = (hash32(`${world.scene}:${column}:${row}`) % 3) + 1;
-      context.fillStyle = water ? '#174952' : world.scene === 'casino' && row < 2 ? base[0] : base[colorIndex];
+      context.fillStyle = base[colorIndex];
       context.fillRect(px, py, unit + 0.5, unit + 0.5);
-      context.strokeStyle = water ? 'rgba(204,231,222,.18)' : 'rgba(35,25,24,.25)';
-      context.lineWidth = 1;
-      context.strokeRect(px + unit * 0.04, py + unit * 0.04, unit * 0.92, unit * 0.92);
     }
   }
-
-  for (const machine of board.machines) {
-    const x = offsetX + machine.x * unit;
-    const y = offsetY + machine.y * unit;
-    const cabinet = CABINETS[machine.id];
-    const hasBonus = Boolean(save.bonuses[machine.id]?.pendingPrize);
-    context.fillStyle = cabinet.palette?.bg1 ?? '#291d24';
-    context.fillRect(x + unit * 0.12, y + unit * 0.1, unit * 0.76, unit * 0.88);
-    context.strokeStyle = hasBonus ? '#ffe082' : (cabinet.palette?.frame ?? '#d5b879');
-    context.lineWidth = hasBonus ? 3 : 2;
-    context.strokeRect(x + unit * 0.14, y + unit * 0.12, unit * 0.72, unit * 0.84);
-    context.fillStyle = '#f5dfa8';
-    context.textAlign = 'center';
-    context.font = `${Math.round(unit * 0.32)}px system-ui`;
-    context.fillText(cabinet.symbols[0], x + unit * 0.5, y + unit * 0.56);
-    context.fillStyle = '#f5e8cf';
-    context.font = `600 ${Math.max(9, Math.round(unit * 0.14))}px system-ui`;
-    context.fillText(cabinet.title, x + unit * 0.5, y + unit * 1.12);
-  }
-
-  const playerX = offsetX + avatar.x * unit + unit * 0.5;
-  const playerY = offsetY + avatar.y * unit + unit * 0.55;
-  context.fillStyle = 'rgba(15,18,21,.35)';
-  context.beginPath();
-  context.ellipse(playerX, playerY + unit * 0.28, unit * 0.24, unit * 0.11, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = '#eed0a6';
-  context.beginPath();
-  context.arc(playerX, playerY - unit * 0.12, unit * 0.18, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = '#a95046';
-  context.beginPath();
-  context.roundRect(playerX - unit * 0.2, playerY + unit * 0.04, unit * 0.4, unit * 0.42, unit * 0.1);
-  context.fill();
-  context.textAlign = 'start';
 }
 
 function unitSize(width, height) {
@@ -315,65 +335,50 @@ function drawSceneHotspots(width, height, unit) {
   context.restore();
 }
 
-function drawPlayer(width, height, unit) {
-  const x = (avatar.x / BOARDS[world.scene].width) * width;
-  const y = (avatar.y / BOARDS[world.scene].height) * height;
-  context.fillStyle = 'rgba(0,0,0,.4)';
-  context.beginPath();
-  context.ellipse(x, y + unit * 0.14, unit * 0.18, unit * 0.08, 0, 0, Math.PI * 2);
-  context.fill();
-  const direction = { down: 0, up: 1, left: 2, right: 3 }[world.facing] ?? 0;
-  const frames = [[0, 1, 2], [3, 4, 5], [6, 7], [8, 9]][direction];
-  const sprite = stagedWalking
-    ? walkingFrames?.[[0, 3, 1, 2][direction]][stepFrame % 8]
-    : walkingFrames?.[0][frames[stepFrame % frames.length]];
-  if (sprite) context.drawImage(sprite, x - unit * 0.31, y - unit * 0.83, unit * 0.62, unit * 1.02);
-  else {
-    context.fillStyle = '#a84e46';
-    context.fillRect(x - unit * 0.1, y - unit * 0.18, unit * 0.2, unit * 0.35);
-  }
-}
+
 
 function getInteractable() {
   const board = BOARDS[world.scene];
-  const adjacent = (x, y, dist = 1.9) => Math.hypot(world.x - x, world.y - y) < dist;
+  const nearAndClear = (x, y, dist = 1.65) =>
+    Math.hypot(world.x - x, world.y - y) < dist && hasLineOfAccess(world.scene, world.x, world.y, x, y);
 
   // Story props and activities in current scene
   const storyProps = getWorldStoryProps(world.scene, save);
-  const prop = storyProps.find(p => adjacent(p.x, p.y, 1.9));
+  const prop = storyProps.find(p => nearAndClear(p.x, p.y, 1.8));
   if (prop) return prop;
 
-  // Exits (Observation Deck opens after Chapter 5 so player can meet Elena in Chapter 6!)
-  const exit = board.exits.find(item => (!item.finale || save.storyPath.length >= 5) && adjacent(item.x, item.y));
+  // Exits (Observation Deck opens after Chapter 5)
+  const exit = board.exits.find(item => (!item.finale || save.storyPath.length >= 5) && nearAndClear(item.x, item.y, 1.7));
   if (exit) return { ...exit, kind: 'exit' };
 
-  if (world.scene === 'boardwalk' && adjacent(5, 8)) {
+  if (world.scene === 'boardwalk' && nearAndClear(4.2, 7.1, 1.8)) {
     return { kind: 'words', prompt: 'Visit the Boardwalk Words booth' };
   }
 
   const machine = board.machines
-    .filter(item => adjacent(item.x, item.y))
-    .sort((a, b) => Math.hypot(world.x - a.x, world.y - a.y) - Math.hypot(world.x - b.x, world.y - b.y))[0];
-  return machine ? { ...machine, kind: 'machine', prompt: `Play ${CABINETS[machine.id].title}` } : null;
-}
+    .filter(item => nearAndClear(item.approachX ?? item.x, item.approachY ?? item.y, 1.25))
+    .sort((a, b) => Math.hypot(world.x - (a.approachX ?? a.x), world.y - (a.approachY ?? a.y)) - Math.hypot(world.x - (b.approachX ?? b.x), world.y - (b.approachY ?? b.y)))[0];
+  if (machine) return { ...machine, kind: 'machine', prompt: `Play ${CABINETS[machine.id].title}` };
 
-function blocksMovement(board, x, y) {
-  return board.machines.some(machine => Math.abs(machine.x - x) < 0.5 && Math.abs(machine.y - y) < 0.7);
+  // Ambient NPC friendly greeting
+  const npc = getAmbientNpcPositions(world.scene, performance.now()).find(n => nearAndClear(n.x, n.y, 1.4));
+  if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
+
+  return null;
 }
 
 function safeWorldLocation(location) {
   const { scene, x, y, facing } = location;
-  const board = BOARDS[scene] ?? BOARDS.boardwalk;
-  const valid = (px, py) => px >= 1 && py >= 1 && px <= board.width - 2 && py <= board.height - 2 && !blocksMovement(board, px, py);
-  if (valid(x, y)) return { scene: BOARDS[scene] ? scene : 'boardwalk', x, y, facing };
+  const targetScene = BOARDS[scene] ? scene : 'boardwalk';
+  if (canStandAt(targetScene, x, y)) return { scene: targetScene, x, y, facing };
   let nearest;
   let distance = Infinity;
-  for (let py = 1; py <= board.height - 2; py++) {
-    for (let px = 1; px <= board.width - 2; px++) {
-      if (!valid(px, py)) continue;
-      const candidate = Math.hypot(Math.min(board.width, Math.max(0, x)) - px, Math.min(board.height, Math.max(0, y)) - py);
+  for (let py = 1; py <= 11; py += 0.5) {
+    for (let px = 1; px <= 17; px += 0.5) {
+      if (!canStandAt(targetScene, px, py)) continue;
+      const candidate = Math.hypot(x - px, y - py);
       if (candidate < distance) {
-        nearest = { scene: BOARDS[scene] ? scene : 'boardwalk', x: px, y: py, facing };
+        nearest = { scene: targetScene, x: px, y: py, facing };
         distance = candidate;
       }
     }
@@ -387,14 +392,18 @@ function refreshWorldHeading() {
 }
 
 function move(dx, dy) {
-  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || document.activeElement?.tagName === 'INPUT') return;
+  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden') || document.activeElement?.tagName === 'INPUT') return;
   const direction = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
   world.facing = direction;
   stepFrame++;
-  const nextX = Math.max(1, Math.min(BOARDS[world.scene].width - 2, world.x + dx * 0.6));
-  const nextY = Math.max(1, Math.min(BOARDS[world.scene].height - 2, world.y + dy * 0.6));
-  if (!blocksMovement(BOARDS[world.scene], nextX, nextY)) {
+  const nextX = world.x + dx * 0.48;
+  const nextY = world.y + dy * 0.48;
+  if (canStandAt(world.scene, nextX, nextY)) {
     world.x = nextX;
+    world.y = nextY;
+  } else if (canStandAt(world.scene, nextX, world.y)) {
+    world.x = nextX;
+  } else if (canStandAt(world.scene, world.x, nextY)) {
     world.y = nextY;
   }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
@@ -402,12 +411,16 @@ function move(dx, dy) {
 }
 
 function interact() {
-  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden')) return;
+  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
   const target = getInteractable();
   if (!target) return;
   playSound('uiClick', save.settings);
   if (target.kind === 'machine') {
     openCabinet(target.id, target);
+    return;
+  }
+  if (target.kind === 'npc') {
+    openModal(target.name, `<p class="modal-lede">“${target.line}”</p>`, [{ label: 'See you around!', run: closeModal }], 'PASSENGER & CREW');
     return;
   }
   if (target.kind === 'words') {
@@ -949,6 +962,194 @@ window.__BOARDWALK_STATE__ = () => ({
   save,
 });
 
+// Main Menu, Character Selection, Corrupt-Save Recovery, & Developer Testing Harness
+function openMainMenu() {
+  $('main-menu').classList.remove('hidden');
+}
+
+function closeMainMenu() {
+  $('main-menu').classList.add('hidden');
+}
+
+function openCharacterSelect() {
+  const roles = ['Tourist', 'Businessperson', 'Soccer Parent', 'Nurse'];
+  const current = save.settings.avatarIndex ?? 0;
+  openModal(
+    'Choose Your Character',
+    `<p class="modal-lede">Visual personalization only — your stats, odds, and story remain identical.</p>
+     <div class="char-select-grid">
+       ${roles.map((name, i) => `
+         <button type="button" class="char-select-card${i === current ? ' active' : ''}" data-avatar="${i}">
+           <strong>${name}</strong>
+           <small>Cast #${i + 1}</small>
+         </button>
+       `).join('')}
+     </div>`,
+    [{ label: 'Done', run: closeModal }],
+    'CHARACTER SELECTION'
+  );
+  document.querySelectorAll('.char-select-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.avatar);
+      const next = { ...save, settings: { ...save.settings, avatarIndex: idx } };
+      if (writeSave(() => persistSave(next, save))) {
+        Object.assign(save, next);
+        document.querySelectorAll('.char-select-card').forEach(b => b.classList.toggle('active', Number(b.dataset.avatar) === idx));
+      }
+    });
+  });
+}
+
+function showCorruptSaveRecovery() {
+  openModal(
+    'Your saved game could not be read',
+    `<p class="modal-lede">The saved data in this browser failed validation (${loadResult.errorMessage}). Your original data has not been overwritten yet.</p>
+     <p class="modal-lede">You can <strong>Import a Save File</strong> or <strong>Start Fresh</strong> (which keeps a backup of the unreadable save).</p>`,
+    [
+      { label: 'Import Save File', run: () => $('save-import').click() },
+      {
+        label: 'Start Fresh (Keep Backup)',
+        className: 'quiet-button',
+        run: () => {
+          if (loadResult.rawBackup !== null) localStorage.setItem(`${SAVE_KEY}-corrupt-backup`, loadResult.rawBackup);
+          const fresh = emptySave();
+          replaceSave(fresh);
+          save = fresh;
+          Object.assign(world, safeWorldLocation(save.location));
+          updateWallet();
+          refreshWorldHeading();
+          closeModal();
+        },
+      },
+    ],
+    'SAVE RECOVERY'
+  );
+}
+
+function updateDevTelemetry(target) {
+  const el = $('dev-telemetry');
+  if (!el || $('dev-harness').classList.contains('hidden')) return;
+  el.textContent = `scene=${world.scene} pos=(${world.x.toFixed(2)}, ${world.y.toFixed(2)}) facing=${world.facing} target=${target ? target.prompt : 'none'}`;
+}
+
+function initDevHarness() {
+  const sel = $('dev-cabinet');
+  if (sel) {
+    sel.innerHTML = Object.values(CABINETS).map(c => `<option value="${c.id}">${c.title} (${c.id})</option>`).join('');
+  }
+  $('dev-toggle')?.addEventListener('click', () => $('dev-harness').classList.toggle('hidden'));
+  $('dev-close')?.addEventListener('click', () => $('dev-harness').classList.add('hidden'));
+  $('dev-jump-venue')?.addEventListener('click', () => {
+    const scene = $('dev-venue').value;
+    const v = VENUES[scene] ?? { x: 9, y: 6 };
+    closeMainMenu();
+    if (cabinetUI.getActiveId()) returnToWorld();
+    travel({ scene, x: v.x, y: v.y, facing: 'up' });
+  });
+  $('dev-launch-cabinet')?.addEventListener('click', () => {
+    const id = $('dev-cabinet').value;
+    const placement = Object.values(BOARDS).flatMap(b => b.machines).find(m => m.id === id) ?? { id, placementId: `dev-${id}` };
+    closeMainMenu();
+    openCabinet(id, placement);
+  });
+  $('dev-add-credits')?.addEventListener('click', () => {
+    const next = { ...save, credits: save.credits + 500 };
+    if (writeSave(() => persistSave(next, save))) { Object.assign(save, next); updateWallet(); }
+  });
+  $('dev-add-tickets')?.addEventListener('click', () => {
+    const next = { ...save, tickets: save.tickets + 5 };
+    if (writeSave(() => persistSave(next, save))) { Object.assign(save, next); updateWallet(); if (cabinetUI.getActiveId()) cabinetUI.renderBonusTrack(save); }
+  });
+  $('dev-max-charge')?.addEventListener('click', () => {
+    const id = cabinetUI.getActiveId() ?? 'harbor';
+    const next = structuredClone(save);
+    next.bonuses[id].charge = 3;
+    if (writeSave(() => persistSave(next, save))) { Object.assign(save, next); if (cabinetUI.getActiveId()) cabinetUI.renderBonusTrack(save); }
+  });
+  $('dev-trigger-t5')?.addEventListener('click', () => {
+    const id = cabinetUI.getActiveId();
+    if (!id || !CORE_FEATURES[id]) return;
+    const next = structuredClone(save);
+    next.bonuses[id].tier = 4;
+    next.bonuses[id].charge = 3;
+    if (writeSave(() => persistSave(next, save))) { Object.assign(save, next); cabinetUI.renderBonusTrack(save); }
+  });
+  $('dev-story-ready')?.addEventListener('click', () => {
+    const next = { ...save, storyPoints: Math.max(save.storyPoints, (save.storyPath.length + 1) * 5) };
+    if (writeSave(() => persistSave(next, save))) { Object.assign(save, next); updateWallet(); if (cabinetUI.getActiveId()) cabinetUI.renderStoryPanel(save); }
+  });
+  $('dev-collision-toggle')?.addEventListener('click', () => { showCollisionDebug = !showCollisionDebug; });
+  $('dev-test-save')?.addEventListener('click', () => {
+    const cur = localStorage.getItem(SAVE_KEY);
+    if (cur && !localStorage.getItem(`${SAVE_KEY}-real-backup`)) localStorage.setItem(`${SAVE_KEY}-real-backup`, cur);
+    const testSave = emptySave();
+    testSave.credits = 2500;
+    testSave.tickets = 10;
+    replaceSave(testSave);
+    save = testSave;
+    Object.assign(world, safeWorldLocation(save.location));
+    updateWallet();
+    refreshWorldHeading();
+  });
+  $('dev-restore-save')?.addEventListener('click', () => {
+    const backup = localStorage.getItem(`${SAVE_KEY}-real-backup`);
+    if (!backup) return;
+    const restored = importSave(JSON.stringify({ application: 'boardwalk-bets', ...JSON.parse(backup) }));
+    replaceSave(restored);
+    save = restored;
+    Object.assign(world, safeWorldLocation(save.location));
+    updateWallet();
+    refreshWorldHeading();
+  });
+}
+
+$('menu-open')?.addEventListener('click', openMainMenu);
+$('mm-continue')?.addEventListener('click', closeMainMenu);
+$('mm-new')?.addEventListener('click', () => {
+  openModal(
+    'Start a New Adventure?',
+    '<p class="modal-lede">Your current progress will be backed up in browser storage before starting fresh.</p>',
+    [
+      {
+        label: 'Start New Adventure',
+        run: () => {
+          const cur = localStorage.getItem(SAVE_KEY);
+          if (cur) localStorage.setItem(`${SAVE_KEY}-before-new`, cur);
+          const fresh = emptySave();
+          replaceSave(fresh);
+          save = fresh;
+          Object.assign(world, safeWorldLocation(save.location));
+          updateWallet();
+          refreshWorldHeading();
+          closeModal();
+          closeMainMenu();
+          openCharacterSelect();
+        },
+      },
+      { label: 'Cancel', className: 'quiet-button', run: closeModal },
+    ],
+    'NEW ADVENTURE'
+  );
+});
+$('mm-character')?.addEventListener('click', () => { closeMainMenu(); openCharacterSelect(); });
+$('mm-settings')?.addEventListener('click', openSettings);
+$('mm-import')?.addEventListener('change', (e) => {
+  $('save-import').files = e.target.files;
+  $('save-import').dispatchEvent(new Event('change'));
+  closeMainMenu();
+});
+$('mm-about')?.addEventListener('click', () => {
+  openModal('About Boardwalk Bets', '<p class="modal-lede">A private, noncommercial boardwalk &amp; cruise-ship slot adventure made for Mom. Zero real money, zero ads, cached offline play, and portable saves.</p>', [], 'ABOUT');
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'F9') { e.preventDefault(); showCollisionDebug = !showCollisionDebug; }
+  if (e.shiftKey && (e.key === 'D' || e.key === 'd') && !e.target.closest?.('input, select, textarea')) {
+    $('dev-harness').classList.toggle('hidden');
+  }
+});
+
+initDevHarness();
 resizeCanvas();
 updateWallet();
 refreshWorldHeading();
@@ -962,5 +1163,10 @@ if ('serviceWorker' in navigator) {
     $('save-status').textContent = 'Offline caching will retry next time you connect';
   });
 }
-if (save.pendingRound) showPendingRoundRecovery();
-else showPendingBonusRecovery();
+if (loadResult.corrupted) {
+  showCorruptSaveRecovery();
+} else if (save.pendingRound) {
+  showPendingRoundRecovery();
+} else if (!showPendingBonusRecovery()) {
+  openMainMenu();
+}

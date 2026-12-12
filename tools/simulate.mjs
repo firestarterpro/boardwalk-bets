@@ -203,7 +203,29 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
     }
   }
 
-  process.stdout.write('PASS: 20 cabinets x 3 grids, 30 interactive bonus tiers (' + seenMechanics.size + ' distinct mechanics), Super Spin variants, stretched wilds, cascades, lit rows, zero-credit active/passive story, save migration & recovery.');
+  const worldMaps = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/world-maps.js')).href)});
+
+  // 16. Distinct Tier 5 mechanics across all 6 core families
+  const tier5Mechanics = new Set(Object.values(content.CORE_BONUS_TIERS).map(tiers => tiers[4].mechanic));
+  assert.equal(tier5Mechanics.size, 6, 'all 6 core families must have distinct Tier 5 finale mechanics');
+
+  // 17. Corrupt-save detection preserves raw storage without silent overwrite
+  localStorage.setItem(storage.SAVE_KEY, '{corrupt-json');
+  const corruptRes = storage.loadSaveWithStatus();
+  assert.equal(corruptRes.corrupted, true);
+  assert.equal(localStorage.getItem(storage.SAVE_KEY), '{corrupt-json');
+
+  // 18. Map-aware collision & 20 physical cabinet bays
+  assert.equal(worldMaps.canStandAt('casino', 9.0, 6.0), false, 'casino center table pit must block movement');
+  assert.equal(worldMaps.canStandAt('casino', 3.35, 4.15), true, 'Harbor Lights bay approach must be walkable');
+  assert.equal(worldMaps.canStandAt('boardwalk', 2.0, 2.0), false, 'boardwalk water must block movement');
+  for (const [scene, bays] of Object.entries(worldMaps.PHYSICAL_BAYS)) {
+    for (const bay of bays) {
+      assert.equal(worldMaps.canStandAt(scene, bay.approachX, bay.approachY), true, 'bay ' + bay.id + ' approach must be walkable');
+    }
+  }
+
+  process.stdout.write('PASS: 20 cabinets x 3 grids, 30 interactive bonus tiers (' + seenMechanics.size + ' mechanics, 6 distinct Tier 5s), 20 walkable cabinet bays, collision, corrupt-save guard, zero-credit active/passive story, save migration & recovery.');
 `], { encoding: 'utf8' });
 rmSync(scratch, { recursive: true, force: true });
 if (output.status !== 0) {

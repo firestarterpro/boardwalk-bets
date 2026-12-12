@@ -1,4 +1,4 @@
-const CACHE = 'boardwalk-bets-shell-v12';
+const CACHE = 'boardwalk-bets-shell-v14';
 const APP_SHELL = [
   './',
   './index.html',
@@ -45,6 +45,12 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = event.request.mode === 'navigate' ? new URL('./index.html', self.location.href) : event.request;
-    return (await cache.match(key)) ?? fetch(event.request);
+    try {
+      const fresh = await fetch(event.request);
+      if (fresh && fresh.ok) cache.put(key, fresh.clone());
+      return fresh;
+    } catch {
+      return await cache.match(key);
+    }
   })());
 });

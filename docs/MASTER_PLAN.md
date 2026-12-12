@@ -281,4 +281,21 @@ Android phase requires approximately 20+ distinct cabinets, tested migration/rec
 
 ## 18. Evidence and progress
 
-Track accepted work with recorded evidence. Shared systems count once; cabinet-specific work counts per cabinet. Optional work is excluded until approved. Adding approved scope may lower the percentage. Do not claim completion from subjective percentages alone.
+Track accepted work with recorded evidence. Shared systems count once; cabinet-specific work counts per cabinet. Optional work is excluded until approved. Adding approved scope may lower the percentage. Do not claim completion from subjective percentages alone. Effort-point tracking uses `1, 2, 3, 5, 8` estimates for verifiable leaf tasks.
+
+---
+
+## 19. Audit Reconciliations & Canonical Clarifications (2026-12-12)
+
+- **Family, Theme, and Cabinet Model:**
+  - **6 Owner-Locked Core Families** (each with one designated core cabinet carrying a 5-tier interactive bonus ladder): `harbor` (America/Service/Americana), `mission` (NASA/Space), `signal` (AI/Tech), `starboard` (General Sports), `internet` (Internet/Social Trends), `entertainment` (Movies/Music/TV/Games).
+  - **10 Total Themes:** the 6 core families + **Dallas Cowboys** (`owner-locked-expansion` of Sports: `sunday`, `rivalry`) + **Dolly Parton / Country & Older Stars** (`owner-locked-expansion` of Entertainment: `starlight`, `radio`) + **Seaside Garden** (`ai-original-provisional`: `garden`, `butterfly`) + **Great American Road Trip** (`ai-original-provisional`: `roadtrip`, `motel`).
+  - **20 Playable Cabinets:** 6 core + 14 expansion.
+- **Re-Adopted Boat Mystery Spine:** 1. Invitation / Departure Display -> 2. Missing Marker -> 3. False Route / Relit Beacon -> 4. Playable Transmitter Recovery -> 5. Radio Contact Reply -> 6. Observation Deck Finale.
+- **Presets & Settings:** The 4 presets (`Easy Win`, `Super Bonus`, `Casino Real Feel`, `Free Play`) are bundles of 3 independently stored settings (`matchProfile`, `bonusIntensity`, `creditRisk`).
+- **Spin Tickets & Zero-Credit Replenishment:** Spin Tickets are earned from optional word/puzzle activities (`Boardwalk Words`, `Lucky Letter Wheel`, `Cargo Shuffle`, `Word Dice`) and bonus-tier ticket rewards. At zero credits in virtual-bet mode, free credit replenishment prevents any dead end.
+- **Slice vs Website Scope:** The vertical slice proves a representative 5-tier flow on two contrasting core cabinets (`mission` and `harbor`); full website acceptance includes all 6 core cabinets, 20 distinct cabinets, offline PWA caching, export/import, and recovery.
+- **World & Sprite Reference Contract:** Character collision footprint is `40x28` around the feet with bottom-center ground-contact anchor; directional sprite sheet order is `down, left, right, up` (`512x384`, 8 frames x 4 directions).
+- **Scope Exclusions & Optional Concepts:** Combat, creature collection, character stats, equipment, extensive inventories, clothing shops, extra currencies, online multiplayer, and real-money behavior remain excluded. Named real-world references retain explicit provenance/rights-review notes.
+- **AI Stop Conditions:** Stop only for spending money, adding/exposing secrets, destructive data loss, public deployment/distribution, merging to `main`, or physical hardware requirements.
+- **December 25 Milestone:** Deliver the playable private website slice + Christmas gift reveal by Dec 25, with full catalog polish and personal Android packaging continuing after.

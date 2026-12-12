@@ -22,8 +22,10 @@
         <span>Story</span><strong id="story-pts">0</strong>
       </div>
       <div class="top-actions">
+        <button id="menu-open" class="quiet-button" type="button">Menu</button>
         <button id="save-export" class="quiet-button" type="button">Save</button>
         <label class="quiet-button import-button">Load<input id="save-import" type="file" accept="application/json,.json"></label>
+        <button id="dev-toggle" class="quiet-button" type="button" title="Developer / Testing Harness (Shift+D)">Dev</button>
         <button id="settings" class="icon-button" type="button" aria-label="Settings">⚙</button>
       </div>
     </header>
@@ -155,6 +157,56 @@
 
       <p class="cabinet-disclaimer">Just for fun · No purchases · No cash value · Placeholders labeled for replaceable art pipeline</p>
     </section>
+
+    <section id="main-menu" class="main-menu hidden" aria-label="Main Menu">
+      <div class="main-menu-card">
+        <p class="eyebrow">WELCOME ABOARD</p>
+        <h1 class="main-menu-title">Boardwalk <b>Bets</b></h1>
+        <p class="main-menu-sub">A cozy boardwalk &amp; cruise-ship slot adventure made for Mom.</p>
+        <div class="main-menu-actions">
+          <button type="button" id="mm-continue" class="spin-button">Continue Adventure</button>
+          <button type="button" id="mm-new" class="modal-button">New Adventure</button>
+          <button type="button" id="mm-character" class="quiet-button">Choose Character</button>
+          <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Play Mode</button>
+          <label class="quiet-button import-button">Import Save<input id="mm-import" type="file" accept="application/json,.json"></label>
+          <button type="button" id="mm-about" class="quiet-button">About / Credits</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="dev-harness" class="dev-harness hidden" aria-label="Developer Testing Harness">
+      <div class="dev-header">
+        <strong>DEV / TEST HARNESS</strong>
+        <button type="button" id="dev-close" class="quiet-button">Close</button>
+      </div>
+      <div id="dev-telemetry" class="dev-telemetry"></div>
+      <div class="dev-grid">
+        <label>Venue
+          <select id="dev-venue">
+            <option value="boardwalk">Atlantic Boardwalk</option>
+            <option value="corridor">Ship’s Corridors</option>
+            <option value="casino">Seafarer Casino</option>
+            <option value="lounge">Promenade Casino</option>
+            <option value="deck">Observation Deck</option>
+          </select>
+        </label>
+        <button type="button" id="dev-jump-venue" class="quiet-button">Jump Venue</button>
+        <label>Cabinet
+          <select id="dev-cabinet"></select>
+        </label>
+        <button type="button" id="dev-launch-cabinet" class="quiet-button">Launch Cabinet</button>
+      </div>
+      <div class="dev-actions">
+        <button type="button" id="dev-add-credits" class="quiet-button">+500 Credits</button>
+        <button type="button" id="dev-add-tickets" class="quiet-button">+5 Tickets</button>
+        <button type="button" id="dev-max-charge" class="quiet-button">Charge 3/4</button>
+        <button type="button" id="dev-trigger-t5" class="quiet-button">Trigger Tier 5</button>
+        <button type="button" id="dev-story-ready" class="quiet-button">Ready Next Chapter</button>
+        <button type="button" id="dev-collision-toggle" class="quiet-button">Toggle Collision (F9)</button>
+        <button type="button" id="dev-test-save" class="quiet-button">Disposable Test Save</button>
+        <button type="button" id="dev-restore-save" class="quiet-button">Restore Real Save</button>
+      </div>
+    </aside>
 
     <section id="modal-layer" class="modal-layer hidden" aria-modal="true" role="dialog" aria-labelledby="modal-title">
       <article class="modal-card">

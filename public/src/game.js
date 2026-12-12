@@ -1,4 +1,5 @@
 import { persistSave } from './storage.js';
+import { PHYSICAL_BAYS, WORLD_COLS, WORLD_ROWS } from './world-maps.js';
 import {
   CABINET_RULES,
   CORE_BONUS_TIERS,
@@ -19,74 +20,51 @@ export const BOARDS = {
   boardwalk: {
     title: 'The Casino Ship Gangway',
     label: 'THE ATLANTIC BOARDWALK',
-    width: 18,
-    height: 11,
-    exits: [{ x: 9, y: 3, to: 'corridor', tx: 9, ty: 9, prompt: 'Board the casino ship' }],
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 10.6, prompt: 'Board the casino ship' }],
     machines: [],
   },
   corridor: {
     title: 'Ship’s Corridors',
     label: 'CASINO SHIP · PROMENADE',
-    width: 18,
-    height: 11,
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
     exits: [
-      { x: 9, y: 1, to: 'casino', tx: 9, ty: 9, prompt: 'Enter the casino floor' },
-      { x: 9, y: 10, to: 'boardwalk', tx: 9, ty: 4, prompt: 'Return down the gangway' },
-      { x: 15, y: 5, to: 'lounge', tx: 9, ty: 9, prompt: 'Enter Promenade Casino' },
+      { x: 9, y: 3.5, to: 'casino', tx: 9, ty: 10.4, prompt: 'Enter Seafarer Casino' },
+      { x: 9, y: 11.2, to: 'boardwalk', tx: 9, ty: 4.5, prompt: 'Return down the gangway' },
+      { x: 16.5, y: 5.8, to: 'lounge', tx: 9, ty: 10.8, prompt: 'Enter Promenade Casino' },
     ],
     machines: [],
   },
   casino: {
     title: 'Seafarer Casino Floor',
     label: 'SEAFARER CASINO',
-    width: 18,
-    height: 11,
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
     exits: [
-      { x: 9, y: 10, to: 'corridor', tx: 9, ty: 2, prompt: 'Walk back to the ship corridor' },
-      { x: 9, y: 1, to: 'deck', tx: 9, ty: 9, prompt: 'Visit the restored Observation Deck', finale: true },
+      { x: 9, y: 11.0, to: 'corridor', tx: 9, ty: 4.2, prompt: 'Walk back to the ship corridor' },
+      { x: 9, y: 3.0, to: 'deck', tx: 9, ty: 9.8, prompt: 'Visit the restored Observation Deck', finale: true },
     ],
-    machines: [
-      { id: 'harbor', placementId: 'seafarer-harbor', x: 2, y: 5 },
-      { id: 'mission', placementId: 'seafarer-mission', x: 4, y: 5 },
-      { id: 'signal', placementId: 'seafarer-signal', x: 6, y: 5 },
-      { id: 'starboard', placementId: 'seafarer-starboard', x: 12, y: 5 },
-      { id: 'internet', placementId: 'seafarer-internet', x: 14, y: 5 },
-      { id: 'entertainment', placementId: 'seafarer-entertainment', x: 16, y: 5 },
-    ],
+    machines: PHYSICAL_BAYS.casino,
   },
   lounge: {
     title: 'Promenade Casino',
     label: 'CASINO SHIP · PROMENADE CASINO',
-    width: 18,
-    height: 11,
-    exits: [{ x: 9, y: 10, to: 'corridor', tx: 14, ty: 5, prompt: 'Return to the promenade' }],
-    machines: [],
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 11.3, to: 'corridor', tx: 15.6, ty: 5.8, prompt: 'Return to the promenade' }],
+    machines: PHYSICAL_BAYS.lounge,
   },
   deck: {
     title: 'Observation Deck',
     label: 'OBSERVATION DECK',
-    width: 18,
-    height: 11,
-    exits: [{ x: 9, y: 10, to: 'casino', tx: 9, ty: 2, prompt: 'Return to Seafarer Casino' }],
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 10.4, to: 'casino', tx: 9, ty: 3.6, prompt: 'Return to Seafarer Casino' }],
     machines: [],
   },
 };
-
-const expansionIds = Object.keys(EXPANSION_CABINETS);
-// Feature owner-locked Dallas Cowboys (sunday) and Dolly/Country (starlight) + 2 more on Seafarer Casino upper row
-const seafarerExpansions = ['sunday', 'starlight', 'keepsakes', 'arcade'];
-const loungeExpansions = expansionIds.filter(id => !seafarerExpansions.includes(id));
-BOARDS.casino.machines.push(
-  ...seafarerExpansions.map((id, index) => ({ id, placementId: `seafarer-${id}`, x: 3 + 4 * index, y: 2 }))
-);
-BOARDS.lounge.machines.push(
-  ...loungeExpansions.map((id, index) => ({
-    id,
-    placementId: `promenade-${id}`,
-    x: 2 + 3.5 * (index % 5),
-    y: index < 5 ? 5 : 2,
-  }))
-);
 
 export const SYMBOLS = ['⚓', '🗼', '🐚', '⭐', '🚀', '🌙', '🛰️', '🪐', '🏈', '🏆', '🪖'];
 export const GRIDS = Object.fromEntries(CABINET_RULES.grids.map(grid => [grid.id, grid]));

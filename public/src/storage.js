@@ -40,6 +40,7 @@ export function emptySave() {
       bonusIntensity: 'standard',
       creditRisk: 'free',
       portrait: false,
+      avatarIndex: 0,
     },
   };
 }
@@ -68,6 +69,9 @@ export function validateSave(candidate) {
   migrated.settings = { ...emptySave().settings, ...migrated.settings };
   if (!Number.isFinite(migrated.settings.volume) || migrated.settings.volume < 0 || migrated.settings.volume > 1) {
     migrated.settings.volume = 0.7;
+  }
+  if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex > 3) {
+    migrated.settings.avatarIndex = 0;
   }
   migrated.favorites ??= [];
   if (!Array.isArray(migrated.favorites) || !migrated.favorites.every(id => CABINET_IDS.includes(id))) {
@@ -139,17 +143,32 @@ function validateRound(round) {
   }
 }
 
-export function loadSave() {
+export function loadSaveWithStatus() {
+  let serialized = null;
   try {
-    const serialized = localStorage.getItem(SAVE_KEY);
-    const save = serialized === null ? emptySave() : validateSave(JSON.parse(serialized));
+    serialized = localStorage.getItem(SAVE_KEY);
+    if (serialized === null) {
+      const save = emptySave();
+      snapshots.set(save, null);
+      return { save, corrupted: false, errorMessage: null, rawBackup: null };
+    }
+    const save = validateSave(JSON.parse(serialized));
     snapshots.set(save, serialized);
-    return save;
-  } catch {
+    return { save, corrupted: false, errorMessage: null, rawBackup: null };
+  } catch (error) {
     const save = emptySave();
-    snapshots.set(save, null);
-    return save;
+    snapshots.set(save, serialized);
+    return {
+      save,
+      corrupted: serialized !== null,
+      errorMessage: error?.message ?? 'Saved data could not be validated.',
+      rawBackup: serialized,
+    };
   }
+}
+
+export function loadSave() {
+  return loadSaveWithStatus().save;
 }
 
 export function persistSave(save, previous = save) {

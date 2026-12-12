@@ -15,8 +15,8 @@ export function getWorldStoryProps(scene, save) {
       id: 'prop-departure-display',
       kind: 'story-prop',
       chapterIndex: 0,
-      x: 12.2,
-      y: 6.4,
+      x: 11.3,
+      y: 6.0,
       label: done >= 1 ? 'Departure Display (Online)' : 'Host Clara & Departure Display',
       prompt: done >= 1 ? 'Inspect the restored Departure Display' : 'Talk to Host Clara at the Departure Display',
       status: done >= 1 ? 'restored' : chapter?.index === 0 && chapter.ready ? 'ready' : 'active-clue',
@@ -29,8 +29,8 @@ export function getWorldStoryProps(scene, save) {
       id: 'prop-route-chart',
       kind: 'story-prop',
       chapterIndex: 1,
-      x: 4.5,
-      y: 5.5,
+      x: 6.0,
+      y: 4.9,
       label: done >= 2 ? 'Ship Chart (Contradiction Logged)' : 'Capt. Hale & Route Chart',
       prompt: done >= 2 ? 'Review Capt. Hale’s Route Chart' : 'Inspect the Missing Marker with Capt. Hale',
       status: done >= 2 ? 'restored' : chapter?.index === 1 && chapter.ready ? 'ready' : 'active-clue',
@@ -43,8 +43,8 @@ export function getWorldStoryProps(scene, save) {
       id: 'prop-harbor-beacon',
       kind: 'story-prop',
       chapterIndex: 2,
-      x: 9,
-      y: 5.2,
+      x: 7.6,
+      y: 3.4,
       label: done >= 3 ? 'Harbor Beacon (Lit)' : 'Dark Harbor Beacon',
       prompt: done >= 3 ? 'Admire the sweeping Harbor Beacon' : 'Relight the Harbor Beacon',
       status: done >= 3 ? 'restored' : chapter?.index === 2 && chapter.ready ? 'ready' : 'active-clue',
@@ -56,8 +56,8 @@ export function getWorldStoryProps(scene, save) {
         id: 'prop-service-cabinet',
         kind: 'story-prop',
         chapterIndex: 3,
-        x: 9,
-        y: 3.1,
+        x: 10.3,
+        y: 3.2,
         label: done >= 4 ? 'Service Cabinet (Transmitter Recovered)' : 'Locked Service Cabinet',
         prompt: done >= 4 ? 'Inspect the opened Service Cabinet' : 'Recover the Transmitter from the Service Cabinet',
         status: done >= 4 ? 'restored' : chapter?.index === 3 && chapter.ready ? 'ready' : 'active-clue',
@@ -71,8 +71,8 @@ export function getWorldStoryProps(scene, save) {
       id: 'prop-radio-console',
       kind: 'story-prop',
       chapterIndex: 4,
-      x: 9,
-      y: 7.4,
+      x: 3.6,
+      y: 4.2,
       label: done >= 5 ? 'Radio Console (Decoded)' : 'Promenade Radio Console',
       prompt: done >= 5 ? 'Replay the decoded Radio Reply' : 'Use the Radio Console to contact a decoder',
       status: done >= 5 ? 'restored' : chapter?.index === 4 && chapter.ready ? 'ready' : 'active-clue',
@@ -81,8 +81,8 @@ export function getWorldStoryProps(scene, save) {
     props.push({
       id: 'prop-cargo-shuffle',
       kind: 'activity-cargo',
-      x: 15.5,
-      y: 8.2,
+      x: 13.5,
+      y: 9.2,
       label: 'Cargo Shuffle Table',
       prompt: 'Play Cargo Shuffle puzzle (earn Spin Tickets)',
       status: 'activity',
@@ -107,49 +107,49 @@ export function getWorldStoryProps(scene, save) {
   return props;
 }
 
-// Draw staged story props and chapter-driven world changes on the world canvas
-export function drawWorldStoryLayer(ctx, scene, width, height, unit, save, timestamp) {
+// Draw staged story props and chapter-driven world changes on the 3:2 world rect
+export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
+  const { x: rx, y: ry, w: width, h: height, unit } = rect;
   const done = save.storyPath.length;
   const props = getWorldStoryProps(scene, save);
 
   // Chapter-driven environmental effects
   if (scene === 'boardwalk' && done >= 1) {
     ctx.save();
-    const grad = ctx.createRadialGradient(width * 0.5, height * 0.3, 10, width * 0.5, height * 0.3, width * 0.4);
+    const grad = ctx.createRadialGradient(rx + width * 0.5, ry + height * 0.3, 10, rx + width * 0.5, ry + height * 0.3, width * 0.4);
     grad.addColorStop(0, 'rgba(255, 224, 130, 0.22)');
     grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(rx, ry, width, height);
     ctx.restore();
   }
 
   if (scene === 'casino' && done >= 3) {
-    // Sweeping golden Harbor Beacon beam!
+    // Sweeping golden Harbor Beacon beam from the painted lighthouse (7.6, 3.0)
     ctx.save();
-    const bx = (9 / 18) * width;
-    const by = (5.2 / 11) * height;
-    const angle = save.settings.reducedMotion ? -0.6 : Math.sin(timestamp / 1100) * 0.85 - Math.PI / 2;
+    const bx = rx + (7.6 / 18) * width;
+    const by = ry + (3.0 / 12) * height;
+    const angle = save.settings.reducedMotion ? 0.5 : Math.sin(timestamp / 1100) * 0.85 + Math.PI / 2;
     ctx.translate(bx, by);
     ctx.rotate(angle);
-    const beam = ctx.createLinearGradient(0, 0, 0, -height * 0.55);
+    const beam = ctx.createLinearGradient(0, 0, 0, -height * 0.45);
     beam.addColorStop(0, 'rgba(255, 225, 130, 0.35)');
     beam.addColorStop(1, 'rgba(255, 225, 130, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(-width * 0.12, -height * 0.55);
-    ctx.lineTo(width * 0.12, -height * 0.55);
+    ctx.lineTo(-width * 0.1, -height * 0.45);
+    ctx.lineTo(width * 0.1, -height * 0.45);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   }
 
   if (scene === 'deck' && done >= 6) {
-    // Celebration starlight on restored Observation Deck
     ctx.save();
     for (let i = 0; i < 14; i++) {
-      const sx = ((i * 137) % 100) / 100 * width;
-      const sy = ((i * 73) % 45) / 100 * height;
+      const sx = rx + (((i * 137) % 100) / 100) * width;
+      const sy = ry + (((i * 73) % 45) / 100) * height;
       const alpha = save.settings.reducedMotion ? 0.65 : 0.35 + 0.45 * Math.abs(Math.sin(timestamp / 500 + i));
       ctx.fillStyle = `rgba(255, 234, 165, ${alpha.toFixed(2)})`;
       ctx.beginPath();
@@ -161,8 +161,8 @@ export function drawWorldStoryLayer(ctx, scene, width, height, unit, save, times
 
   // Draw interactive prop/NPC badges in the world
   for (const prop of props) {
-    const px = (prop.x / 18) * width;
-    const py = (prop.y / 11) * height;
+    const px = rx + (prop.x / 18) * width;
+    const py = ry + (prop.y / 12) * height;
     const pulse = prop.status === 'ready' && !save.settings.reducedMotion
       ? 1 + 0.1 * Math.sin(timestamp / 240)
       : 1;
@@ -180,11 +180,11 @@ export function drawWorldStoryLayer(ctx, scene, width, height, unit, save, times
     ctx.strokeStyle = ringColor;
     ctx.lineWidth = prop.status === 'ready' ? 3 : 2;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(16, unit * 0.34), 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.max(14, unit * 0.3), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = `${Math.max(15, Math.round(unit * 0.34))}px system-ui`;
+    ctx.font = `${Math.max(14, Math.round(unit * 0.3))}px system-ui`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(prop.icon, 0, 1);
@@ -192,15 +192,15 @@ export function drawWorldStoryLayer(ctx, scene, width, height, unit, save, times
 
     // Label pill
     ctx.save();
-    ctx.font = `600 ${Math.max(9, Math.round(unit * 0.16))}px system-ui`;
+    ctx.font = `600 ${Math.max(9, Math.round(unit * 0.15))}px system-ui`;
     ctx.textAlign = 'center';
-    const textW = ctx.measureText(prop.label).width + 12;
+    const textW = ctx.measureText(prop.label).width + 10;
     ctx.fillStyle = 'rgba(14, 20, 26, 0.84)';
     ctx.beginPath();
-    ctx.roundRect(px - textW / 2, py + Math.max(18, unit * 0.38), textW, 18, 6);
+    ctx.roundRect(px - textW / 2, py + Math.max(16, unit * 0.34), textW, 17, 5);
     ctx.fill();
     ctx.fillStyle = prop.status === 'ready' ? '#ffe8a3' : '#ece4d4';
-    ctx.fillText(prop.label, px, py + Math.max(18, unit * 0.38) + 12);
+    ctx.fillText(prop.label, px, py + Math.max(16, unit * 0.34) + 12);
     ctx.restore();
   }
 }
