@@ -24,3 +24,9 @@ Ken directed this pass toward scaffolding, boilerplate, asset pipelines, and sim
 - Focused checkpoint commit `58f8c92` (`Add replaceable artwork slot pipeline`) is published on `origin/codex/asset-pipeline-checkpoint`.
 - Branch link: https://github.com/firestarterpro/boardwalk-bets/tree/codex/asset-pipeline-checkpoint
 - No pull request was opened; the branch is available for the next agent to inspect or extend.
+
+## Checkpoint C — gameplay chat handoff
+
+- Added `handoffs/2026-12-11-gameplay-architecture-handoff.md` with authority documents, current source map, known limits, scope boundaries, and next-chat sequence.
+- It explicitly warns that the pushed branch contains only the focused asset work while broader pre-existing implementation files remain dirty in the local checkout.
+- No gameplay files were changed and no tests were run in this checkpoint.
