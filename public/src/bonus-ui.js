@@ -1,4 +1,4 @@
-﻿import { BONUS_EFFECTS, CORE_BONUS_TIERS } from './content.js';
+import { BONUS_EFFECTS, CORE_BONUS_TIERS } from './content.js';
 import { GRIDS, hash32 } from './game.js';
 import { playSound } from './audio.js';
 
@@ -28,7 +28,7 @@ export function renderBonusOverlay({
   card.innerHTML = `
     <div class="bonus-stage-header">
       <div>
-        <p class="eyebrow">TIER ${prize.tier} BONUS Â· ${cabinet.title.toUpperCase()}</p>
+        <p class="eyebrow">TIER ${prize.tier} BONUS · ${cabinet.title.toUpperCase()}</p>
         <h2 class="bonus-stage-title">${prize.title}</h2>
         <p class="bonus-stage-prompt">${tierDef?.prompt ?? 'Complete the bonus feature to claim your reward.'}</p>
       </div>
@@ -127,7 +127,7 @@ function mountPortholes(body, tierDef, prize, settings, reduced, finish) {
     btn.dataset.objectIndex = String(idx);
     btn.innerHTML = `
       <span class="object-frame">
-        <span class="object-shutter">${theme === 'porthole' ? 'âš“' : theme === 'crate' ? 'ðŸ“¦' : theme === 'signal' ? 'ðŸ“»' : 'ðŸŽµ'}</span>
+        <span class="object-shutter">${theme === 'porthole' ? '�a' : theme === 'crate' ? '�x�' : theme === 'signal' ? '�x�' : '�x}�'}</span>
         <span class="object-reveal hidden">
           <strong>+${option.amount}</strong>
           <small>${option.effect ? BONUS_EFFECTS[option.effect] : 'Bonus Credits'}</small>
@@ -188,7 +188,7 @@ function mountWheel(body, tierDef, prize, settings, reduced, finish) {
 
   body.innerHTML = `
     <div class="wheel-arena">
-      <div class="wheel-pointer" aria-hidden="true">â–¼</div>
+      <div class="wheel-pointer" aria-hidden="true">��</div>
       <div class="wheel-disc-wrap">
         <svg class="wheel-svg" id="bonus-wheel-svg" viewBox="0 0 240 240" aria-label="Prize wheel">
           <circle cx="120" cy="120" r="116" fill="#182026" stroke="#f0cf84" stroke-width="4"/>
@@ -260,12 +260,12 @@ function mountDropSide(body, tierDef, prize, settings, reduced, finish) {
               <span>${s.detail}</span>
             </button>
             <div class="drop-track">
-              <div class="drop-peg-row"><span>â—</span><span>â—</span><span>â—</span></div>
-              <div class="drop-peg-row"><span>â—</span><span>â—</span></div>
-              <div class="drop-peg-row"><span>â—</span><span>â—</span><span>â—</span></div>
-              <div class="drop-token hidden">âœ¦</div>
+              <div class="drop-peg-row"><span>��</span><span>��</span><span>��</span></div>
+              <div class="drop-peg-row"><span>��</span><span>��</span></div>
+              <div class="drop-peg-row"><span>��</span><span>��</span><span>��</span></div>
+              <div class="drop-token hidden">�S�</div>
             </div>
-            <div class="drop-pocket">+${s.amount} cr${s.effect ? ` Â· ${BONUS_EFFECTS[s.effect]}` : ''}</div>
+            <div class="drop-pocket">+${s.amount} cr${s.effect ? ` · ${BONUS_EFFECTS[s.effect]}` : ''}</div>
           </div>
         `).join('')}
       </div>
@@ -298,7 +298,7 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
   const patterns = tierDef?.patterns ?? [
     { id: 'diagonal', label: 'Diagonal Relay', detail: 'Activates diagonal lines', amount: prize.amount, effect: 'diagonal' },
     { id: 'zigzag', label: 'V-Orbit Wave', detail: 'Activates V-wave pattern', amount: prize.amount + 15, effect: 'zigzag' },
-    { id: 'double', label: 'High-Gain 2Ã—', detail: 'Doubles next spin line wins', amount: prize.amount, effect: 'double' },
+    { id: 'double', label: 'High-Gain 2�', detail: 'Doubles next spin line wins', amount: prize.amount, effect: 'double' },
   ];
 
   const miniGrid = (id) => {
@@ -347,7 +347,7 @@ function mountLaunchSequence(body, tierDef, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${stages.map((s, i) => `<button type="button" class="vault-chamber-btn" data-stage="${i}" ${i !== 0 ? 'disabled' : ''}>
-          <span class="vault-door-icon">${i === 2 ? 'ðŸš€' : 'ðŸ›°ï¸'}</span>
+          <span class="vault-door-icon">${i === 2 ? '�xa�' : '�x:�️'}</span>
           <strong>${s}</strong>
           <small>${i === 0 ? 'Engage Stage 1' : 'Standby'}</small>
         </button>`).join('')}
@@ -402,7 +402,7 @@ function mountMatrixFinale(body, prize, settings, reduced, finish) {
       picks++;
       const gain = 45 + ((idx % 3) * 20);
       extra += gain;
-      btn.querySelector('small').textContent = `+${gain} cr âœ¦`;
+      btn.querySelector('small').textContent = `+${gain} cr �S�`;
       body.querySelector('#matrix-total').textContent = (prize.amount + extra).toLocaleString();
       body.querySelector('#matrix-count').textContent = `${picks} / 4`;
       playSound(picks === 4 ? 'winBig' : 'objectReveal', settings);
@@ -423,7 +423,7 @@ function mountDropFinale(body, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${chutes.map((c, i) => `<button type="button" class="vault-chamber-btn" data-chute="${i}">
-          <span class="vault-door-icon">ðŸ’Ž</span>
+          <span class="vault-door-icon">�x}</span>
           <strong>${c}</strong>
           <small>Drop Token</small>
         </button>`).join('')}
@@ -454,7 +454,7 @@ function mountDropFinale(body, prize, settings, reduced, finish) {
 }
 
 function mountEncorePick(body, prize, settings, reduced, finish) {
-  const acts = ['Act I Â· Opening', 'Act II Â· Spotlight', 'Act III Â· Grand Curtain'];
+  const acts = ['Act I · Opening', 'Act II · Spotlight', 'Act III · Grand Curtain'];
   const gains = [65, 85, 130];
   let opened = 0;
   let extra = 0;
@@ -462,7 +462,7 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${acts.map((a, i) => `<button type="button" class="vault-chamber-btn" data-act="${i}">
-          <span class="vault-door-icon">ðŸŽŸï¸</span>
+          <span class="vault-door-icon">�x}x️</span>
           <strong>${a}</strong>
           <small>Open Envelope</small>
         </button>`).join('')}
@@ -480,7 +480,7 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
       btn.disabled = true;
       opened++;
       extra += gains[idx];
-      btn.querySelector('.vault-door-icon').textContent = 'ðŸŒŸ';
+      btn.querySelector('.vault-door-icon').textContent = '�xRx';
       btn.querySelector('small').textContent = `+${gains[idx]} cr Encore!`;
       body.querySelector('#encore-total').textContent = (prize.amount + extra).toLocaleString();
       body.querySelector('#encore-count').textContent = `${opened} / 3`;

@@ -1,4 +1,4 @@
-﻿{
+{
     "version":  1,
     "purpose":  "Replaceable artwork slots staged independently from gameplay code.",
     "replacementPolicy":  "Keep slot ids stable. Stage a new image with tools/asset-pipeline.mjs; integrate it into runtime presentation in a separate reviewed change.",
