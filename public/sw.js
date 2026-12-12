@@ -1,4 +1,4 @@
-const CACHE = 'boardwalk-bets-shell-v10';
+const CACHE = 'boardwalk-bets-shell-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,11 +16,8 @@ const APP_SHELL = [
   './src/world-campaign.js',
   './assets/manifest.json',
   './assets/placeholder-atlas.svg',
-  './assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg',
   './assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg',
   './assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg',
-  './assets/reference/1ddd8b64-7a89-430f-8981-1cbd576a3804.jpg',
-  './assets/reference/63db2467-dcfc-47b6-a4a3-7134252c78da.jpg',
   './assets/reference/egypt-slot-placeholder.png',
 ];
 

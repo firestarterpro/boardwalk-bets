@@ -141,7 +141,12 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   game.settleRound(newTab);
   assert.throws(() => game.settleRound(oldTab), /saved game changed/);
 
-  // 13. All 30 core bonus tiers across 6 families & mechanic variety check
+  // 13. All 30 core bonus tiers across 6 owner-locked families & mechanic variety check
+  assert.deepEqual(
+    Object.keys(content.CORE_BONUS_TIERS),
+    ['harbor', 'mission', 'signal', 'starboard', 'internet', 'entertainment'],
+    'six core families must match owner-locked campaign roster'
+  );
   const seenMechanics = new Set();
   for (const [id, tiers] of Object.entries(content.CORE_BONUS_TIERS)) {
     let walk = storage.emptySave();

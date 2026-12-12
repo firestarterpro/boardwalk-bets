@@ -20,37 +20,37 @@
 
 ---
 
-## 2. Core Campaign Cabinets (6 Families · 30 Interactive Bonus Tiers)
+## 2. Core Campaign Cabinets (6 Owner-Locked Families · 30 Interactive Bonus Tiers)
 
-| ID | Cabinet | Theme | Distinct Gameplay Promise | Super Spin Mode | 5-Tier Interactive Bonus Ladder |
+| ID | Cabinet | Owner-Locked Family | Distinct Gameplay Promise | Super Spin Mode | 5-Tier Interactive Bonus Ladder |
 |---|---|---|---|---|---|
-| `harbor` | **Harbor Lights** | Americana & Tall Ships | Horizontal triples + Lit Center Row (+50%) + Roaming Harbor Wilds | `chosen-symbol` (player picks symbol to boost) | 1. Light the Pier (`portholes`) · 2. Harbor Prize Wheel (`wheel`) · 3. Signal Lamp Drop (`drop_side`) · 4. Captain's Chart (`pattern_vs_wild`) · 5. Harbor Grand Vault (`vault_cascade`) |
-| `mission` | **Mission Control** | NASA & Space | Horizontal triples + Animated Cascades (2×) + Orbital Relay Scatters (`🛰️`) | `expanded-wild` (full-column wild on reel 2) | 1. Power the Console (`restore_lights`) · 2. Telemetry Band (`pattern_select`) · 3. Antenna Alignment (`wild_place` stretched wild) · 4. Return Signal (`route_choice`) · 5. Mission Reply Vault (`vault_cascade`) |
+| `harbor` | **Harbor Lights** | America, Service, & Americana | Horizontal triples + Lit Center Row (+50%) + Roaming Harbor Wilds | `chosen-symbol` (player picks symbol to boost) | 1. Light the Pier (`portholes`) · 2. Harbor Prize Wheel (`wheel`) · 3. Signal Lamp Drop (`drop_side`) · 4. Captain's Chart (`pattern_vs_wild`) · 5. Harbor Grand Vault (`vault_cascade`) |
+| `mission` | **Mission Control** | NASA / Space & Astronauts | Horizontal triples + Animated Cascades (2×) + Orbital Relay Scatters (`🛰️`) | `expanded-wild` (full-column wild on reel 2) | 1. Power the Console (`restore_lights`) · 2. Telemetry Band (`pattern_select`) · 3. Antenna Alignment (`wild_place` stretched wild) · 4. Return Signal (`route_choice`) · 5. Mission Reply Vault (`vault_cascade`) |
 | `signal` | **Signal & Spark** | AI & Technology | Horizontal + Vertical triples + Full-Line Archive Bonus | `preview-pattern` (activates diagonal + V-wave) | 1. Wake the Archive (`portholes` crates) · 2. Select a Prompt (`wild_place` section) · 3. Restore the Index (`restore_lights`) · 4. Signal Path (`route_choice`) · 5. Transmitter Vault (`vault_cascade`) |
 | `starboard` | **Starboard Showdown** | General Sports | Horizontal + Diagonal triples + Full-Line Trophy Bonus | `center-wild` (center wild beacon) | 1. Replay Booth Drop (`drop_side`) · 2. Photo Finish Wheel (`wheel`) · 3. Scoreboard Surge (`restore_lights`) · 4. Timing Wire Wild (`pattern_vs_wild`) · 5. Overtime Trophy Vault (`vault_cascade`) |
-| `sunday` | **Sunday at Sea** | Dallas Cowboys | Horizontal + Diagonal triples + Red-Zone Lit Row + Star Scatters (`⭐`) | `chosen-symbol` (player picks symbol to boost) | 1. Tune the Radio (`portholes` signals) · 2. Call the Play (`pattern_select`) · 3. Broadcast Wilds (`wild_place`) · 4. Follow the Signal (`route_choice`) · 5. Championship Vault (`vault_cascade`) |
-| `starlight` | **Starlight & Song** | Dolly Parton / Country | Horizontal + Vertical triples + Encore Cascades (2×) | `preview-pattern` (activates diagonal + V-wave) | 1. Open the Songbook (`portholes` tiles) · 2. Chorus Wheel (`wheel`) · 3. Stage Spotlights (`restore_lights`) · 4. Harmony or Wild (`pattern_vs_wild`) · 5. Grand Encore Vault (`vault_cascade`) |
+| `internet` | **Good News Travels** | Internet & Social Trends | Horizontal + Diagonal + Vertical triples + 5-tier viral bonus ladder | `preview-pattern` (activates diagonal + V-wave) | 1. Viral Feed Cards (`portholes`) · 2. Trending Pattern (`pattern_select`) · 3. Boosted Post Wild (`wild_place`) · 4. Fact-Check Route (`route_choice`) · 5. Viral Gold Vault (`vault_cascade`) |
+| `entertainment` | **Marquee Memories** | Movies, Music, TV, & Games | Horizontal + Diagonal triples + Premiere Lit Row + 5-tier marquee ladder | `chosen-symbol` (player picks symbol to boost) | 1. Cinema Reel Pick (`portholes`) · 2. Box Office Wheel (`wheel`) · 3. Marquee Spotlights (`restore_lights`) · 4. Encore or Star Wild (`pattern_vs_wild`) · 5. Premiere Grand Vault (`vault_cascade`) |
 
 ---
 
-## 3. Expansion Cabinets (14 Distinct Cabinets Across 10 Themes)
+## 3. Expansion Cabinets (14 Distinct Cabinets Across Approved & Provisional Themes)
 
-| ID | Cabinet | Theme | Venue | Distinct Gameplay Promise | Super Spin Mode |
+| ID | Cabinet | Family / Provenance | Venue | Distinct Gameplay Promise | Super Spin Mode |
 |---|---|---|---|---|---|
-| `internet` | **Good News Travels** | Internet & Social | Promenade | Horizontal + Diagonal + Vertical triples | `preview-pattern` |
-| `entertainment` | **Marquee Memories** | Movies/Music/TV/Games | Promenade | Horizontal + Diagonal triples + Premiere Lit Row | `chosen-symbol` |
-| `garden` | **Seaside Garden** | Seaside Garden (Original) | Promenade | Horizontal + Vertical triples + Petal Cascades (2×) | `expanded-wild` |
-| `roadtrip` | **Great American Road Trip** | Road Trip (Original) | Promenade | All-direction triples + 2× Highway Line Bonus | `center-wild` |
-| `tallships` | **Tall Ship Signal** | Americana | Promenade | Horizontal triples + Flag Scatters (`🚩`) + Lit Row | `chosen-symbol` |
-| `moon` | **Moon Relay** | NASA & Space | Promenade | Guaranteed Roaming Wild every spin + Vertical & Horizontal | `expanded-wild` |
-| `synth` | **Portrait Lab** | AI & Technology | Promenade | All-direction triples + Full-Line Studio Bonus | `preview-pattern` |
-| `track` | **Finish Line** | General Sports | Promenade | Horizontal triples + Sprint Cascades (2×) + Lit Row | `center-wild` |
-| `rivalry` | **Sunday Rivalry** | Dallas Cowboys | Promenade | Horizontal + Diagonal triples + Helmet Scatters (`⛑️`) | `chosen-symbol` |
-| `radio` | **Country Radio** | Country & Older Stars | Promenade | Horizontal + Vertical triples + Full-Column Encore Bonus | `preview-pattern` |
-| `keepsakes` | **Keepsake Feed** | Internet & Social | Seafarer | Horizontal triples + High-Value Scatters (`💾`, 5-unit) | `chosen-symbol` |
-| `arcade` | **High Score Arcade** | Movies/Music/TV/Games | Seafarer | Horizontal + Vertical triples + Arcade Cascades (2×) | `expanded-wild` |
-| `butterfly` | **Butterfly Conservatory** | Seaside Garden | Seafarer | Roaming Wild every spin + Diagonals + Butterfly Scatters (`🦋`) | `center-wild` |
-| `motel` | **Neon Motor Inn** | Road Trip | Seafarer | Roaming Wild every spin + Full-Line Neon Bonus + Lit Row | `expanded-wild` |
+| `sunday` | **Sunday at Sea** | Dallas Cowboys (`owner-locked-expansion` of Sports) | Seafarer | Horizontal + Diagonal triples + Red-Zone Lit Row + Star Scatters (`⭐`) | `chosen-symbol` |
+| `starlight` | **Starlight & Song** | Dolly Parton / Country (`owner-locked-expansion` of Entertainment) | Seafarer | Horizontal + Vertical triples + Encore Cascades (2×) | `preview-pattern` |
+| `keepsakes` | **Keepsake Feed** | Internet & Social (`owner-locked`) | Seafarer | Horizontal triples + High-Value Scatters (`💾`, 5-unit) | `chosen-symbol` |
+| `arcade` | **High Score Arcade** | Movies/Music/TV/Games (`owner-locked`) | Seafarer | Horizontal + Vertical triples + Arcade Cascades (2×) | `expanded-wild` |
+| `garden` | **Seaside Garden** | Seaside Garden (`ai-original-provisional`) | Promenade | Horizontal + Vertical triples + Petal Cascades (2×) | `expanded-wild` |
+| `roadtrip` | **Great American Road Trip** | Road Trip (`ai-original-provisional`) | Promenade | All-direction triples + 2× Highway Line Bonus | `center-wild` |
+| `tallships` | **Tall Ship Signal** | Americana (`owner-locked`) | Promenade | Horizontal triples + Flag Scatters (`🚩`) + Lit Row | `chosen-symbol` |
+| `moon` | **Moon Relay** | NASA & Space (`owner-locked`) | Promenade | Guaranteed Roaming Wild every spin + Vertical & Horizontal | `expanded-wild` |
+| `synth` | **Portrait Lab** | AI & Technology (`owner-locked`) | Promenade | All-direction triples + Full-Line Studio Bonus | `preview-pattern` |
+| `track` | **Finish Line** | General Sports (`owner-locked`) | Promenade | Horizontal triples + Sprint Cascades (2×) + Lit Row | `center-wild` |
+| `rivalry` | **Sunday Rivalry** | Dallas Cowboys (`owner-locked-expansion`) | Promenade | Horizontal + Diagonal triples + Helmet Scatters (`⛑️`) | `chosen-symbol` |
+| `radio` | **Country Radio** | Dolly / Country & Older Stars (`owner-locked-expansion`) | Promenade | Horizontal + Vertical triples + Full-Column Encore Bonus | `preview-pattern` |
+| `butterfly` | **Butterfly Conservatory** | Seaside Garden (`ai-original-provisional`) | Promenade | Roaming Wild every spin + Diagonals + Butterfly Scatters (`🦋`) | `center-wild` |
+| `motel` | **Neon Motor Inn** | Road Trip (`ai-original-provisional`) | Promenade | Roaming Wild every spin + Full-Line Neon Bonus + Lit Row | `expanded-wild` |
 
 ---
 

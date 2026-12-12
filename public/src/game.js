@@ -49,9 +49,9 @@ export const BOARDS = {
       { id: 'harbor', placementId: 'seafarer-harbor', x: 2, y: 5 },
       { id: 'mission', placementId: 'seafarer-mission', x: 4, y: 5 },
       { id: 'signal', placementId: 'seafarer-signal', x: 6, y: 5 },
-      { id: 'sunday', placementId: 'seafarer-sunday', x: 12, y: 5 },
-      { id: 'starlight', placementId: 'seafarer-starlight', x: 14, y: 5 },
-      { id: 'starboard', placementId: 'seafarer-starboard', x: 16, y: 5 },
+      { id: 'starboard', placementId: 'seafarer-starboard', x: 12, y: 5 },
+      { id: 'internet', placementId: 'seafarer-internet', x: 14, y: 5 },
+      { id: 'entertainment', placementId: 'seafarer-entertainment', x: 16, y: 5 },
     ],
   },
   lounge: {
@@ -73,11 +73,14 @@ export const BOARDS = {
 };
 
 const expansionIds = Object.keys(EXPANSION_CABINETS);
+// Feature owner-locked Dallas Cowboys (sunday) and Dolly/Country (starlight) + 2 more on Seafarer Casino upper row
+const seafarerExpansions = ['sunday', 'starlight', 'keepsakes', 'arcade'];
+const loungeExpansions = expansionIds.filter(id => !seafarerExpansions.includes(id));
 BOARDS.casino.machines.push(
-  ...expansionIds.slice(10).map((id, index) => ({ id, placementId: `seafarer-${id}`, x: 3 + 4 * index, y: 2 }))
+  ...seafarerExpansions.map((id, index) => ({ id, placementId: `seafarer-${id}`, x: 3 + 4 * index, y: 2 }))
 );
 BOARDS.lounge.machines.push(
-  ...expansionIds.slice(0, 10).map((id, index) => ({
+  ...loungeExpansions.map((id, index) => ({
     id,
     placementId: `promenade-${id}`,
     x: 2 + 3.5 * (index % 5),

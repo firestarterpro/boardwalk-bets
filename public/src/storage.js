@@ -1,8 +1,8 @@
-import { BONUS_EFFECTS, CABINET_RULES, CORE_FEATURES, EXPANSION_CABINETS, STORY } from './content.js';
+import { BONUS_EFFECTS, CABINET_RULES, CORE_CABINETS, EXPANSION_CABINETS, STORY } from './content.js';
 
 export const SAVE_KEY = 'boardwalk-bets-save';
 export const SAVE_VERSION = 2;
-const CABINET_IDS = [...Object.keys(CORE_FEATURES), ...Object.keys(EXPANSION_CABINETS)];
+const CABINET_IDS = [...Object.keys(CORE_CABINETS), ...Object.keys(EXPANSION_CABINETS)];
 const emptyBonus = () => ({ charge: 0, tier: 0, streak: 0, pendingPrize: null });
 const snapshots = new WeakMap();
 const legacyPrizes = [50, 100, 150, 250, 500];

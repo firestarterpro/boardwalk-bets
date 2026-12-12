@@ -3,33 +3,9 @@
   "purpose": "Replaceable artwork slots staged independently from gameplay code.",
   "replacementPolicy": "Keep slot ids stable. Stage a new image with tools/asset-pipeline.mjs; integrate it into runtime presentation in a separate reviewed change.",
   "slots": {
-    "world.boardwalk": {
-      "targetDimensions": [
-        600,
-        400
-      ],
-      "src": "/assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg",
-      "status": "reference",
-      "provenance": "Owner supplied 2026-12-11"
-    },
-    "world.corridor": {
-      "targetDimensions": [
-        600,
-        400
-      ],
-      "src": "/assets/reference/1ddd8b64-7a89-430f-8981-1cbd576a3804.jpg",
-      "status": "reference",
-      "provenance": "Owner supplied 2026-12-11"
-    },
-    "world.casino": {
-      "targetDimensions": [
-        600,
-        400
-      ],
-      "src": "/assets/reference/63db2467-dcfc-47b6-a4a3-7134252c78da.jpg",
-      "status": "reference",
-      "provenance": "Owner supplied 2026-12-11"
-    },
+    "world.boardwalk": { "targetDimensions": [600, 400], "src": "/assets/production/world-boardwalk.png", "status": "staged", "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-boardwalk-600x400.png); SHA-256: cc9ac5f69fbdbfa4ed5dd86bb85f9c242a68f470806a906c9e04ef52e86512da" },
+    "world.corridor": { "targetDimensions": [600, 400], "src": "/assets/production/world-corridor.png", "status": "staged", "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-corridor-600x400.png); SHA-256: 7e04016f8affdfbdf747e95bd689d0b8cba78363efc17306d777bf1cb93aa6ab" },
+    "world.casino": { "targetDimensions": [600, 400], "src": "/assets/production/world-casino.png", "status": "staged", "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-casino-600x400.png); SHA-256: 132bc66c3f9894096fc1e84d63163e3a31d536bd82ddefc12e60b0e6f8316e67" },
     "character.walking-sheet": {
       "targetDimensions": [
         512,
