@@ -22,6 +22,7 @@ export function createCabinetController({
   const $ = (id) => document.getElementById(id);
 
   let activeCabinetId = null;
+  let currentArtwork = null;
   let phase = 'idle'; // idle | committing | spinning | stopping | evaluating | cascading | celebrating | feature-pending | feature-playing | complete
   let timers = [];
   let spinToken = 0;
@@ -76,6 +77,7 @@ export function createCabinetController({
   }
 
   function applyCabinetTheme(cabinet, artwork) {
+    currentArtwork = artwork ?? currentArtwork;
     const art = $('cabinet-art');
     const p = cabinet.palette ?? { accent: '#d7b778', accent2: '#63849a', bg1: '#2e2736', bg2: '#181c24', frame: '#d0aa64' };
     art.style.setProperty('--machine-accent', p.accent);
@@ -97,7 +99,7 @@ export function createCabinetController({
     // Character anchor
     const charAnchor = $('character-anchor');
     if (charAnchor) {
-      const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host');
+      const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host', currentArtwork);
       charAnchor.innerHTML = `
         <div class="char-avatar">${portrait.html}</div>
         <div class="char-bubble">
@@ -682,6 +684,7 @@ export function createCabinetController({
       prize,
       gridId: save.cabinets[activeCabinetId]?.grid ?? 'classic',
       settings: save.settings,
+      artwork: currentArtwork,
       onSettle: (choiceIndex, extra) => {
         const reward = onRevealBonus(activeCabinetId, choiceIndex, extra);
         $('bonus-overlay').classList.add('hidden');

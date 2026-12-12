@@ -1,538 +1,610 @@
 {
-    "version":  1,
-    "purpose":  "Replaceable artwork slots staged independently from gameplay code.",
-    "replacementPolicy":  "Keep slot ids stable. Stage a new image with tools/asset-pipeline.mjs; integrate it into runtime presentation in a separate reviewed change.",
-    "slots":  {
-                  "world.boardwalk":  {
-                                          "targetDimensions":  [
-                                                                   600,
-                                                                   400
-                                                               ],
-                                          "src":  "/assets/production/world-boardwalk.png",
-                                          "status":  "staged",
-                                          "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-boardwalk-600x400.png); SHA-256: cc9ac5f69fbdbfa4ed5dd86bb85f9c242a68f470806a906c9e04ef52e86512da"
-                                      },
-                  "world.corridor":  {
-                                         "targetDimensions":  [
-                                                                  600,
-                                                                  400
-                                                              ],
-                                         "src":  "/assets/production/world-corridor.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-corridor-600x400.png); SHA-256: 7e04016f8affdfbdf747e95bd689d0b8cba78363efc17306d777bf1cb93aa6ab"
-                                     },
-                  "world.casino":  {
-                                       "targetDimensions":  [
-                                                                600,
-                                                                400
-                                                            ],
-                                       "src":  "/assets/production/world-casino.png",
-                                       "status":  "staged",
-                                       "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-casino-600x400.png); SHA-256: 132bc66c3f9894096fc1e84d63163e3a31d536bd82ddefc12e60b0e6f8316e67"
-                                   },
-                  "character.walking-sheet":  {
-                                                  "targetDimensions":  [
-                                                                           512,
-                                                                           384
-                                                                       ],
-                                                  "src":  "/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg",
-                                                  "status":  "reference",
-                                                  "provenance":  "Owner supplied 2026-12-11; directional sprite reference, needs production sheet slicing"
-                                              },
-                  "character.portraits":  {
-                                              "targetDimensions":  [
-                                                                       512,
-                                                                       512
-                                                                   ],
-                                              "src":  "/assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg",
-                                              "status":  "reference",
-                                              "provenance":  "Owner supplied 2026-12-11; four-character portrait sheet"
-                                          },
-                  "cabinet.frame":  {
-                                        "targetDimensions":  [
-                                                                 512,
-                                                                 768
-                                                             ],
-                                        "src":  "/assets/reference/egypt-slot-placeholder.png",
-                                        "status":  "replaceable-placeholder",
-                                        "provenance":  "Owner supplied 2026-12-11; placeholder artwork, keep controls and reels as live UI"
-                                    },
-                  "theme.americana.topper":  {
-                                                 "targetDimensions":  [
-                                                                          1024,
-                                                                          192
-                                                                      ],
-                                                 "src":  "/assets/production/theme-americana-topper.png",
-                                                 "status":  "staged",
-                                                 "provenance":  "Staged from harbor-lights-topper-1024x192.png; source retained outside generated slot."
-                                             },
-                  "theme.americana.background":  {
-                                                     "targetDimensions":  [
-                                                                              512,
-                                                                              512
-                                                                          ],
-                                                     "src":  "/assets/placeholder-atlas.svg",
-                                                     "status":  "placeholder",
-                                                     "provenance":  "Repository placeholder atlas"
-                                                 },
-                  "theme.americana.symbols":  {
-                                                  "targetDimensions":  [
-                                                                           256,
-                                                                           256
-                                                                       ],
-                                                  "src":  "/assets/placeholder-atlas.svg",
-                                                  "status":  "placeholder",
-                                                  "provenance":  "Repository placeholder atlas"
-                                              },
-                  "theme.space.topper":  {
-                                             "targetDimensions":  [
-                                                                      1024,
-                                                                      192
-                                                                  ],
-                                             "src":  "/assets/production/theme-space-topper.png",
-                                             "status":  "staged",
-                                             "provenance":  "Staged from mission-control-topper-1024x192.png; source retained outside generated slot."
-                                         },
-                  "theme.space.background":  {
-                                                 "targetDimensions":  [
-                                                                          512,
-                                                                          512
-                                                                      ],
-                                                 "src":  "/assets/placeholder-atlas.svg",
-                                                 "status":  "placeholder",
-                                                 "provenance":  "Repository placeholder atlas"
-                                             },
-                  "theme.space.symbols":  {
-                                              "targetDimensions":  [
-                                                                       256,
-                                                                       256
-                                                                   ],
-                                              "src":  "/assets/placeholder-atlas.svg",
-                                              "status":  "placeholder",
-                                              "provenance":  "Repository placeholder atlas"
-                                          },
-                  "theme.technology.topper":  {
-                                                  "targetDimensions":  [
-                                                                           1024,
-                                                                           192
-                                                                       ],
-                                                  "src":  null,
-                                                  "status":  "awaiting-art",
-                                                  "provenance":  null
-                                              },
-                  "theme.technology.background":  {
-                                                      "targetDimensions":  [
-                                                                               512,
-                                                                               512
-                                                                           ],
-                                                      "src":  "/assets/placeholder-atlas.svg",
-                                                      "status":  "placeholder",
-                                                      "provenance":  "Repository placeholder atlas"
-                                                  },
-                  "theme.technology.symbols":  {
-                                                   "targetDimensions":  [
-                                                                            256,
-                                                                            256
-                                                                        ],
-                                                   "src":  "/assets/placeholder-atlas.svg",
-                                                   "status":  "placeholder",
-                                                   "provenance":  "Repository placeholder atlas"
-                                               },
-                  "theme.sports.topper":  {
-                                              "targetDimensions":  [
-                                                                       1024,
-                                                                       192
-                                                                   ],
-                                              "src":  null,
-                                              "status":  "awaiting-art",
-                                              "provenance":  null
-                                          },
-                  "theme.sports.background":  {
-                                                  "targetDimensions":  [
-                                                                           512,
-                                                                           512
-                                                                       ],
-                                                  "src":  "/assets/placeholder-atlas.svg",
-                                                  "status":  "placeholder",
-                                                  "provenance":  "Repository placeholder atlas"
-                                              },
-                  "theme.sports.symbols":  {
-                                               "targetDimensions":  [
-                                                                        256,
-                                                                        256
-                                                                    ],
-                                               "src":  "/assets/placeholder-atlas.svg",
-                                               "status":  "placeholder",
-                                               "provenance":  "Repository placeholder atlas"
-                                           },
-                  "theme.cowboys.topper":  {
-                                               "targetDimensions":  [
-                                                                        1024,
-                                                                        192
-                                                                    ],
-                                               "src":  null,
-                                               "status":  "awaiting-art",
-                                               "provenance":  null
-                                           },
-                  "theme.cowboys.background":  {
-                                                   "targetDimensions":  [
-                                                                            512,
-                                                                            512
-                                                                        ],
-                                                   "src":  "/assets/placeholder-atlas.svg",
-                                                   "status":  "placeholder",
-                                                   "provenance":  "Repository placeholder atlas"
-                                               },
-                  "theme.cowboys.symbols":  {
-                                                "targetDimensions":  [
-                                                                         256,
-                                                                         256
-                                                                     ],
-                                                "src":  "/assets/placeholder-atlas.svg",
-                                                "status":  "placeholder",
-                                                "provenance":  "Repository placeholder atlas"
-                                            },
-                  "theme.country.topper":  {
-                                               "targetDimensions":  [
-                                                                        1024,
-                                                                        192
-                                                                    ],
-                                               "src":  null,
-                                               "status":  "awaiting-art",
-                                               "provenance":  null
-                                           },
-                  "theme.country.background":  {
-                                                   "targetDimensions":  [
-                                                                            512,
-                                                                            512
-                                                                        ],
-                                                   "src":  "/assets/placeholder-atlas.svg",
-                                                   "status":  "placeholder",
-                                                   "provenance":  "Repository placeholder atlas"
-                                               },
-                  "theme.country.symbols":  {
-                                                "targetDimensions":  [
-                                                                         256,
-                                                                         256
-                                                                     ],
-                                                "src":  "/assets/placeholder-atlas.svg",
-                                                "status":  "placeholder",
-                                                "provenance":  "Repository placeholder atlas"
-                                            },
-                  "theme.internet.topper":  {
-                                                "targetDimensions":  [
-                                                                         1024,
-                                                                         192
-                                                                     ],
-                                                "src":  null,
-                                                "status":  "awaiting-art",
-                                                "provenance":  null
-                                            },
-                  "theme.internet.background":  {
-                                                    "targetDimensions":  [
-                                                                             512,
-                                                                             512
-                                                                         ],
-                                                    "src":  "/assets/placeholder-atlas.svg",
-                                                    "status":  "placeholder",
-                                                    "provenance":  "Repository placeholder atlas"
-                                                },
-                  "theme.internet.symbols":  {
-                                                 "targetDimensions":  [
-                                                                          256,
-                                                                          256
-                                                                      ],
-                                                 "src":  "/assets/placeholder-atlas.svg",
-                                                 "status":  "placeholder",
-                                                 "provenance":  "Repository placeholder atlas"
-                                             },
-                  "theme.entertainment.topper":  {
-                                                     "targetDimensions":  [
-                                                                              1024,
-                                                                              192
-                                                                          ],
-                                                     "src":  null,
-                                                     "status":  "awaiting-art",
-                                                     "provenance":  null
-                                                 },
-                  "theme.entertainment.background":  {
-                                                         "targetDimensions":  [
-                                                                                  512,
-                                                                                  512
-                                                                              ],
-                                                         "src":  "/assets/placeholder-atlas.svg",
-                                                         "status":  "placeholder",
-                                                         "provenance":  "Repository placeholder atlas"
-                                                     },
-                  "theme.entertainment.symbols":  {
-                                                      "targetDimensions":  [
-                                                                               256,
-                                                                               256
-                                                                           ],
-                                                      "src":  "/assets/placeholder-atlas.svg",
-                                                      "status":  "placeholder",
-                                                      "provenance":  "Repository placeholder atlas"
-                                                  },
-                  "theme.garden.topper":  {
-                                              "targetDimensions":  [
-                                                                       1024,
-                                                                       192
-                                                                   ],
-                                              "src":  null,
-                                              "status":  "awaiting-art",
-                                              "provenance":  null
-                                          },
-                  "theme.garden.background":  {
-                                                  "targetDimensions":  [
-                                                                           512,
-                                                                           512
-                                                                       ],
-                                                  "src":  "/assets/placeholder-atlas.svg",
-                                                  "status":  "placeholder",
-                                                  "provenance":  "Repository placeholder atlas"
-                                              },
-                  "theme.garden.symbols":  {
-                                               "targetDimensions":  [
-                                                                        256,
-                                                                        256
-                                                                    ],
-                                               "src":  "/assets/placeholder-atlas.svg",
-                                               "status":  "placeholder",
-                                               "provenance":  "Repository placeholder atlas"
-                                           },
-                  "theme.roadtrip.topper":  {
-                                                "targetDimensions":  [
-                                                                         1024,
-                                                                         192
-                                                                     ],
-                                                "src":  null,
-                                                "status":  "awaiting-art",
-                                                "provenance":  null
-                                            },
-                  "theme.roadtrip.background":  {
-                                                    "targetDimensions":  [
-                                                                             512,
-                                                                             512
-                                                                         ],
-                                                    "src":  "/assets/placeholder-atlas.svg",
-                                                    "status":  "placeholder",
-                                                    "provenance":  "Repository placeholder atlas"
-                                                },
-                  "theme.roadtrip.symbols":  {
-                                                 "targetDimensions":  [
-                                                                          256,
-                                                                          256
-                                                                      ],
-                                                 "src":  "/assets/placeholder-atlas.svg",
-                                                 "status":  "placeholder",
-                                                 "provenance":  "Repository placeholder atlas"
-                                             },
-                  "overlay.bonus":  {
-                                        "targetDimensions":  [
-                                                                 1280,
-                                                                 800
-                                                             ],
-                                        "src":  null,
-                                        "status":  "awaiting-art",
-                                        "provenance":  null
-                                    },
-                  "overlay.story":  {
-                                        "targetDimensions":  [
-                                                                 960,
-                                                                 540
-                                                             ],
-                                        "src":  null,
-                                        "status":  "awaiting-art",
-                                        "provenance":  null
-                                    },
-                  "world.lounge":  {
-                                       "targetDimensions":  [
-                                                                600,
-                                                                400
-                                                            ],
-                                       "src":  "/assets/production/world-lounge.png",
-                                       "status":  "staged",
-                                       "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-promenade-600x400.png); SHA-256: d6e99632f5a30ec4b13be55d7a412e063b69c26b90f63993ca81a75838c5de03"
-                                   },
-                  "cabinet.arcade":  {
-                                         "targetDimensions":  [
-                                                                  128,
-                                                                  192
-                                                              ],
-                                         "src":  "/assets/production/cabinet-arcade.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-arcade-128x192.png); SHA-256: 480a85585e777d9fda9abbe44e4856be2640f74189cdaa0a9faf0d285da08698"
-                                     },
-                  "cabinet.butterfly":  {
-                                            "targetDimensions":  [
-                                                                     128,
-                                                                     192
-                                                                 ],
-                                            "src":  "/assets/production/cabinet-butterfly.png",
-                                            "status":  "staged",
-                                            "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-butterfly-128x192.png); SHA-256: 13571e86fe598e3f946cde87a9aa76895948c00910866a325a326f45b061fdb7"
-                                        },
-                  "cabinet.entertainment":  {
-                                                "targetDimensions":  [
-                                                                         128,
-                                                                         192
-                                                                     ],
-                                                "src":  "/assets/production/cabinet-entertainment.png",
-                                                "status":  "staged",
-                                                "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-entertainment-128x192.png); SHA-256: 3be7b205de5930a0d3568bbd3346a080387ea68198978314be4fd65680494cf0"
-                                            },
-                  "cabinet.garden":  {
-                                         "targetDimensions":  [
-                                                                  128,
-                                                                  192
-                                                              ],
-                                         "src":  "/assets/production/cabinet-garden.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-garden-128x192.png); SHA-256: 0d27efd14858df49d220edacc124009e41f0051823f167b387ba92b2f843a823"
-                                     },
-                  "cabinet.harbor":  {
-                                         "targetDimensions":  [
-                                                                  128,
-                                                                  192
-                                                              ],
-                                         "src":  "/assets/production/cabinet-harbor.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-harbor-128x192.png); SHA-256: 4e00e6b2cefc57420bfa30b11b12c856d95f4e43f38995fba312edc3169c374a"
-                                     },
-                  "cabinet.internet":  {
-                                           "targetDimensions":  [
-                                                                    128,
-                                                                    192
-                                                                ],
-                                           "src":  "/assets/production/cabinet-internet.png",
-                                           "status":  "staged",
-                                           "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-internet-128x192.png); SHA-256: 37793b6fb7ae551e2e6290321333a99d5e49b4a11908c5b18a2f409efec4eb94"
-                                       },
-                  "cabinet.keepsakes":  {
-                                            "targetDimensions":  [
-                                                                     128,
-                                                                     192
-                                                                 ],
-                                            "src":  "/assets/production/cabinet-keepsakes.png",
-                                            "status":  "staged",
-                                            "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-keepsakes-128x192.png); SHA-256: 021006006b5969a329321da21709d048ed2c90743587415b9d85c6d321688605"
-                                        },
-                  "cabinet.mission":  {
-                                          "targetDimensions":  [
-                                                                   128,
-                                                                   192
-                                                               ],
-                                          "src":  "/assets/production/cabinet-mission.png",
-                                          "status":  "staged",
-                                          "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-mission-128x192.png); SHA-256: baf3ed08cb2294820f74ee8c23c9f7de765d3d2d7bf4cc83603b810910a4ce5f"
-                                      },
-                  "cabinet.moon":  {
-                                       "targetDimensions":  [
-                                                                128,
-                                                                192
-                                                            ],
-                                       "src":  "/assets/production/cabinet-moon.png",
-                                       "status":  "staged",
-                                       "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-moon-128x192.png); SHA-256: 14425fad0d824d8bdf08ebba05c2bb8f6da26bb3bf6b37379f210f8b78e1724e"
-                                   },
-                  "cabinet.motel":  {
-                                        "targetDimensions":  [
-                                                                 128,
-                                                                 192
-                                                             ],
-                                        "src":  "/assets/production/cabinet-motel.png",
-                                        "status":  "staged",
-                                        "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-motel-128x192.png); SHA-256: 90a487debb9e09d9659d00cecc13f6f6e55af3d81714e9613982e20add276e78"
-                                    },
-                  "cabinet.radio":  {
-                                        "targetDimensions":  [
-                                                                 128,
-                                                                 192
-                                                             ],
-                                        "src":  "/assets/production/cabinet-radio.png",
-                                        "status":  "staged",
-                                        "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-radio-128x192.png); SHA-256: 9bdf5ab8c7e9d8826165f59070020bc23bb79573297964a3b2065cc67c1c1bdf"
-                                    },
-                  "cabinet.rivalry":  {
-                                          "targetDimensions":  [
-                                                                   128,
-                                                                   192
-                                                               ],
-                                          "src":  "/assets/production/cabinet-rivalry.png",
-                                          "status":  "staged",
-                                          "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-rivalry-128x192.png); SHA-256: c2ca8124c7784047b67a7f736028b3dc941a615e30a71d05104d0385ada737e2"
-                                      },
-                  "cabinet.roadtrip":  {
-                                           "targetDimensions":  [
-                                                                    128,
-                                                                    192
-                                                                ],
-                                           "src":  "/assets/production/cabinet-roadtrip.png",
-                                           "status":  "staged",
-                                           "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-roadtrip-128x192.png); SHA-256: 884614e7a894db584acbce32b997b4eb20a7c2ec20418c15baddcdc2ae1282d5"
-                                       },
-                  "cabinet.signal":  {
-                                         "targetDimensions":  [
-                                                                  128,
-                                                                  192
-                                                              ],
-                                         "src":  "/assets/production/cabinet-signal.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-signal-128x192.png); SHA-256: 85e629de8714ce4dcf40bfe8127f304d2b301857bf1d09f453c8c8aa0e63950d"
-                                     },
-                  "cabinet.starboard":  {
-                                            "targetDimensions":  [
-                                                                     128,
-                                                                     192
-                                                                 ],
-                                            "src":  "/assets/production/cabinet-starboard.png",
-                                            "status":  "staged",
-                                            "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starboard-128x192.png); SHA-256: 7c562dabac99b13dd262f4a68acde74f350a3ba4786dabb367a55574f4ffdfb0"
-                                        },
-                  "cabinet.starlight":  {
-                                            "targetDimensions":  [
-                                                                     128,
-                                                                     192
-                                                                 ],
-                                            "src":  "/assets/production/cabinet-starlight.png",
-                                            "status":  "staged",
-                                            "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starlight-128x192.png); SHA-256: 71a28a0b09e59ac780adced6621f9ad092228b8b6cdb2b6fe86e3838cd89bb3a"
-                                        },
-                  "cabinet.sunday":  {
-                                         "targetDimensions":  [
-                                                                  128,
-                                                                  192
-                                                              ],
-                                         "src":  "/assets/production/cabinet-sunday.png",
-                                         "status":  "staged",
-                                         "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-sunday-128x192.png); SHA-256: dfa4639ec88e7c2a3641f55a15b95e8b1777f3238c2134e1dc348ed777c28dc4"
-                                     },
-                  "cabinet.synth":  {
-                                        "targetDimensions":  [
-                                                                 128,
-                                                                 192
-                                                             ],
-                                        "src":  "/assets/production/cabinet-synth.png",
-                                        "status":  "staged",
-                                        "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-synth-128x192.png); SHA-256: 2d1bf1fa28d333a50e6bfe2d063640dc24f820b08e866edc5c1c59099487c273"
-                                    },
-                  "cabinet.tallships":  {
-                                            "targetDimensions":  [
-                                                                     128,
-                                                                     192
-                                                                 ],
-                                            "src":  "/assets/production/cabinet-tallships.png",
-                                            "status":  "staged",
-                                            "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-tallships-128x192.png); SHA-256: 7f88c477b6847971528f1d508a5e17935fe948e279a44f5d90fb0986b3d4c271"
-                                        },
-                  "cabinet.track":  {
-                                        "targetDimensions":  [
-                                                                 128,
-                                                                 192
-                                                             ],
-                                        "src":  "/assets/production/cabinet-track.png",
-                                        "status":  "staged",
-                                        "provenance":  "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-track-128x192.png); SHA-256: 3d1c7a79b0a5ccaf91907e9530ad396cb8f4cb2052b4d1adea3d62bbb603e355"
-                                    }
-              }
+  "version": 1,
+  "purpose": "Replaceable artwork slots staged independently from gameplay code.",
+  "replacementPolicy": "Keep slot ids stable. Stage a new image with tools/asset-pipeline.mjs; integrate it into runtime presentation in a separate reviewed change.",
+  "slots": {
+    "world.boardwalk": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/production/world-boardwalk.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-boardwalk-600x400.png); SHA-256: cc9ac5f69fbdbfa4ed5dd86bb85f9c242a68f470806a906c9e04ef52e86512da"
+    },
+    "world.corridor": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/production/world-corridor.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-corridor-600x400.png); SHA-256: 7e04016f8affdfbdf747e95bd689d0b8cba78363efc17306d777bf1cb93aa6ab"
+    },
+    "world.casino": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/production/world-casino.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-casino-600x400.png); SHA-256: 132bc66c3f9894096fc1e84d63163e3a31d536bd82ddefc12e60b0e6f8316e67"
+    },
+    "character.walking-sheet": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11; directional sprite reference, needs production sheet slicing"
+    },
+    "character.portraits": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg",
+      "status": "reference",
+      "provenance": "Owner supplied 2026-12-11; four-character portrait sheet"
+    },
+    "cabinet.frame": {
+      "targetDimensions": [
+        512,
+        768
+      ],
+      "src": "/assets/reference/egypt-slot-placeholder.png",
+      "status": "replaceable-placeholder",
+      "provenance": "Owner supplied 2026-12-11; placeholder artwork, keep controls and reels as live UI"
+    },
+    "theme.americana.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": "/assets/production/theme-americana-topper.png",
+      "status": "staged",
+      "provenance": "Staged from harbor-lights-topper-1024x192.png; source retained outside generated slot."
+    },
+    "theme.americana.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.americana.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.space.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": "/assets/production/theme-space-topper.png",
+      "status": "staged",
+      "provenance": "Staged from mission-control-topper-1024x192.png; source retained outside generated slot."
+    },
+    "theme.space.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.space.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.technology.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.technology.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.technology.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.sports.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.sports.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.sports.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.cowboys.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.cowboys.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.cowboys.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.country.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.country.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.country.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.internet.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.internet.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.internet.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.entertainment.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.entertainment.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.entertainment.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.garden.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.garden.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.garden.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.roadtrip.topper": {
+      "targetDimensions": [
+        1024,
+        192
+      ],
+      "src": null,
+      "status": "awaiting-art",
+      "provenance": null
+    },
+    "theme.roadtrip.background": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "theme.roadtrip.symbols": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/placeholder-atlas.svg",
+      "status": "placeholder",
+      "provenance": "Repository placeholder atlas"
+    },
+    "overlay.bonus": {
+      "targetDimensions": [
+        1280,
+        800
+      ],
+      "src": "/assets/production/overlay-bonus.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-OVERLAY-001-bonus-frame.png, Drive ID: 1lnwVBUehiZzDMU7fBfIfZIPiVLq-0QjB); SHA-256: 36cfa5da8226c31e47ea39061a5377eee56e256ee99fca932cd54ea2d84972da"
+    },
+    "overlay.story": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/overlay-story.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-OVERLAY-002-story-frame.png, Drive ID: 191Z6PMyXsNCG3HpWPy2VggPJl9y0VPBI); SHA-256: 24f1d55450848bf2676dadff3d226bfe0eb2c42c55c65ecae786d899b2a2f780"
+    },
+    "world.lounge": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/production/world-lounge.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-promenade-600x400.png); SHA-256: d6e99632f5a30ec4b13be55d7a412e063b69c26b90f63993ca81a75838c5de03"
+    },
+    "cabinet.arcade": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-arcade.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-arcade-128x192.png); SHA-256: 480a85585e777d9fda9abbe44e4856be2640f74189cdaa0a9faf0d285da08698"
+    },
+    "cabinet.butterfly": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-butterfly.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-butterfly-128x192.png); SHA-256: 13571e86fe598e3f946cde87a9aa76895948c00910866a325a326f45b061fdb7"
+    },
+    "cabinet.entertainment": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-entertainment.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-entertainment-128x192.png); SHA-256: 3be7b205de5930a0d3568bbd3346a080387ea68198978314be4fd65680494cf0"
+    },
+    "cabinet.garden": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-garden.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-garden-128x192.png); SHA-256: 0d27efd14858df49d220edacc124009e41f0051823f167b387ba92b2f843a823"
+    },
+    "cabinet.harbor": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-harbor.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-harbor-128x192.png); SHA-256: 4e00e6b2cefc57420bfa30b11b12c856d95f4e43f38995fba312edc3169c374a"
+    },
+    "cabinet.internet": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-internet.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-internet-128x192.png); SHA-256: 37793b6fb7ae551e2e6290321333a99d5e49b4a11908c5b18a2f409efec4eb94"
+    },
+    "cabinet.keepsakes": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-keepsakes.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-keepsakes-128x192.png); SHA-256: 021006006b5969a329321da21709d048ed2c90743587415b9d85c6d321688605"
+    },
+    "cabinet.mission": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-mission.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-mission-128x192.png); SHA-256: baf3ed08cb2294820f74ee8c23c9f7de765d3d2d7bf4cc83603b810910a4ce5f"
+    },
+    "cabinet.moon": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-moon.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-moon-128x192.png); SHA-256: 14425fad0d824d8bdf08ebba05c2bb8f6da26bb3bf6b37379f210f8b78e1724e"
+    },
+    "cabinet.motel": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-motel.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-motel-128x192.png); SHA-256: 90a487debb9e09d9659d00cecc13f6f6e55af3d81714e9613982e20add276e78"
+    },
+    "cabinet.radio": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-radio.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-radio-128x192.png); SHA-256: 9bdf5ab8c7e9d8826165f59070020bc23bb79573297964a3b2065cc67c1c1bdf"
+    },
+    "cabinet.rivalry": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-rivalry.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-rivalry-128x192.png); SHA-256: c2ca8124c7784047b67a7f736028b3dc941a615e30a71d05104d0385ada737e2"
+    },
+    "cabinet.roadtrip": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-roadtrip.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-roadtrip-128x192.png); SHA-256: 884614e7a894db584acbce32b997b4eb20a7c2ec20418c15baddcdc2ae1282d5"
+    },
+    "cabinet.signal": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-signal.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-signal-128x192.png); SHA-256: 85e629de8714ce4dcf40bfe8127f304d2b301857bf1d09f453c8c8aa0e63950d"
+    },
+    "cabinet.starboard": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-starboard.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starboard-128x192.png); SHA-256: 7c562dabac99b13dd262f4a68acde74f350a3ba4786dabb367a55574f4ffdfb0"
+    },
+    "cabinet.starlight": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-starlight.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starlight-128x192.png); SHA-256: 71a28a0b09e59ac780adced6621f9ad092228b8b6cdb2b6fe86e3838cd89bb3a"
+    },
+    "cabinet.sunday": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-sunday.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-sunday-128x192.png); SHA-256: dfa4639ec88e7c2a3641f55a15b95e8b1777f3238c2134e1dc348ed777c28dc4"
+    },
+    "cabinet.synth": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-synth.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-synth-128x192.png); SHA-256: 2d1bf1fa28d333a50e6bfe2d063640dc24f820b08e866edc5c1c59099487c273"
+    },
+    "cabinet.tallships": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-tallships.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-tallships-128x192.png); SHA-256: 7f88c477b6847971528f1d508a5e17935fe948e279a44f5d90fb0986b3d4c271"
+    },
+    "cabinet.track": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-track.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-track-128x192.png); SHA-256: 3d1c7a79b0a5ccaf91907e9530ad396cb8f4cb2052b4d1adea3d62bbb603e355"
+    },
+    "portrait.tourist": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/portrait-tourist.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-PORT-001-tourist-clara.png, Drive ID: 1SxcRfe7DYahjwX1X9bceX9FKymu1DItN); SHA-256: 18d247cb34977602d78444095a3b52fbff5ccca11337f0e810fb30e668e3d79a"
+    },
+    "portrait.businessperson": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/portrait-businessperson.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-PORT-002-businessperson-vance.png, Drive ID: 18nylFzjRr7uF8pIFcH0GcJncNhAQh4VH); SHA-256: 0396436c7951b50231c9c97af6dfa4e5b19c49239a24163d55d3d04bc2c6c513"
+    },
+    "portrait.soccer_parent": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/portrait-soccer-parent.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-PORT-003-soccer-parent-ray.png, Drive ID: 1BJ49QhoRLihix7SBX0G1LHX7OzBripy8); SHA-256: 0e019dfc0a2d628e987a553f09d71fcb3e058dfd5c77264ac889650ef9e00ca0"
+    },
+    "portrait.nurse": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/portrait-nurse.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-PORT-004-nurse-elena.png, Drive ID: 1XFqCmQRMfaNUtUZ7MQLL69ajwpNMEgYQ); SHA-256: 8cff5b48d93855287cc32831a766d1cb1eb10d3dfc6ddee092421736a8ceae58"
+    },
+    "story.invitation": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-invitation.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-001-failed-departure.png, Drive ID: 10k-e0B1p-n1wcLOGibqjaugXa023lsZb); SHA-256: 5d3a9bd80c30b86d819f70384f10b21219df5f1088de9c0d391bc40f7c45ecda"
+    },
+    "story.beacon": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-beacon.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-002-relit-beacon.png, Drive ID: 1m5KspuHE4wmT_6qcp3xtgBeIZbnxH1OJ); SHA-256: d5bfbca6bc88e373108d50886799c5d50e04a88bfa0057538913412ca4e2403c"
+    },
+    "story.transmitter": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-transmitter.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-003-transmitter-recovery.png, Drive ID: 1yNY8t0AOeIuGRxAErm30m1lZTl3gTNA9); SHA-256: ec024cce981c3615c1fd473a97797f2953c5c9ef83584e9dcbbdcd56e18f9735"
+    },
+    "story.finale": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-finale.png",
+      "status": "staged",
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-004-observation-finale.png, Drive ID: 1H_HKHxQGyFf0t6Z8YXq_tkP_U7FItJ_R); SHA-256: 5ab38171f814ab1468a5ec75cccb51bbe29ecf47aed641f0a2f448c9568bb344"
+    }
+  }
 }

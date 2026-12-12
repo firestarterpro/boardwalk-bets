@@ -67,8 +67,19 @@ export function getSymbolLabel(symbol) {
   return SYMBOL_META[symbol]?.name ?? symbol;
 }
 
-// Character portrait SVGs for the required character_anchor surface (replaceable via slots.json)
-export function renderCharacterPortraitSVG(role = 'host') {
+const ROLE_PORTRAIT_SLOT = {
+  host: 'portrait.tourist',
+  mission: 'portrait.businessperson',
+  harbor: 'portrait.businessperson',
+  sports: 'portrait.soccer_parent',
+  cowboys: 'portrait.soccer_parent',
+  crew: 'portrait.nurse',
+  tech: 'portrait.nurse',
+  country: 'portrait.nurse',
+};
+
+// Character portrait renderer for character_anchor & story dialogue (uses staged slots.json art with SVG fallback)
+export function renderCharacterPortraitSVG(role = 'host', artwork = null) {
   const presets = {
     host: { bg: '#223b45', ring: '#e8c47a', coat: '#a94f45', hair: '#57362b', label: 'Clara · Boardwalk Host' },
     mission: { bg: '#162945', ring: '#7ec8ff', coat: '#2f5d96', hair: '#3b2d29', label: 'Cmdr. Vance · Flight Dir.' },
@@ -80,6 +91,14 @@ export function renderCharacterPortraitSVG(role = 'host') {
     crew: { bg: '#1d3447', ring: '#ffe082', coat: '#38637a', hair: '#453129', label: 'Elena · Chief Navigator' },
   };
   const p = presets[role] ?? presets.host;
+  const slot = ROLE_PORTRAIT_SLOT[role] ?? 'portrait.tourist';
+  const stagedSrc = artwork?.[slot]?.src;
+  if (stagedSrc && stagedSrc.startsWith('/assets/')) {
+    return {
+      label: p.label,
+      html: `<img class="char-portrait-img" src="${stagedSrc}" alt="${p.label}">`,
+    };
+  }
   return {
     label: p.label,
     html: `<svg class="char-portrait-svg" viewBox="0 0 80 80" aria-hidden="true">

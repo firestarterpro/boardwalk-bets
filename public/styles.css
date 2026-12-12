@@ -1434,3 +1434,52 @@ button { color: inherit; }
 .dev-grid select { height: 32px; background: #18222c; color: #eef4ff; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
 .dev-actions { display: flex; flex-wrap: wrap; gap: 5px; }
 .dev-actions .quiet-button { min-height: 28px; padding: 0 8px; font-size: 11px; }
+
+/* Production Portraits, Story Illustrations, & Overlay Frames */
+.char-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  display: block;
+}
+.story-npc-card .char-portrait-img {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+}
+.char-select-portrait {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+.story-scene-stage {
+  position: relative;
+  padding: 16px 22px;
+}
+.story-illustration-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+  display: block;
+}
+.overlay-frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 15;
+}
+.bonus-stage-card {
+  width: min(540px, 84%);
+  position: relative;
+  z-index: 2;
+}

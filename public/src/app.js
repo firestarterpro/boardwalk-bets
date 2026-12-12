@@ -81,6 +81,7 @@ const cabinetUI = createCabinetController({
       writeSave,
       openModal,
       closeModal,
+      artwork,
       onComplete: () => {
         updateWallet();
         if (cabinetUI.getActiveId()) cabinetUI.renderStoryPanel(save);
@@ -443,6 +444,7 @@ function interact() {
       writeSave,
       openModal,
       closeModal,
+      artwork,
       onComplete: () => updateWallet(),
     });
     return;
@@ -632,6 +634,7 @@ function openJournal() {
         writeSave,
         openModal,
         closeModal,
+        artwork,
         onComplete: () => updateWallet(),
       }),
     });
@@ -972,18 +975,28 @@ function closeMainMenu() {
 }
 
 function openCharacterSelect() {
-  const roles = ['Tourist', 'Businessperson', 'Soccer Parent', 'Nurse'];
+  const roles = [
+    { name: 'Tourist', slot: 'portrait.tourist' },
+    { name: 'Businessperson', slot: 'portrait.businessperson' },
+    { name: 'Soccer Parent', slot: 'portrait.soccer_parent' },
+    { name: 'Nurse', slot: 'portrait.nurse' },
+  ];
   const current = save.settings.avatarIndex ?? 0;
   openModal(
     'Choose Your Character',
     `<p class="modal-lede">Visual personalization only — your stats, odds, and story remain identical.</p>
      <div class="char-select-grid">
-       ${roles.map((name, i) => `
+       ${roles.map((r, i) => {
+         const src = assetSource(r.slot);
+         const imgHtml = src ? `<img class="char-select-portrait" src="${src}" alt="${r.name}">` : '';
+         return `
          <button type="button" class="char-select-card${i === current ? ' active' : ''}" data-avatar="${i}">
-           <strong>${name}</strong>
+           ${imgHtml}
+           <strong>${r.name}</strong>
            <small>Cast #${i + 1}</small>
          </button>
-       `).join('')}
+       `;
+       }).join('')}
      </div>`,
     [{ label: 'Done', run: closeModal }],
     'CHARACTER SELECTION'

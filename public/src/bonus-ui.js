@@ -11,6 +11,7 @@ export function renderBonusOverlay({
   prize,
   gridId,
   settings,
+  artwork = null,
   onSettle,
   onClose,
 }) {
@@ -43,6 +44,15 @@ export function renderBonusOverlay({
     </div>
   `;
   overlayEl.append(card);
+  const bonusFrameSrc = artwork?.['overlay.bonus']?.src;
+  if (bonusFrameSrc && bonusFrameSrc.startsWith('/assets/')) {
+    const frame = document.createElement('img');
+    frame.className = 'overlay-frame-art bonus-frame-art';
+    frame.src = bonusFrameSrc;
+    frame.alt = '';
+    frame.setAttribute('aria-hidden', 'true');
+    overlayEl.append(frame);
+  }
 
   const body = card.querySelector('#bonus-stage-body');
   let settled = false;
@@ -335,6 +345,132 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
     });
     wrap.append(card);
   });
+  body.append(wrap);
+}
+
+function mountRestoreLights(body, tierDef, prize, settings, finish) {
+  const switches = tierDef?.switches ?? ['Bus A', 'Bus B', 'Main Lamp'];
+  let litCount = 0;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'lights-console';
+  wrap.innerHTML = `
+    <div class="lights-panel"></div>
+    <p class="lights-status" aria-live="polite">0 / ${switches.length} circuits restored — tap each dark breaker!</p>
+  `;
+  const panel = wrap.querySelector('.lights-panel');
+  const status = wrap.querySelector('.lights-status');
+
+  switches.forEach((label, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'light-breaker';
+    btn.dataset.breaker = String(idx);
+    btn.innerHTML = `<span class="breaker-lamp"></span><strong>${label}</strong><small>OFF</small>`;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('lit')) return;
+      btn.classList.add('lit');
+      btn.querySelector('small').textContent = 'POWERED ✦';
+      litCount++;
+      playSound('chargeGain', settings, { charge: litCount });
+      status.textContent = litCount < switches.length
+        ? `${litCount} / ${switches.length} circuits restored...`
+        : 'All circuits powered! Wild Beacon & prize unlocked!';
+      if (litCount >= switches.length) {
+        const optIdx = prize.options.findIndex(o => o.effect);
+        window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: 25 }), 420);
+      }
+    });
+    panel.append(btn);
+  });
+
+  body.append(wrap);
+}
+
+function mountPatternVsWild(body, tierDef, prize, settings, finish) {
+  const cards = tierDef?.cards ?? [
+    { label: 'Diagonal Boost', detail: 'Diagonal lines + credits', preview: 'diagonal', amount: prize.amount, effect: 'diagonal' },
+    { label: 'Section Wilds', detail: 'Section wild booster + credits', preview: 'section_wild', amount: prize.amount, effect: 'section_wild' },
+  ];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'split-decision-grid';
+  cards.forEach((c, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'split-decision-card';
+    btn.innerHTML = `
+      <span class="split-badge">${c.preview.includes('wild') ? '✦ WILD BOOST' : '⚡ PATTERN BOOST'}</span>
+      <strong>${c.label}</strong>
+      <p>${c.detail}</p>
+      <span class="split-amount">+${c.amount} cr</span>
+    `;
+    btn.addEventListener('click', () => {
+      wrap.querySelectorAll('button').forEach(b => (b.disabled = true));
+      btn.classList.add('selected');
+      playSound('objectReveal', settings);
+      window.setTimeout(() => finish(idx % prize.options.length, { fallbackEffect: c.effect }), 380);
+    });
+    wrap.append(btn);
+  });
+  body.append(wrap);
+}
+
+function mountVaultCascade(body, tierDef, prize, settings, reduced, finish) {
+  const chambers = tierDef?.chambers ?? ['Chamber I', 'Chamber II', 'Grand Vault'];
+  const stageBonuses = [50, 75, 125];
+  let opened = 0;
+  let extraCredits = 0;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'vault-cascade-stage';
+  wrap.innerHTML = `
+    <div class="vault-chambers"></div>
+    <div class="vault-meter">
+      <span>Vault Cascade Pool: <strong id="vault-total">${prize.amount}</strong> credits</span>
+      <span class="vault-mult" id="vault-mult">×1</span>
+    </div>
+  `;
+  const list = wrap.querySelector('.vault-chambers');
+  const totalEl = wrap.querySelector('#vault-total');
+  const multEl = wrap.querySelector('#vault-mult');
+
+  chambers.forEach((name, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vault-chamber-btn';
+    btn.disabled = idx !== 0;
+    btn.innerHTML = `
+      <span class="vault-door-icon">${idx === 2 ? '🏆' : '🔐'}</span>
+      <strong>${name}</strong>
+      <small>${idx === 0 ? 'Tap to crack!' : 'Locked'}</small>
+    `;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('cracked')) return;
+      btn.classList.add('cracked');
+      btn.disabled = true;
+      opened++;
+      extraCredits += stageBonuses[idx] ?? 50;
+      totalEl.textContent = (prize.amount + extraCredits).toLocaleString();
+      multEl.textContent = `×${opened + 1}`;
+      btn.querySelector('.vault-door-icon').textContent = '✨';
+      btn.querySelector('small').textContent = `+${stageBonuses[idx]} cr cascade!`;
+      playSound(opened === chambers.length ? 'winBig' : 'cascadeDrop', settings);
+
+      const nextBtn = list.children[idx + 1];
+      if (nextBtn) {
+        nextBtn.disabled = false;
+        nextBtn.querySelector('small').textContent = 'Tap to crack!';
+      } else {
+        const optIdx = prize.options.findIndex(o => o.effect);
+        window.setTimeout(() => {
+          finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: extraCredits });
+        }, reduced ? 160 : 750);
+      }
+    });
+    list.append(btn);
+  });
+
   body.append(wrap);
 }
 

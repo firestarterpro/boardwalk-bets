@@ -205,15 +205,31 @@ export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
   }
 }
 
+const STORY_ART_SLOTS = {
+  invitation: 'story.invitation',
+  marker: 'story.beacon',
+  'false-route': 'story.beacon',
+  transmitter: 'story.transmitter',
+  reply: 'story.transmitter',
+  finale: 'story.finale',
+};
+
 // Interactive staged story scene modal (works both from in-world prop interaction AND from Journal/Story Panel)
-export function openStagedStoryScene({ chapter, save, writeSave, openModal, closeModal, onComplete }) {
-  const portrait = renderCharacterPortraitSVG(chapter.npcRole ?? 'host');
+export function openStagedStoryScene({ chapter, save, writeSave, openModal, closeModal, onComplete, artwork = null }) {
+  const portrait = renderCharacterPortraitSVG(chapter.npcRole ?? 'host', artwork);
+  const storySlot = STORY_ART_SLOTS[chapter.id];
+  const storySrc = storySlot && artwork?.[storySlot]?.src?.startsWith('/assets/') ? artwork[storySlot].src : null;
+  const overlaySrc = artwork?.['overlay.story']?.src?.startsWith('/assets/') ? artwork['overlay.story'].src : null;
+  const storyImgHtml = storySrc ? `<img class="story-illustration-img" src="${storySrc}" alt="${chapter.title}">` : '';
+  const overlayHtml = overlaySrc ? `<img class="overlay-frame-art story-frame-art" src="${overlaySrc}" alt="" aria-hidden="true">` : '';
 
   if (save.storyPath.length > chapter.index) {
     const pathIdx = save.storyPath[chapter.index] === 'active' ? 0 : 1;
     openModal(
       `${chapter.title} · Completed`,
       `<div class="story-scene-stage">
+        ${overlayHtml}
+        ${storyImgHtml}
         <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p class="story-world-tag">World change: ${chapter.worldChange}</p></div></div>
         <p class="modal-lede">${STORY_SCENES[chapter.index][pathIdx]}</p>
       </div>`,
@@ -229,6 +245,8 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
     openModal(
       `Chapter ${chapter.chapter}: ${chapter.title}`,
       `<div class="story-scene-stage">
+        ${overlayHtml}
+        ${storyImgHtml}
         <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>${chapter.propLabel}</p></div></div>
         <p class="modal-lede">Complete <strong>${left} more spin${left === 1 ? '' : 's'}</strong> on any slot cabinet to unlock this scene. Free Play and misses always count!</p>
       </div>`,
@@ -247,6 +265,8 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
     openModal(
       `${chapter.title} · Complete!`,
       `<div class="story-scene-stage">
+        ${overlayHtml}
+        ${storyImgHtml}
         <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p class="story-world-tag">✦ ${chapter.worldChange}</p></div></div>
         <p class="modal-lede">${sceneText}</p>
       </div>`,
