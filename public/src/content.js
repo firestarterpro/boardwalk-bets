@@ -36,7 +36,7 @@ export const CABINET_RULES = {
   grids:[{id:'classic',columns:3,rows:3},{id:'tower',columns:3,rows:5},{id:'grand-tower',columns:5,rows:5}],
   orientations:['landscape','portrait'],
   baseMatch:'three identical symbols on an eligible straight line',
-  awardOrder:['scatter feature','wild substituted line','ordinary line'],
+  awardOrder:['ordinary line'],
   overlap:'Each winning line pays once. A cell may contribute to multiple distinct lines.',
   recovery:'Commit the outcome and feature before presentation. Settle each stable award ID once.',
 };

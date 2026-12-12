@@ -11,7 +11,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   const game = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/game.js')).href)});
   const storage = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/storage.js')).href)});
   const sample = storage.emptySave();
-  const oldSave = { ...sample, bonuses: { harbor: sample.bonuses.harbor, starboard: sample.bonuses.starboard } };
+  const oldSave = { ...sample, version: 1, bonuses: { harbor: sample.bonuses.harbor, starboard: sample.bonuses.starboard } };
   const migrated = storage.validateSave(oldSave);
   assert.equal(migrated.bonuses.mission.tier,0,'older saves gain the new cabinet progress records');
   sample.location = { scene:'casino',x:5,y:4,facing:'up' };
@@ -56,6 +56,8 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   assert.equal(featureRound.feature,true,'bonus ladder triggers at the configured threshold');
   game.commitRound(restored,featureRound);
   assert.equal(restored.bonuses.harbor.pendingPrize.tier,5,'the final bonus step is tier five');
+  assert.equal(game.revealBonus(restored,'harbor'), null, 'bonus waits for its committed spin');
+  game.settleRound(restored);
   game.revealBonus(restored,'harbor');
   assert.equal(restored.bonuses.harbor.tier,5);
   restored.pendingRound = null;
@@ -76,7 +78,34 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   game.settleBonusForReturn(awaitingFeature,'starboard');
   assert.equal(awaitingFeature.credits,afterReturn,'return settlement is idempotent');
   const exported = storage.exportSave(sample);
-  assert.equal(storage.importSave(await exported.text()).version, 1);
+  assert.equal(storage.importSave(await exported.text()).version, 2);
+  const classic = game.makeRound(storage.emptySave(), 'harbor', 10, 1);
+  const legacy = { ...storage.emptySave(), version: 1, pendingRound: {
+    ...classic, grid: undefined, winningLines: undefined, winningRows: classic.winningLines.map(line => line[0][1]),
+  } };
+  assert.deepEqual(storage.validateSave(legacy).pendingRound.winningLines, classic.winningLines);
+  assert.equal(game.scoreLines(Array.from({length:5},()=>Array(5).fill('A'))).length,15);
+  const diagonal = [['A','B','C'],['C','A','B'],['B','C','A']];
+  assert.equal(game.scoreLines(diagonal).length,0);
+  assert.equal(game.scoreLines(diagonal,true).length,1);
+  const grand = storage.emptySave();
+  grand.cabinets.starboard = {nextSequence:1,bet:10,grid:'grand-tower'};
+  const grandRound = game.makeRound(grand,'starboard',10,1);
+  assert.equal(grandRound.reels.length,5);
+  assert.ok(grandRound.reels.every(column => column.length === 5));
+  const failWrite = localStorage.setItem;
+  const beforeFailure = structuredClone(grand);
+  localStorage.setItem = () => { throw Error('write failure'); };
+  assert.throws(() => game.commitRound(grand,grandRound), /write failure/);
+  assert.deepEqual(grand,beforeFailure,'failed commit leaves wallet, bonus and sequence intact');
+  localStorage.setItem = failWrite;
+  game.commitRound(grand,grandRound);
+  const oldTab = storage.loadSave();
+  const newTab = storage.loadSave();
+  game.settleRound(newTab);
+  assert.throws(() => game.settleRound(oldTab), /saved game changed/);
+  assert.equal(oldTab.pendingRound.id,grandRound.id);
+  assert.equal(storage.loadSave().credits,newTab.credits);
   const cabinets = ['harbor','starboard','mission','signal','sunday','starlight'];
   for (const cabinetId of cabinets) assert.ok(game.CABINETS[cabinetId], cabinetId + ' cabinet is playable');
   process.stdout.write(JSON.stringify(Object.fromEntries(cabinets.map(id=>[id,game.simulate(id,100000,10)]))));

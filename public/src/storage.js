@@ -1,53 +1,101 @@
+import { CABINET_RULES } from './content.js';
+
 export const SAVE_KEY = 'boardwalk-bets-save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const CABINET_IDS = ['harbor','starboard','mission','signal','sunday','starlight'];
 const emptyBonus = () => ({ charge:0, tier:0, streak:0, pendingPrize:null });
+const snapshots = new WeakMap();
+const legacyPrizes = [50, 100, 150, 250, 500];
+const grids = Object.fromEntries(CABINET_RULES.grids.map(grid => [grid.id, grid]));
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
+const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
+  && ['boardwalk', 'casino', 'corridor'].includes(value.scene)
+  && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {
   return { version: SAVE_VERSION, credits: 500, tickets: 0, storyPoints: 0, location: { scene: 'boardwalk', x: 9, y: 9, facing: 'up' }, returnContext: null, discovered: [], cabinets: {}, pendingRound: null, settledAwards: [], bonuses: Object.fromEntries(CABINET_IDS.map(id=>[id,emptyBonus()])), activities:{wordGamesCompleted:[]}, settings: { reducedMotion: false, sound: false, matchProfile: 'easy', bonusIntensity: 'standard', creditRisk: 'free', portrait: false } };
 }
 
 export function validateSave(candidate) {
-  if (!candidate || typeof candidate !== 'object' || candidate.version !== SAVE_VERSION) throw new Error(`Unsupported save version. Expected version ${SAVE_VERSION}.`);
+  if (!isRecord(candidate) || ![1, SAVE_VERSION].includes(candidate.version)) throw new Error(`Unsupported save version. Expected version 1 or ${SAVE_VERSION}.`);
   if (!Number.isSafeInteger(candidate.credits) || candidate.credits < 0 || !Number.isSafeInteger(candidate.tickets) || candidate.tickets < 0) throw new Error('Credits or tickets are invalid.');
-  if (!candidate.location || !Number.isFinite(candidate.location.x) || !Number.isFinite(candidate.location.y) || !['boardwalk', 'casino','corridor'].includes(candidate.location.scene)) throw new Error('Saved location is invalid.');
-  if (!Array.isArray(candidate.settledAwards) || !candidate.cabinets || typeof candidate.cabinets !== 'object' || !candidate.settings || !candidate.bonuses) throw new Error('Save structure is incomplete.');
+  if (!isLocation(candidate.location)) throw new Error('Saved location is invalid.');
+  if (!Array.isArray(candidate.settledAwards) || !candidate.settledAwards.every(id => typeof id === 'string') || !isRecord(candidate.cabinets) || !isRecord(candidate.settings) || !isRecord(candidate.bonuses)) throw new Error('Save structure is incomplete.');
   if (!Number.isSafeInteger(candidate.storyPoints) || candidate.storyPoints < 0 || !Array.isArray(candidate.discovered)) throw new Error('Story or discovery data is invalid.');
   const migrated = structuredClone(candidate);
+  migrated.version = SAVE_VERSION;
+  migrated.settings = { ...emptySave().settings, ...migrated.settings };
   migrated.activities ??= {wordGamesCompleted:[]};
   if (!Array.isArray(migrated.activities.wordGamesCompleted)) throw new Error('Word activity progress is invalid.');
   for (const id of CABINET_IDS) {
     migrated.bonuses[id] ??= emptyBonus();
     const bonus = migrated.bonuses[id];
-    if (!bonus || !Number.isSafeInteger(bonus.charge) || bonus.charge < 0 || bonus.charge > 4 || !Number.isSafeInteger(bonus.tier) || bonus.tier < 0 || bonus.tier > 5 || !Number.isSafeInteger(bonus.streak) || bonus.streak < 0) throw new Error(`Bonus progress for ${id} is invalid.`);
+    if (!isRecord(bonus) || !isCount(bonus.charge) || bonus.charge > 4 || !isCount(bonus.tier) || bonus.tier > 5 || !isCount(bonus.streak)) throw new Error(`Bonus progress for ${id} is invalid.`);
+    const prize = bonus.pendingPrize;
+    if (prize != null) {
+      if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || prize.tier !== bonus.tier + 1 || prize.tier > 5 || prize.phase !== 'committed') throw new Error(`Pending bonus for ${id} is invalid.`);
+      prize.amount ??= legacyPrizes[prize.tier - 1];
+      if (!isCount(prize.amount)) throw new Error(`Pending bonus award for ${id} is invalid.`);
+    }
+    const cabinet = migrated.cabinets[id];
+    if (cabinet != null && (!isRecord(cabinet) || !isCount(cabinet.nextSequence) || cabinet.nextSequence < 1 || !isCount(cabinet.bet) || cabinet.bet < 1 || cabinet.bet > 50 || !Object.hasOwn(grids, cabinet.grid ?? 'classic'))) throw new Error(`Cabinet progress for ${id} is invalid.`);
   }
-  if (candidate.pendingRound && (!CABINET_IDS.includes(candidate.pendingRound.cabinetId) || !Array.isArray(candidate.pendingRound.reels) || !Array.isArray(candidate.pendingRound.winningRows) || !Number.isSafeInteger(candidate.pendingRound.baseAward) || candidate.pendingRound.baseAward < 0)) throw new Error('Pending round is invalid.');
-  if (candidate.returnContext && (!CABINET_IDS.includes(candidate.returnContext.cabinetId) || !['boardwalk', 'casino','corridor'].includes(candidate.returnContext.scene))) throw new Error('Return context is invalid.');
+  const round = migrated.pendingRound;
+  if (round != null) validateRound(round);
+  if (candidate.returnContext != null && (!isLocation(candidate.returnContext) || !CABINET_IDS.includes(candidate.returnContext.cabinetId))) throw new Error('Return context is invalid.');
   return migrated;
+}
+
+function validateRound(round) {
+  if (!isRecord(round) || !CABINET_IDS.includes(round.cabinetId) || !isCount(round.sequence) || round.sequence < 1 || round.id !== `round-${round.cabinetId}-${round.sequence}` || round.phase !== 'committed' || !isCount(round.bet) || round.bet > 50 || !isCount(round.baseAward)) throw new Error('Pending round is invalid.');
+  if (round.grid === undefined && Array.isArray(round.winningRows) && round.winningRows.every(row => isCount(row) && row < 3)) {
+    round.grid = 'classic';
+    round.winningLines = round.winningRows.map(row => [[0, row], [1, row], [2, row]]);
+  }
+  if (!Object.hasOwn(grids, round.grid)) throw new Error('Pending round grid is invalid.');
+  const { columns, rows } = grids[round.grid];
+  if (!Array.isArray(round.reels) || round.reels.length !== columns || !round.reels.every(column => Array.isArray(column) && column.length === rows && column.every(symbol => typeof symbol === 'string' && symbol.length <= 16))) throw new Error('Pending reels are invalid.');
+  const validCell = cell => Array.isArray(cell) && cell.length === 2 && isCount(cell[0]) && cell[0] < columns && isCount(cell[1]) && cell[1] < rows;
+  if (!Array.isArray(round.winningLines) || !round.winningLines.every(line => Array.isArray(line) && line.length === 3 && line.every(validCell))) throw new Error('Pending winning lines are invalid.');
 }
 
 export function loadSave() {
   try {
     const serialized = localStorage.getItem(SAVE_KEY);
-    return serialized ? validateSave(JSON.parse(serialized)) : emptySave();
+    const save = serialized === null ? emptySave() : validateSave(JSON.parse(serialized));
+    snapshots.set(save, serialized);
+    return save;
   } catch {
-    return emptySave();
+    const save = emptySave();
+    snapshots.set(save, null);
+    return save;
   }
 }
 
-export function persistSave(save) {
-  validateSave(save);
-  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+export function persistSave(save, previous = save) {
+  if (snapshots.has(previous) && snapshots.get(previous) !== localStorage.getItem(SAVE_KEY)) {
+    throw new Error('The saved game changed or could not be read. Reload or import a save file.');
+  }
+  const serialized = JSON.stringify(validateSave(save));
+  localStorage.setItem(SAVE_KEY, serialized);
+  snapshots.set(previous, serialized);
+  snapshots.set(save, serialized);
+}
+
+export function replaceSave(save) {
+  const current = localStorage.getItem(SAVE_KEY);
+  if (current !== null) localStorage.setItem(`${SAVE_KEY}-before-import`, current);
+  persistSave(save);
 }
 
 export function exportSave(save) {
-  validateSave(save);
-  return new Blob([JSON.stringify({ application: 'boardwalk-bets', ...save }, null, 2)], { type: 'application/json' });
+  return new Blob([JSON.stringify({ application: 'boardwalk-bets', ...validateSave(save) }, null, 2)], { type: 'application/json' });
 }
 
 export function importSave(text) {
   const data = JSON.parse(text);
-  if (data.application !== 'boardwalk-bets') throw new Error('This file is not a Boardwalk Bets save.');
+  if (data?.application !== 'boardwalk-bets') throw new Error('This file is not a Boardwalk Bets save.');
   delete data.application;
   return validateSave(data);
 }

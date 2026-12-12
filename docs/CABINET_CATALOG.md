@@ -6,10 +6,10 @@ This catalog records the website prototype cabinets and keeps the graphics repla
 
 | ID | Cabinet | Theme | Core family | Prototype promise | Graphics |
 |---|---|---|---|---|---|
-| `harbor` | Harbor Lights | Boardwalk waterfront | Americana and service | Spot matching harbor lights across a three row line | `harborLights` manifest slots |
-| `starboard` | Starboard Showdown | General sports | General sports | Find a matching score across three horizontal lines | `starboardShowdown` manifest slots |
+| `harbor` | Harbor Lights | Boardwalk waterfront | Americana and service | Match three lights horizontally | `harborLights` manifest slots |
+| `starboard` | Starboard Showdown | General sports | General sports | Match three symbols horizontally or diagonally | `starboardShowdown` manifest slots |
 
-The two cabinets currently use separate symbol sets and independent bonus ladders. Their feature behavior and scoring are still shared and require distinct cabinet production records before content expansion.
+Both cabinets offer Classic (3×3), Tower (3×5), and Grand Tower (5×5), with dimensions given as columns × rows. Every distinct matching three-cell line counts once, and overlapping lines can each pay. For example, five identical symbols in a Grand Tower row score three horizontal lines. A diagonal running from top left to bottom right pays in Starboard Showdown. Harbor Lights counts only the horizontal lines on that board. Base payout units are 2, 4, and 8 for one, two, and three lines, plus 2 per line above three, before the selected profile multiplier. These weights and payouts are provisional. The two cabinets still share the prototype bonus rules and need distinct feature mechanics before catalog expansion.
 
 ## Six family campaign mapping
 

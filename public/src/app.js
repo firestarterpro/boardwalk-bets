@@ -1,12 +1,13 @@
-import { CABINETS, BOARDS, makeRound, commitRound, settleRound, revealBonus, settleBonusForReturn, simulate, hash32 } from './game.js';
-import { CAMPAIGN, THEMES, STORY, PRIZE_LADDER } from './content.js';
-import { loadSave, persistSave, exportSave, importSave } from './storage.js';
+import { CABINETS, BOARDS, GRIDS, makeRound, commitRound, settleRound, revealBonus, settleBonusForReturn, simulate, hash32 } from './game.js';
+import { THEMES, STORY, PRIZE_LADDER } from './content.js';
+import { loadSave, persistSave, exportSave, importSave, replaceSave } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world-canvas');
 const context = canvas.getContext('2d');
 let save = loadSave();
 let activeCabinet = null;
+let roundTimer;
 let bet = 10;
 let soundContext = null;
 let moveCooldown = 0;
@@ -15,9 +16,8 @@ let pendingClose = null;
 let lastMoveAt = 0;
 let stepFrame = 0;
 const tile = 64;
-const world = { x: save.location.x, y: save.location.y, facing: save.location.facing, scene: save.location.scene };
+const world = safeWorldLocation(save.location);
 const keys = new Set();
-const simulation = Object.fromEntries(Object.keys(CABINETS).map(id => [id, simulate(id, 100_000, 10, 'easy', 'virtual')]));
 const palette = { boardwalk: ['#18343b','#7c593e','#a07953','#d3b475'], casino: ['#251d27','#71393c','#a17b4d','#d0b071'] };
 const worldArt = {
   boardwalk: loadWorldArt('../assets/reference/74991341-6b6d-4fa5-9155-6fc61b0677ee.jpg'),
@@ -183,41 +183,74 @@ function getInteractable() {
   return machine ? { ...machine, kind: 'machine', prompt: `Play ${CABINETS[machine.id].title}` } : null;
 }
 
+function blocksMovement(board, x, y) {
+  return board.machines.some(machine => Math.abs(machine.x - x) < .5 && Math.abs(machine.y - y) < .7);
+}
+
+function safeWorldLocation(location) {
+  const { scene, x, y, facing } = location;
+  const board = BOARDS[scene];
+  const valid = (px, py) => px >= 1 && py >= 1 && px <= board.width - 2 && py <= board.height - 2 && !blocksMovement(board, px, py);
+  if (valid(x, y)) return { scene, x, y, facing };
+  let nearest;
+  let distance = Infinity;
+  for (let py = 1; py <= board.height - 2; py++) {
+    for (let px = 1; px <= board.width - 2; px++) {
+      if (!valid(px, py)) continue;
+      const candidate = Math.hypot(Math.min(board.width, Math.max(0, x)) - px, Math.min(board.height, Math.max(0, y)) - py);
+      if (candidate < distance) { nearest = { scene, x: px, y: py, facing }; distance = candidate; }
+    }
+  }
+  return nearest ?? { scene: 'boardwalk', x: 9, y: 9, facing: 'up' };
+}
+
+function refreshWorldHeading() {
+  $('scene-title').textContent = BOARDS[world.scene].title;
+  $('venue-label').textContent = BOARDS[world.scene].label;
+}
+
 function move(dx, dy) {
-  if (document.activeElement?.tagName === 'INPUT') return;
+  if (activeCabinet || !$('modal-layer').classList.contains('hidden') || document.activeElement?.tagName === 'INPUT') return;
   const direction = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
   world.facing = direction;
   stepFrame++;
   const nextX = Math.max(1, Math.min(BOARDS[world.scene].width - 2, world.x + dx * .6));
   const nextY = Math.max(1, Math.min(BOARDS[world.scene].height - 2, world.y + dy * .6));
-  const blockers = world.scene === 'casino' ? BOARDS.casino.machines : [];
-  if (!blockers.some(machine => Math.abs(machine.x - nextX) < .5 && Math.abs(machine.y - nextY) < .7)) { world.x = nextX; world.y = nextY; }
+  if (!blocksMovement(BOARDS[world.scene], nextX, nextY)) { world.x = nextX; world.y = nextY; }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-  persistSave(save);
+  writeSave(() => persistSave(save));
 }
 
 function interact() {
+  if (activeCabinet || !$('modal-layer').classList.contains('hidden')) return;
   const target = getInteractable();
   if (!target) return;
   if (target.kind === 'machine') { openCabinet(target.id, target); return; }
   world.scene = target.to; world.x = target.tx; world.y = target.ty; world.facing = target.to === 'casino' ? 'right' : 'left';
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
   if (world.scene === 'casino' && !save.discovered.includes('seafarer-casino')) save.discovered.push('seafarer-casino');
-  persistSave(save); $('scene-title').textContent = BOARDS[world.scene].title; $('venue-label').textContent = BOARDS[world.scene].label;
+  writeSave(() => persistSave(save)); refreshWorldHeading();
 }
 
 function showWorld() { $('cabinet-screen').classList.add('hidden'); $('world-screen').classList.remove('hidden'); activeCabinet = null; }
 
-function openCabinet(id, placement) {
+function openCabinet(id, placement, recovering = false) {
   if (save.pendingRound && save.pendingRound.cabinetId !== id) {
     openModal('A saved spin is waiting', `Continue ${CABINETS[save.pendingRound.cabinetId].title} before opening another cabinet.`, [{label:'Continue saved spin',run:()=>{closeModal();resumeCabinet(save.pendingRound.cabinetId);}}], 'SAVED ROUND');
     return;
   }
+  const next = structuredClone(save);
+  if (!recovering) next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
+  next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
+  if (!writeSave(() => persistSave(next, save))) return;
+  Object.assign(save, next);
   activeCabinet = id;
-  save.returnContext = { scene: world.scene, x: world.x, y: world.y, facing: world.facing, placementId: `${world.scene}:${placement.x}:${placement.y}`, cabinetId: id };
-  save.cabinets[id] ??= { nextSequence: 1, bet: 10 };
-  persistSave(save);
+  keys.clear();
+  $('spin').disabled = false;
+  $('win-message').className = 'win-message';
   const definition = CABINETS[id];
+  $('grid-select').value = save.cabinets[id].grid ?? 'classic';
+  renderIdleReels();
   $('cabinet-title').textContent = definition.title; $('cabinet-kicker').textContent = definition.kicker; $('cabinet-subtitle').textContent = definition.subtitle;
   $('cabinet-art').classList.toggle('stadium-art', id === 'starboard'); $('cabinet-art').classList.toggle('harbor-art', id === 'harbor');
   $('cabinet-art').style.backgroundImage = `url('../assets/reference/egypt-slot-placeholder.png'), radial-gradient(ellipse at 50% 28%,rgba(199,146,89,.37),transparent 39%), linear-gradient(145deg,#4c3938,#291f27 55%,#1b2025)`;
@@ -227,14 +260,34 @@ function openCabinet(id, placement) {
   bet = save.cabinets[id].bet; syncBet();
   $('world-screen').classList.add('hidden'); $('cabinet-screen').classList.remove('hidden'); renderBonus();
   if (save.pendingRound?.cabinetId === id) animateRound(save.pendingRound, true);
+  else if (save.bonuses[id].pendingPrize) showBonus();
   updateWallet();
-  if (save.bonuses[id].pendingPrize) showBonus();
 }
 
 function syncBet() { $('bet-value').textContent = bet; }
 
-function renderReels(reels, winningRows = []) {
-  $('reel-window').innerHTML = reels.map((column, columnIndex) => `<div class="reel-column">${column.map((symbol, row) => `<div class="reel-cell${winningRows.includes(row) ? ' winner' : ''}" style="--delay:${columnIndex * 90}ms">${symbol}</div>`).join('')}</div>`).join('');
+function renderIdleReels() {
+  const grid = GRIDS[$('grid-select').value];
+  const symbols = CABINETS[activeCabinet].symbols;
+  renderReels(Array.from({ length: grid.columns }, (_, column) => Array.from({ length: grid.rows }, (_, row) => symbols[(column + row) % symbols.length])));
+}
+
+function renderReels(reels, winningLines = []) {
+  const winners = new Set(winningLines.flat(1).map(cell => cell.join(':')));
+  $('reel-window').style.setProperty('--columns', reels.length);
+  $('reel-window').style.setProperty('--rows', reels[0].length);
+  $('reel-window').replaceChildren(...reels.map((column, columnIndex) => {
+    const reel = document.createElement('div');
+    reel.className = 'reel-column';
+    column.forEach((symbol, row) => {
+      const cell = document.createElement('div');
+      cell.className = winners.has(`${columnIndex}:${row}`) ? 'reel-cell winner' : 'reel-cell';
+      cell.style.setProperty('--delay', `${columnIndex * 90}ms`);
+      cell.textContent = symbol;
+      reel.append(cell);
+    });
+    return reel;
+  }));
 }
 
 function renderBonus() {
@@ -244,7 +297,17 @@ function renderBonus() {
   const nextTier = PRIZE_LADDER[tier];
   $('bonus-pips').innerHTML = Array.from({ length: 5 }, (_, index) => `<i class="bonus-pip${index < tier ? ' earned' : ''}${index === tier && tier < 5 ? ' next' : ''}">${index < tier ? '✦' : ''}</i>`).join('');
   $('bonus-caption').textContent = tier >= 5 ? 'All five tiers revealed' : `${nextTier.title} · ${nextTier.prize} credits`;
-  $('resolve-bonus').classList.toggle('hidden', !bonus.pendingPrize);
+  $('resolve-bonus').classList.toggle('hidden', Boolean(save.pendingRound) || !bonus.pendingPrize);
+  $('grid-select').disabled = Boolean(save.pendingRound || bonus.pendingPrize);
+}
+
+function writeSave(action) {
+  try { action(); return true; }
+  catch (error) {
+    $('save-status').textContent = error.message;
+    if (activeCabinet) showWin(error.message, 'soft');
+    return false;
+  }
 }
 
 function showWin(text, kind = '') { const message = $('win-message'); message.textContent = text; message.className = `win-message visible ${kind}`; }
@@ -259,15 +322,26 @@ function playCue(frequency, duration = .12) {
 }
 
 function animateRound(round, recovering = false) {
+  clearTimeout(roundTimer);
+  const presentedSave = save;
   $('spin').disabled = true;
+  $('grid-select').value = round.grid;
+  $('grid-select').disabled = true;
+  $('resolve-bonus').classList.add('hidden');
   renderReels(round.reels, []);
   showWin(recovering ? 'Welcome back. Your saved spin is ready.' : 'Good luck!');
   const duration = save.settings.reducedMotion ? 80 : 850;
-  window.setTimeout(() => {
-    if (round.phase !== 'settled') settleRound(save);
-    renderReels(round.reels, round.winningRows);
-    if (round.baseAward) playCue(620 + round.winningRows.length * 110, .2);
-    const message = round.baseAward ? `${round.baseAward.toLocaleString()} credits · ${round.winningRows.length} line${round.winningRows.length > 1 ? 's' : ''}` : 'Story progress earned · try your luck again';
+  roundTimer = window.setTimeout(() => {
+    if (save !== presentedSave || activeCabinet !== round.cabinetId || save.pendingRound?.id !== round.id) return;
+    if (!writeSave(() => settleRound(save, round.id))) {
+      $('spin').disabled = false;
+      return;
+    }
+    renderReels(round.reels, round.winningLines);
+    const lines = round.winningLines.length;
+    if (round.baseAward) playCue(620 + Math.min(lines, 5) * 110, .2);
+    const pattern = CABINETS[round.cabinetId].diagonals ? 'horizontal or diagonal' : 'horizontal';
+    const message = round.baseAward ? `${round.baseAward.toLocaleString()} credits · ${lines} ${pattern} triple${lines === 1 ? '' : 's'}` : 'Story progress earned · try your luck again';
     showWin(message, round.baseAward ? 'positive' : 'soft');
     if (save.bonuses[round.cabinetId].pendingPrize) showBonus();
     renderBonus(); updateWallet(); $('spin').disabled = Boolean(save.bonuses[round.cabinetId].pendingPrize);
@@ -275,12 +349,15 @@ function animateRound(round, recovering = false) {
 }
 
 function spin() {
+  if (!activeCabinet || $('spin').disabled) return;
+  if (save.pendingRound) { animateRound(save.pendingRound, true); return; }
   if (save.bonuses[activeCabinet].pendingPrize) { showBonus(); return; }
   const state = save.cabinets[activeCabinet];
-  const round = makeRound(save, activeCabinet, bet, state.nextSequence++);
-  state.bet = bet;
-  commitRound(save, round);
-  persistSave(save);
+  let round;
+  if (!writeSave(() => {
+    round = makeRound(save, activeCabinet, bet, state.nextSequence);
+    commitRound(save, round, bet);
+  })) return;
   updateWallet();
   animateRound(round);
 }
@@ -294,35 +371,32 @@ function showBonus() {
 }
 
 function revealPrize() {
-  const reward = revealBonus(save, activeCabinet);
+  if (!activeCabinet || save.pendingRound) return;
+  let reward;
+  if (!writeSave(() => { reward = revealBonus(save, activeCabinet); })) return;
   if (!reward) return;
   showWin(`TIER ${reward.tier} · ${reward.amount} credits!`, 'positive');
   $('spin').disabled = Boolean(save.bonuses[activeCabinet].pendingPrize); renderBonus(); updateWallet();
 }
 
 function returnToWorld() {
-  if (activeCabinet && save.bonuses[activeCabinet].pendingPrize) {
-    const cabinetId = activeCabinet;
-    settleBonusForReturn(save, cabinetId);
-    save.returnContext = null;
-    save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-    persistSave(save);
-  }
-  if (save.pendingRound) settleRound(save);
-  const destination = save.returnContext;
-  if (destination && BOARDS[destination.scene]) {
-    world.scene = destination.scene; world.x = destination.x; world.y = destination.y; world.facing = destination.facing;
-    save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-  }
-  save.returnContext = null;
-  persistSave(save); updateWallet(); showWorld();
+  if (!activeCabinet) return;
+  if (!writeSave(() => {
+    settleRound(save);
+    settleBonusForReturn(save, activeCabinet);
+    const next = { ...save, location: safeWorldLocation(save.returnContext ?? world), returnContext: null };
+    persistSave(next, save);
+    Object.assign(save, next);
+  })) return;
+  clearTimeout(roundTimer);
+  Object.assign(world, save.location);
+  refreshWorldHeading(); updateWallet(); showWorld();
 }
 
 function resumeCabinet(id) {
   const context = save.returnContext;
-  if (!context || context.cabinetId !== id || !BOARDS[context.scene]) return false;
-  world.scene = context.scene; world.x = context.x; world.y = context.y; world.facing = context.facing;
-  openCabinet(id, { x: context.x, y: context.y });
+  if (context?.cabinetId === id) Object.assign(world, safeWorldLocation(context));
+  openCabinet(id, null, true);
   return true;
 }
 
@@ -387,8 +461,19 @@ function exportCurrentSave() {
 $('save-export').addEventListener('click', exportCurrentSave);
 $('save-import').addEventListener('change', async event => {
   const file = event.target.files[0]; if (!file) return;
-  try { const replacement = importSave(await file.text()); persistSave(replacement); save = replacement; world.scene = save.location.scene; world.x = save.location.x; world.y = save.location.y; world.facing = save.location.facing; $('scene-title').textContent = BOARDS[world.scene].title; $('venue-label').textContent = BOARDS[world.scene].label; updateWallet(); if (save.pendingRound) showPendingRoundRecovery(); else if (!showPendingBonusRecovery()) showWorld(); }
-  catch (error) { openModal('Could not load that save', `<p class="modal-lede">${error.message}</p>`); }
+  try {
+    const replacement = importSave(await file.text());
+    replaceSave(replacement);
+    clearTimeout(roundTimer);
+    save = replacement;
+    Object.assign(world, safeWorldLocation(save.location));
+    showWorld(); closeModal(); refreshWorldHeading(); updateWallet();
+    $('cabinet-art').classList.toggle('portrait-mode', save.settings.portrait);
+    if (!showPendingRoundRecovery()) showPendingBonusRecovery();
+  } catch (error) {
+    openModal('Could not load that save', '<p class="modal-lede"></p>');
+    $('modal-content').firstElementChild.textContent = error.message;
+  }
   event.target.value = '';
 });
 $('journal-open').addEventListener('click', openJournal);
@@ -396,23 +481,36 @@ $('interact-button').addEventListener('click', interact);
 $('settings').addEventListener('click', openSettings);
 $('cabinet-info').addEventListener('click', () => {
   const cabinet = CABINETS[activeCabinet];
-  const stats = simulate(activeCabinet, 100_000, 10, save.settings.matchProfile, save.settings.creditRisk);
-  openModal(cabinet.title, `<p class="modal-lede">${cabinet.subtitle}</p><div class="journal-stat"><span>Base hit rate</span><strong>${(stats.hitRate * 100).toFixed(1)}%</strong></div><div class="journal-stat"><span>Win rate above bet</span><strong>${(stats.netWinRate * 100).toFixed(1)}%</strong></div><div class="journal-stat"><span>Base return estimate</span><strong>${(stats.returnRate * 100).toFixed(1)}%</strong></div><div class="journal-stat"><span>Rules</span><strong>Horizontal triples</strong></div><p class="modal-lede">Estimated from ${stats.spins.toLocaleString()} simulated independent rounds. Bonus prizes and story progress are outside this base return.</p>`, [], 'HOW THIS CABINET PLAYS');
+  const stats = simulate(activeCabinet, 100_000, 10, save.settings.matchProfile, save.settings.creditRisk, save.cabinets[activeCabinet].grid);
+  openModal(cabinet.title, `<p class="modal-lede">${cabinet.subtitle}</p><div class="journal-stat"><span>Base hit rate</span><strong>${(stats.hitRate * 100).toFixed(1)}%</strong></div><div class="journal-stat"><span>Win rate above bet</span><strong>${(stats.netWinRate * 100).toFixed(1)}%</strong></div><div class="journal-stat"><span>Base return estimate</span><strong>${stats.returnRate === null ? 'Free Play' : (stats.returnRate * 100).toFixed(1) + '%' }</strong></div><div class="journal-stat"><span>Rules</span><strong>${cabinet.diagonals ? 'Horizontal and diagonal triples' : 'Horizontal triples'}</strong></div><p class="modal-lede">Estimated from ${stats.spins.toLocaleString()} simulated independent rounds on the selected grid. Each matching three-cell line scores once, including lines that share cells. Bonus prizes and story progress are outside this base return.</p>`, [], 'HOW THIS CABINET PLAYS');
 });
 $('modal-close').addEventListener('click', closeModal);
 $('modal-layer').addEventListener('click', event => { if (event.target === $('modal-layer')) closeModal(); });
 $('leave-cabinet').addEventListener('click', returnToWorld);
 $('spin').addEventListener('click', spin);
+$('grid-select').addEventListener('change', event => {
+  if (!activeCabinet || save.pendingRound || save.bonuses[activeCabinet].pendingPrize) return;
+  const state = save.cabinets[activeCabinet];
+  const next = { ...save, cabinets: { ...save.cabinets, [activeCabinet]: { ...state, grid: event.target.value } } };
+  if (writeSave(() => persistSave(next, save))) {
+    Object.assign(save, next);
+    renderIdleReels();
+    $('win-message').className = 'win-message';
+  } else event.target.value = state.grid ?? 'classic';
+});
 $('resolve-bonus').addEventListener('click', revealPrize);
 $('bet-down').addEventListener('click', () => { bet = Math.max(1, bet - 5); syncBet(); });
 $('bet-up').addEventListener('click', () => { bet = Math.min(50, bet + 5); syncBet(); });
 $('sound-toggle').addEventListener('click', () => { save.settings.sound = !save.settings.sound; persistSave(save); $('sound-toggle').classList.toggle('selected', save.settings.sound); });
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('modal-layer').classList.contains('hidden')) { closeModal(); return; }
+  if (!$('modal-layer').classList.contains('hidden') || event.target.closest?.('input, select, textarea')) return;
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a')) return;
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key)) event.preventDefault();
   keys.add(event.key.toLowerCase());
-  if ((event.key === 'Enter' || event.key === ' ') && !$('cabinet-screen').classList.contains('hidden')) { if (save.bonuses[activeCabinet].pendingPrize) revealPrize(); else spin(); }
-  if (event.key === 'Enter' && !$('world-screen').classList.contains('hidden')) interact();
+  if (event.repeat) return;
+  if ((event.key === 'Enter' || event.key === ' ') && activeCabinet) { if (save.bonuses[activeCabinet].pendingPrize && !save.pendingRound) revealPrize(); else spin(); }
+  if (event.key === 'Enter' && !activeCabinet) interact();
 });
 window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
