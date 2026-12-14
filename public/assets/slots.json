@@ -14,12 +14,12 @@
     },
     "world.corridor": {
       "targetDimensions": [
-        600,
-        400
+        960,
+        640
       ],
-      "src": "/assets/production/world-corridor.png",
-      "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-corridor-600x400.png); SHA-256: 7e04016f8affdfbdf747e95bd689d0b8cba78363efc17306d777bf1cb93aa6ab"
+      "src": "/assets/production/world-corridor.jpg",
+      "status": "production",
+      "provenance": "Batch 9 world_corridor_left_door.jpg; Drive ID 1tpj4sClKDaiHQgvQbbBn_-syYzC0LKg-"
     },
     "world.casino": {
       "targetDimensions": [
@@ -1181,6 +1181,33 @@
       "src": "/assets/production/brawl-sailor-sam.png",
       "status": "production",
       "provenance": "Batch 7 sailor_sam_brawl_cutout.png; Drive ID 1_1t6TKAM41KUhZMCWtDHz6n-DMjT6RVK"
+    },
+    "world.vip": {
+      "targetDimensions": [
+        960,
+        640
+      ],
+      "src": "/assets/production/world-vip.jpg",
+      "status": "production",
+      "provenance": "Batch 9 world_secret_vip.jpg; Drive ID 1VbH-zTBiNXxWaU41Ljsp9vhxmGTk32Lh"
+    },
+    "pit.blackjack": {
+      "targetDimensions": [
+        800,
+        450
+      ],
+      "src": "/assets/production/pit-blackjack-felt.jpg",
+      "status": "production",
+      "provenance": "Batch 9 pit_blackjack_felt.png; Drive ID 12mXYSPM79P_xJZsN16i4QGwIvzH8Sx0N"
+    },
+    "pit.roulette": {
+      "targetDimensions": [
+        384,
+        384
+      ],
+      "src": "/assets/production/pit-roulette-wheel.png",
+      "status": "production",
+      "provenance": "Batch 9 pit_roulette_wheel.png; Drive ID 1q3ndxbobOtHXa9E8zAQN-g1cMmggNwTw"
     }
   }
 }

@@ -1690,7 +1690,12 @@ function openNpcProfileModal(npc) {
 }
 
 function openPitTableModal(table) {
+  const artHtml = table.game === 'blackjack'
+    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/production/pit-blackjack-felt.jpg" alt="Blackjack Felt" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
+    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/production/pit-roulette-wheel.png" alt="Roulette Wheel" style="width:120px;height:120px;transition:transform .6s cubic-bezier(.2,.8,.2,1);"></div>`;
   const playPit = () => {
+    const wheel = $('pit-wheel-img');
+    if (wheel) wheel.style.transform = `rotate(${360 + ((performance.now() * 3) % 360)}deg)`;
     const roll = ((save.storyPoints + save.credits + Math.floor(performance.now())) % 100);
     const isVip = table.game === 'vip';
     const won = roll >= (isVip ? 20 : 35);
@@ -1712,7 +1717,7 @@ function openPitTableModal(table) {
   };
   openModal(
     table.title,
-    `<p class="modal-lede">Free-play ${table.game === 'blackjack' ? 'Quick 21 Blackjack' : table.game === 'vip' ? 'Velvet Vault High-Roller Table' : 'Lucky Roulette Spin'} — zero risk, instant Bread &amp; Spin Tickets!</p>
+    `${artHtml}<p class="modal-lede">Free-play ${table.game === 'blackjack' ? 'Quick 21 Blackjack' : table.game === 'vip' ? 'Velvet Vault High-Roller Table' : 'Lucky Roulette Spin'} — zero risk, instant Bread &amp; Spin Tickets!</p>
      <div id="pit-result" class="journal-entry"><span>🎲</span><div><strong>Ready to deal!</strong><p>Hit Deal / Spin below for an instant payout.</p></div></div>`,
     [
       { label: table.game === 'blackjack' ? '🃏 Deal Quick 21' : '🎡 Spin Table', className: 'bonus-button', run: playPit },
