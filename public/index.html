@@ -13,7 +13,10 @@
   <main class="game-shell">
     <p id="startup-error" class="startup-error hidden" role="alert"></p>
     <header class="topbar">
-      <a class="brand" href="#world" aria-label="Boardwalk Dynamite home"><span class="brand-mark">D</span><span>BOARDWALK <b>DYNAMITE</b></span></a>
+      <div class="topbar-left">
+        <a class="brand" href="#world" aria-label="Boardwalk Dynamite home"><span class="brand-mark">D</span><span>BOARDWALK <b>DYNAMITE</b></span></a>
+        <button id="menu-open" class="menu-prominent-btn" type="button">☰ Main Menu</button>
+      </div>
       <div class="wallet" aria-live="polite">
         <span>Bread</span><strong id="credits">0</strong>
         <span class="wallet-divider"></span>
@@ -22,7 +25,6 @@
         <span>Story</span><strong id="story-pts">0</strong>
       </div>
       <div class="top-actions">
-        <button id="menu-open" class="quiet-button" type="button">Menu</button>
         <button id="save-export" class="quiet-button" type="button">Save</button>
         <label class="quiet-button import-button">Load<input id="save-import" type="file" accept="application/json,.json"></label>
         <button id="dev-toggle" class="quiet-button" type="button" title="Developer / Testing Harness (Shift+D)">Dev</button>
@@ -31,19 +33,12 @@
     </header>
 
     <section id="world-screen" class="world-screen hidden" aria-label="Boardwalk">
-      <div class="scene-heading">
-        <div>
-          <p class="eyebrow" id="venue-label">THE ATLANTIC BOARDWALK</p>
-          <h1 id="scene-title">The Casino Ship Gangway</h1>
-        </div>
-        <div class="scene-hint">
-          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
-          <span id="control-hint">Walk to machines, story clues, or doors. Press Enter or tap Interact.</span>
-        </div>
-      </div>
       <div class="world-frame">
         <canvas id="world-canvas" aria-label="Boardwalk world. Use arrow keys or WASD to move, and Enter to interact."></canvas>
         <div id="world-prompt" class="world-prompt" aria-live="polite"></div>
+        <div class="hud-controls-pill" aria-hidden="true">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Enter</kbd> / <kbd>E</kbd> Interact
+        </div>
         <div class="touch-pad" aria-label="Touch movement">
           <button type="button" data-move="up" aria-label="Move up">⌃</button>
           <div>
@@ -164,6 +159,7 @@
         <p class="eyebrow">WELCOME ABOARD THE S.S. GOLDEN GROOVE</p>
         <h1 class="main-menu-title">Boardwalk <b>Dynamite</b></h1>
         <p class="main-menu-sub">The Case of the Stolen Groove — a funky 1970s casino &amp; boardwalk picture made for Mom.</p>
+        <div id="mm-status" class="mm-status"></div>
         <div class="main-menu-actions">
           <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’</button>
           <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)</button>

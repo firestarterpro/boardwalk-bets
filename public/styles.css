@@ -1951,3 +1951,67 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   background: rgba(130, 74, 18, 0.92);
   color: #fff2be;
 }
+
+/* Compact Single-Row HUD, Prominent Main Menu Button & Integrated Canvas Controls */
+.topbar {
+  height: 52px;
+  gap: 10px;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.menu-prominent-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #ffe082;
+  background: linear-gradient(180deg, #b87c2a, #7d4e15);
+  color: #fff6dc;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(255, 210, 100, 0.22);
+}
+.menu-prominent-btn:hover {
+  filter: brightness(1.08);
+}
+.hud-controls-pill {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 4;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.78);
+  border: 1px solid rgba(255, 224, 130, 0.25);
+  color: #e9dec7;
+  font-size: 0.74rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.hud-controls-pill kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.mm-status {
+  margin: 6px auto 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 224, 130, 0.08);
+  border: 1px solid rgba(255, 224, 130, 0.28);
+  color: #f5e6c8;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .hud-controls-pill { display: none; }
+}

@@ -691,8 +691,14 @@ function safeWorldLocation(location) {
 }
 
 function refreshWorldHeading() {
-  $('scene-title').textContent = BOARDS[world.scene].title;
-  $('venue-label').textContent = `${BOARDS[world.scene].label} · ${getPlayableHero(save.settings.avatarIndex ?? 0).name.toUpperCase()}`;
+  const hero = getPlayableHero(save.settings.avatarIndex ?? 0);
+  const board = BOARDS[world.scene];
+  if ($('scene-title')) $('scene-title').textContent = board.title;
+  if ($('venue-label')) $('venue-label').textContent = `${board.label} · ${hero.name.toUpperCase()}`;
+  const mmStatus = $('mm-status');
+  if (mmStatus) {
+    mmStatus.innerHTML = `<strong>${board.title}</strong> (${board.label})<br>Hero: <strong>${hero.name}</strong> · Bread: <strong>${save.credits.toLocaleString()}</strong> · Tickets: <strong>${save.tickets}</strong> · Story: <strong>${save.storyPoints}</strong>`;
+  }
 }
 
 function move(dx, dy, speedMult = 1) {
@@ -1407,6 +1413,7 @@ window.__BOARDWALK_STATE__ = () => ({
 
 // Main Menu, Character Selection, Corrupt-Save Recovery, & Developer Testing Harness
 function openMainMenu() {
+  refreshWorldHeading();
   $('main-menu').classList.remove('hidden');
 }
 
@@ -1444,6 +1451,8 @@ function openCharacterSelect() {
       const next = { ...save, settings: { ...save.settings, avatarIndex: idx } };
       if (writeSave(() => persistSave(next, save))) {
         Object.assign(save, next);
+        refreshWorldHeading();
+        updateWallet();
         document.querySelectorAll('.char-select-card').forEach(b => b.classList.toggle('active', Number(b.dataset.avatar) === idx));
       }
     });
