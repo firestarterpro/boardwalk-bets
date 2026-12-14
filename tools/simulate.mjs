@@ -183,10 +183,10 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
     assert.equal(story.storyContact, 'flight-director');
   }
 
-  // 15. All 20 cabinets × 3 grids simulation & per-pattern breakdown integrity
+  // 15. All 22 cabinets × 3 grids simulation & per-pattern breakdown integrity
   const cabinets = Object.keys(game.CABINETS);
-  assert.equal(cabinets.length, 20);
-  assert.equal(new Set(Object.values(game.BOARDS).flatMap(board => board.machines.map(m => m.placementId))).size, 20);
+  assert.equal(cabinets.length, 22);
+  assert.equal(new Set(Object.values(game.BOARDS).flatMap(board => board.machines.map(m => m.placementId))).size, 22);
   for (const id of cabinets) {
     for (const grid of Object.values(game.GRIDS)) {
       const player = storage.emptySave();
@@ -215,8 +215,10 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   assert.equal(corruptRes.corrupted, true);
   assert.equal(localStorage.getItem(storage.SAVE_KEY), '{corrupt-json');
 
-  // 18. Map-aware collision & 20 physical cabinet bays
-  assert.equal(worldMaps.canStandAt('casino', 9.0, 6.0), false, 'casino center table pit must block movement');
+  // 18. Map-aware collision, Seafarer center runway, door spawns, & 22 physical cabinet bays
+  assert.equal(worldMaps.canStandAt('casino', 6.0, 6.0), false, 'casino left table pit must block movement');
+  assert.equal(worldMaps.canStandAt('casino', 9.0, 6.75), true, 'Tennessee Talkin centerpiece approach must be walkable');
+  assert.equal(worldMaps.canStandAt('casino', 9.0, 4.4), true, 'Seafarer center runway must be walkable');
   assert.equal(worldMaps.canStandAt('casino', 3.35, 4.15), true, 'Harbor Lights bay approach must be walkable');
   assert.equal(worldMaps.canStandAt('boardwalk', 2.0, 2.0), false, 'boardwalk water must block movement');
   for (const [scene, bays] of Object.entries(worldMaps.PHYSICAL_BAYS)) {
@@ -224,8 +226,88 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
       assert.equal(worldMaps.canStandAt(scene, bay.approachX, bay.approachY), true, 'bay ' + bay.id + ' approach must be walkable');
     }
   }
+  for (const board of Object.values(game.BOARDS)) {
+    for (const exit of board.exits) {
+      assert.equal(worldMaps.canStandAt(exit.to, exit.tx, exit.ty), true, 'exit to ' + exit.to + ' spawn must be walkable');
+    }
+  }
 
-  process.stdout.write('PASS: 20 cabinets x 3 grids, 30 interactive bonus tiers (' + seenMechanics.size + ' mechanics, 6 distinct Tier 5s), 20 walkable cabinet bays, collision, corrupt-save guard, zero-credit active/passive story, save migration & recovery.');
+  // 19. Tennessee Talkin': 5-tier ladder, Butterfly Transform, Golden Egg exactly-once, Story (0-credit active & passive)
+  const ttSave = storage.emptySave();
+  ttSave.credits = 0;
+  for (let tier = 0; tier < 5; tier++) {
+    ttSave.bonuses.tennessee.charge = 3;
+    const r = game.makeRound(ttSave, 'tennessee', 10, tier + 1);
+    assert.deepEqual(r.reels, game.makeRound(ttSave, 'tennessee', 10, tier + 1).reels, 'tennessee deterministic replay');
+    game.commitRound(ttSave, r);
+    game.settleRound(ttSave);
+    if (ttSave.cabinets.tennessee?.pendingEgg) {
+      const egg1 = game.revealGoldenEgg(ttSave, 'tennessee');
+      assert.ok(egg1 && egg1.amount > 0, 'Golden Egg settles reward');
+      assert.equal(game.revealGoldenEgg(ttSave, 'tennessee'), null, 'Golden Egg settles exactly once');
+    }
+    const prize = ttSave.bonuses.tennessee.pendingPrize;
+    assert.ok(prize, 'tennessee tier ' + (tier + 1) + ' triggered');
+    const res = game.revealBonus(ttSave, 'tennessee', 0);
+    assert.ok(res && res.amount > 0);
+  }
+  assert.equal(ttSave.bonuses.tennessee.tier, 5, 'tennessee 5-tier ladder reachable');
+  assert.equal(ttSave.cabinets.tennessee.stageLevel, 3, 'tennessee reaches Cinderella stage at Tier 5');
+  assert.equal(game.completeTennesseeStory(ttSave, 'active', 'spotlight'), true, 'tennessee 0-credit story completes');
+  assert.equal(game.completeTennesseeStory(ttSave, 'passive', 'stage-manager'), false, 'tennessee story completes once');
+
+  // 20. Tennessee Talkin': Cinderella Encore (Promenade) defaults to 5x5 Grand Tower
+  const encoreRound = game.makeRound(storage.emptySave(), 'tennessee-encore', 10, 1);
+  assert.equal(encoreRound.grid, 'grand-tower', 'tennessee-encore defaults to 5x5 grand-tower');
+
+  // 21. Non-overlapping Seafarer alcove bays & multi-room NPC schedule coverage
+  for (const [scene, bays] of Object.entries(worldMaps.PHYSICAL_BAYS)) {
+    for (let i = 0; i < bays.length; i++) {
+      for (let j = i + 1; j < bays.length; j++) {
+        const d = Math.hypot(bays[i].x - bays[j].x, bays[i].y - bays[j].y);
+        assert.ok(d >= 0.85, scene + ' bays ' + bays[i].id + ' and ' + bays[j].id + ' must not overlap (d=' + d.toFixed(2) + ')');
+      }
+    }
+  }
+  const npcsMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/npcs.js')).href)});
+  const seenScenes = new Set();
+  for (let ts = 0; ts < 300000; ts += 5000) {
+    for (const sc of ['boardwalk', 'corridor', 'casino', 'lounge', 'deck']) {
+      if (npcsMod.getActiveSceneNpcs(sc, ts).length > 0) seenScenes.add(sc);
+    }
+  }
+  assert.equal(seenScenes.size, 5, 'living ship NPCs must populate all 5 scenes');
+  const firstStep = npcsMod.stepSceneNpcs('casino', 16, null);
+  assert.ok(firstStep.length > 0, 'casino has active NPCs');
+  const targetNpc = firstStep[0];
+  const frozen1 = npcsMod.stepSceneNpcs('casino', 500, { x: targetNpc.x, y: targetNpc.y }).find(n => n.id === targetNpc.id);
+  const frozen2 = npcsMod.stepSceneNpcs('casino', 500, { x: targetNpc.x, y: targetNpc.y }).find(n => n.id === targetNpc.id);
+  assert.equal(frozen1.nearPlayer, true, 'NPC pauses when player is near');
+  assert.equal(frozen1.x, frozen2.x, 'frozen NPC x does not drift');
+  assert.equal(frozen1.y, frozen2.y, 'frozen NPC y does not drift');
+
+  // 22. Subtypes, Hero RPG stats, & Progressive Jackpot meters
+  const heroesMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/heroes.js')).href)});
+  assert.equal(heroesMod.PLAYABLE_HEROES.length, 5);
+  for (const h of heroesMod.PLAYABLE_HEROES) {
+    assert.ok(h.stats && h.stats.luck >= 1 && h.walkSheet && h.brawlCutout, 'hero ' + h.id + ' has RPG stats and assets');
+  }
+  assert.equal(heroesMod.getHeroCabinetAffinity(1, 'roadtrip').bonusPct, 25, 'Tourist gets +25% on roadtrip');
+  assert.equal(heroesMod.getHeroCabinetAffinity(1, 'harbor').bonusPct, 10, 'Tourist gets +10% on harbor');
+  for (const cab of Object.values(game.CABINETS)) {
+    assert.ok([1, 2, 3].includes(cab.subtype), cab.id + ' has valid subtype');
+    assert.ok(cab.difficulty >= 1 && cab.difficulty <= 5, cab.id + ' has valid difficulty');
+  }
+  const progSave = storage.emptySave();
+  const progBefore = progSave.progressives.grand;
+  const progRound = game.makeRound(progSave, 'tennessee', 10, 1);
+  game.commitRound(progSave, progRound);
+  assert.ok(progSave.progressives.grand > progBefore, 'Subtype 3 spin increments progressive grand meter');
+  game.settleRound(progSave);
+  const progRestored = storage.importSave(await storage.exportSave(progSave).text());
+  assert.equal(progRestored.progressives.minor, progSave.progressives.minor, 'progressives survive export/import');
+
+  process.stdout.write('PASS: 22 cabinets x 3 grids, 30 core + Tennessee 5-tier ladders, 22 non-overlapping bays, 5-scene NPC schedules, center runway, door spawns, collision, corrupt-save guard, zero-credit story, save migration & recovery.');
 `], { encoding: 'utf8' });
 rmSync(scratch, { recursive: true, force: true });
 if (output.status !== 0) {

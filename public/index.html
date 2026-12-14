@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#12232a">
-  <meta name="description" content="Boardwalk Bets — a private boardwalk casino adventure.">
-  <title>Boardwalk Bets</title>
+  <meta name="description" content="Boardwalk Dynamite — The Case of the Stolen Groove.">
+  <title>Boardwalk Dynamite</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -13,9 +13,9 @@
   <main class="game-shell">
     <p id="startup-error" class="startup-error hidden" role="alert"></p>
     <header class="topbar">
-      <a class="brand" href="#world" aria-label="Boardwalk Bets home"><span class="brand-mark">B</span><span>BOARDWALK <b>BETS</b></span></a>
+      <a class="brand" href="#world" aria-label="Boardwalk Dynamite home"><span class="brand-mark">D</span><span>BOARDWALK <b>DYNAMITE</b></span></a>
       <div class="wallet" aria-live="polite">
-        <span>Credits</span><strong id="credits">0</strong>
+        <span>Bread</span><strong id="credits">0</strong>
         <span class="wallet-divider"></span>
         <span>Tickets</span><strong id="tickets">0</strong>
         <span class="wallet-divider"></span>
@@ -52,18 +52,18 @@
             <button type="button" data-move="right" aria-label="Move right">›</button>
           </div>
         </div>
-        <button type="button" id="interact-button" class="interact-button hidden">Interact <kbd>↵</kbd></button>
+        <button type="button" id="interact-button" class="interact-button hidden">Talk It Up <kbd>↵</kbd></button>
       </div>
       <footer class="world-footer">
         <span class="status-dot"></span>
         <span id="save-status">Your adventure is saved on this device</span>
-        <button type="button" id="journal-open" class="footer-link">Journal &amp; Travel <span>↗</span></button>
+        <button type="button" id="journal-open" class="footer-link">Case File &amp; Map <span>↗</span></button>
       </footer>
     </section>
 
     <section id="cabinet-screen" class="cabinet-screen hidden" aria-label="Slot cabinet" data-phase="idle">
       <div class="cabinet-top">
-        <button type="button" id="leave-cabinet" class="back-button">← <span>Back to floor</span></button>
+        <button type="button" id="leave-cabinet" class="back-button">← <span>Hit the Floor (Esc)</span></button>
         <div class="cabinet-top-center">
           <span class="round-label" id="round-label">FREE PLAY · EASY WIN</span>
           <span class="phase-pill" id="phase-indicator" data-phase="idle">Ready</span>
@@ -160,14 +160,15 @@
 
     <section id="main-menu" class="main-menu hidden" aria-label="Main Menu">
       <div class="main-menu-card">
-        <p class="eyebrow">WELCOME ABOARD</p>
-        <h1 class="main-menu-title">Boardwalk <b>Bets</b></h1>
-        <p class="main-menu-sub">A cozy boardwalk &amp; cruise-ship slot adventure made for Mom.</p>
+        <img class="main-menu-banner" src="/assets/production/boardwalk-dynamite-banner.png" alt="Boardwalk Dynamite">
+        <p class="eyebrow">WELCOME ABOARD THE S.S. GOLDEN GROOVE</p>
+        <h1 class="main-menu-title">Boardwalk <b>Dynamite</b></h1>
+        <p class="main-menu-sub">The Case of the Stolen Groove — a funky 1970s casino &amp; boardwalk picture made for Mom.</p>
         <div class="main-menu-actions">
-          <button type="button" id="mm-continue" class="spin-button">Continue Adventure</button>
-          <button type="button" id="mm-new" class="modal-button">New Adventure</button>
-          <button type="button" id="mm-character" class="quiet-button">Choose Character</button>
-          <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Play Mode</button>
+          <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’</button>
+          <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)</button>
+          <button type="button" id="mm-character" class="quiet-button">Pick Your Star</button>
+          <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Groove Mode</button>
           <label class="quiet-button import-button">Import Save<input id="mm-import" type="file" accept="application/json,.json"></label>
           <button type="button" id="mm-about" class="quiet-button">About / Credits</button>
         </div>
@@ -207,6 +208,8 @@
         <button type="button" id="dev-restore-save" class="quiet-button">Restore Real Save</button>
       </div>
     </aside>
+
+    <section id="brawl-overlay" class="brawl-overlay hidden" aria-modal="true" role="dialog" aria-label="Live Funk Brawl"></section>
 
     <section id="modal-layer" class="modal-layer hidden" aria-modal="true" role="dialog" aria-labelledby="modal-title">
       <article class="modal-card">

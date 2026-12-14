@@ -83,3 +83,11 @@ The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a10
 - Godot 4 as the preferred starting engine.
 - Tablet validation before the website vertical slice.
 - Local-only saves without export/import.
+
+
+## 2026-12-12: Tennessee Talkin’: Cinderella • Mother Goose cabinet integration
+
+- **Cabinet Placement & Scope:** Added `tennessee` (`Tennessee Talkin’: Cinderella • Mother Goose`) as an `owner-locked-expansion` cabinet in `EXPANSION_CABINETS` (`Promenade Casino` bay `promenade-tennessee`), preserving the 6 core campaign families and 30 core tiers untouched while giving Tennessee Talkin’ its own 5-tier progression (`FEATURED_BONUS_TIERS.tennessee`).
+- **Stage Backdrop (`05emptycharacterstage.jpg`):** Retained as an opaque `960×540` RGB JPEG stage layer inside `character_anchor` behind transparent `400×600` RGBA character PNGs (`Backwoods`, `Master`, `Cinderella`), avoiding unnecessary alpha re-synthesis.
+- **Data Separation:** Isolated Tennessee Talkin’ dialogue, stage tiers, Butterfly upgrade map, Golden Egg rewards, Mother Goose Storybook tales (Golden Goose playable + 4 data-defined planned slots), and bounded story role in `public/src/tennessee.js`.
+- **Save Compatibility:** Kept `SAVE_VERSION = 2` with optional `tennessee` fields (`stageLevel`, `visits`, `storySpins`, `storyComplete`, `pendingEgg`) and `pendingRound` extensions (`butterflyTransform`, `goldenEgg`) so existing v1/v2 saves remain 100% compatible.

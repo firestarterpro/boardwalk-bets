@@ -1,6 +1,7 @@
 // Authoritative cabinet, theme, 30-tier bonus, story, and rule definitions for Boardwalk Bets.
 // Aligned with docs/MASTER_PLAN.md (owner-approved baseline 2026-12-12, commit 21e0961)
 // while remaining 100% backward-compatible with v1/v2 saves.
+import { TENNESSEE_BONUS_TIERS, TENNESSEE_REEL_SYMBOLS } from './tennessee.js';
 
 export const CAMPAIGN = [
   {
@@ -78,92 +79,92 @@ export const STORY = [
     id: 'invitation',
     chapter: 1,
     cabinetId: 'harbor',
-    title: 'The Invitation',
+    title: 'Act I · The Shady Marquee',
     scene: 'boardwalk',
-    npcName: 'Clara · Boardwalk Host',
+    npcName: 'Slick Velvet · Boardwalk MC',
     npcRole: 'host',
     propLabel: 'Departure Display',
-    active: 'Inspect the flickering departure display with Host Clara and flip the emergency breaker.',
-    passive: 'Read Clara’s saved note beside the gangway to restore the display.',
-    unlock: 'The gangway display lights up gold and the corridor passage opens.',
-    worldChange: 'Boardwalk departure display turns operational; corridor lanterns illuminate.',
+    active: 'Inspect the scrambled departure board with Slick Velvet and flip the funk breaker.',
+    passive: 'Use Slick Velvet’s backstage pass beside the gangway to restore the board.',
+    unlock: 'The gangway marquee lights up 24-karat gold and the corridor passage opens!',
+    worldChange: 'Boardwalk departure marquee turns operational; corridor lanterns illuminate.',
   },
   {
     id: 'marker',
     chapter: 2,
     cabinetId: 'mission',
-    title: 'The Missing Marker',
+    title: 'Act II · The Crooked Compass',
     scene: 'corridor',
-    npcName: 'Capt. Hale · Route Keeper',
+    npcName: 'Captain Thunder · Commodore',
     npcRole: 'harbor',
     propLabel: 'Chart Case',
-    active: 'Compare the recovered harbor marker with Capt. Hale’s ship chart in the corridor.',
-    passive: 'Review Capt. Hale’s default annotated chart notes in your journal.',
-    unlock: 'Contradictory east/west bearings reveal the displayed route is wrong.',
+    active: 'Compare the recovered harbor marker with Captain Thunder’s brass chart in the corridor.',
+    passive: 'Check Captain Thunder’s annotated chart notes in your Case File.',
+    unlock: 'Contradictory bearings prove the Square Syndicate rigged the ship’s compass!',
     worldChange: 'Corridor route chart opens on the bulkhead; Seafarer Beacon becomes inspectable.',
   },
   {
     id: 'false-route',
     chapter: 3,
     cabinetId: 'signal',
-    title: 'The False Route',
+    title: 'Act III · Light Up the Funk Beacon',
     scene: 'casino',
-    npcName: 'Capt. Hale · Route Keeper',
+    npcName: 'Captain Thunder · Commodore',
     npcRole: 'harbor',
     propLabel: 'Harbor Beacon',
-    active: 'Relight the Seafarer Casino beacon to project the true bearing across the floor.',
-    passive: 'Follow the recorded beacon bearing in the route journal.',
-    unlock: 'The relit beam proves someone deliberately entered a false route.',
-    worldChange: 'Seafarer Casino beacon sweeps golden light; the locked Service Cabinet appears.',
+    active: 'Relight the Seafarer Casino beacon to sweep the floor in golden spotlights.',
+    passive: 'Follow the recorded beacon bearing in your Case File.',
+    unlock: 'The relit beam exposes the Square Syndicate’s hidden Service Locker!',
+    worldChange: 'Seafarer Casino beacon sweeps golden light; the locked Service Locker appears.',
   },
   {
     id: 'transmitter',
     chapter: 4,
     cabinetId: 'starboard',
-    title: 'The Transmitter',
+    title: 'Act IV · The Missing Groove Transmitter',
     scene: 'casino',
-    npcName: 'Ada · Archive Tech',
+    npcName: 'Foxy Circuit · Tape-Reel Tech',
     npcRole: 'tech',
     propLabel: 'Locked Service Cabinet',
-    active: 'Tune the recovery pulse on the locked Service Cabinet to retrieve the hidden transmitter.',
-    passive: 'Use Ada’s recovered service key note to open the cabinet and claim the transmitter.',
-    unlock: 'You recover the ship’s missing distress transmitter.',
-    worldChange: 'Service Cabinet opens with green signal lights; Promenade Radio Console powers on.',
+    active: 'Tune the 3 funky frequency bands with Foxy Circuit to crack the Service Locker.',
+    passive: 'Use Foxy Circuit’s spare pass to open the locker and claim the transmitter.',
+    unlock: 'You recover the S.S. Golden Groove’s missing distress transmitter!',
+    worldChange: 'Service Locker opens with green signal lights; Promenade Radio Console powers on.',
   },
   {
     id: 'reply',
     chapter: 5,
     cabinetId: 'internet',
-    title: 'The Reply',
+    title: 'Act V · Call In the Heavyweights',
     scene: 'lounge',
-    npcName: 'Tex · Radio Caller',
+    npcName: 'DJ Smooth T · Radio King',
     npcRole: 'cowboys',
     propLabel: 'Radio Console',
-    active: 'Choose a contact on the Promenade Radio Console to decode the distress call.',
-    passive: 'Let Clara’s default harbor contact decode the distress call.',
-    unlock: 'The decoded reply reveals Chief Navigator Elena is in the sealed Observation Deck.',
-    worldChange: 'Radio Console broadcasts a clear reply; the Observation Deck doors unseal.',
+    active: 'Choose a slick contact on DJ Smooth T’s Promenade Radio Console to decode the beat.',
+    passive: 'Let Slick Velvet’s default harbor contact decode the distress beat.',
+    unlock: 'The decoded beat reveals Lady Starlight is sealed on the Observation Deck!',
+    worldChange: 'Radio Console broadcasts a solid gold reply; the Observation Deck doors unseal.',
   },
   {
     id: 'finale',
     chapter: 6,
     cabinetId: 'entertainment',
-    title: 'The Missing Crew Member',
+    title: 'Act VI · Showdown Under the Starlight',
     scene: 'deck',
-    npcName: 'Elena · Chief Navigator',
+    npcName: 'Lady Starlight · Chief Navigator',
     npcRole: 'crew',
     propLabel: 'Observation Helm',
-    active: 'Meet Chief Navigator Elena on the Observation Deck and restore the true course together.',
-    passive: 'Review Elena’s recorded log on the Observation Deck and confirm the restored course.',
-    unlock: 'The route is restored, the harbor celebrates, and all 20 cabinets remain replayable.',
+    active: 'Team up with Lady Starlight on the Observation Deck and restore the true groove!',
+    passive: 'Confirm Lady Starlight’s recorded log on the Observation Deck to restore the course.',
+    unlock: 'The Square Syndicate’s jive is busted, the sky lights up, and all 22 slots stay open!',
     worldChange: 'Observation Deck lights up with celebration lanterns and restored compass course.',
   },
 ];
 
 export const STORY_CONTACTS = [
-  { id: 'harbor-master', name: 'Harbor Master', line: 'The Harbor Master matches the pulse to an old buoy code and points directly to the sealed Observation Deck.' },
-  { id: 'flight-director', name: 'Cmdr. Vance (Mission Control)', line: 'Cmdr. Vance filters out the static with orbital telemetry and isolates Elena’s voice from the Observation Deck.' },
-  { id: 'country-host', name: 'Jolene (Stage Radio)', line: 'Jolene recognizes the rhythm tapped on the mic and decodes the location: the upper Observation Deck.' },
+  { id: 'harbor-master', name: 'Harbor Master', line: 'The Harbor Master matches the beat to an old buoy code and points straight to the Observation Deck.' },
+  { id: 'flight-director', name: 'Cmdr. Vance (Mission Control)', line: 'Cmdr. Vance filters out the jive static with orbital telemetry and isolates Lady Starlight’s voice.' },
+  { id: 'country-host', name: 'Jolene (Stage Radio)', line: 'Jolene recognizes the rhythm tapped on the mic and decodes the location: the upper Observation Deck!' },
 ];
 
 export const STORY_SCENES = [
@@ -560,6 +561,15 @@ export const CORE_FEATURES = Object.fromEntries(
   ])
 );
 
+export const FEATURED_BONUS_TIERS = {
+  tennessee: TENNESSEE_BONUS_TIERS,
+  'tennessee-encore': TENNESSEE_BONUS_TIERS,
+};
+
+export function getBonusTiers(cabinetId) {
+  return CORE_BONUS_TIERS[cabinetId] ?? FEATURED_BONUS_TIERS[cabinetId] ?? null;
+}
+
 // Six Core Campaign Cabinets (1 per owner-locked core family)
 export const CORE_CABINETS = {
   harbor: {
@@ -922,7 +932,96 @@ export const EXPANSION_CABINETS = {
     superSpinMode: 'expanded-wild',
     workedExample: 'Roaming Wild ✦ helps complete full rows for a Neon Bonus; matches on the lit row earn +50%.',
   },
+  tennessee: {
+    id: 'tennessee',
+    family: 'entertainment',
+    theme: 'country',
+    provenance: 'owner-locked-expansion',
+    title: 'Tennessee Talkin’: Cinderella • Mother Goose',
+    kicker: 'COUNTRY · CINDERELLA & MOTHER GOOSE',
+    subtitle: 'Butterfly transforms, Golden Egg mysteries, Rhinestone Wilds & 5-tier storybook.',
+    promise: 'Horizontal + Diagonal + Vertical triples, Butterfly symbol upgrades, Golden Egg Mystery, Rhinestone Wilds, and Backwoods-to-Cinderella 5-tier progression.',
+    symbols: TENNESSEE_REEL_SYMBOLS,
+    isTennesseeTheme: true,
+    characterRole: 'country',
+    palette: { accent: '#ffd36b', accent2: '#ff7eb6', bg1: '#3d1c35', bg2: '#1f1122', frame: '#f5b878' },
+    diagonals: true,
+    vertical: true,
+    scatter: 'tt-storybook',
+    scatterUnit: 4,
+    wildSymbol: 'tt-wild',
+    butterflySymbol: 'tt-butterfly',
+    eggSymbol: 'tt-egg',
+    superSpinMode: 'expanded-wild',
+    workedExample: 'Rhinestone Wild substitutes for standard symbols (excluding Storybook, Butterfly, and Golden Egg). Butterfly upgrades eligible symbols upward before scoring; Golden Egg commits a mystery reward.',
+  },
+  'tennessee-encore': {
+    id: 'tennessee-encore',
+    family: 'entertainment',
+    theme: 'country',
+    provenance: 'owner-locked-expansion',
+    title: 'Tennessee Talkin’: Cinderella Encore',
+    kicker: 'PROMENADE STAGE · GRAND ENCORE',
+    subtitle: '5×5 Grand Tower crystal showcase with Lit Row, Butterfly transforms & Golden Egg.',
+    promise: 'Defaults to 5×5 Grand Tower with Lit Center Row (+50%), Butterfly upgrades, Golden Egg Mystery, Rhinestone Wilds, and Cinderella 5-tier finale.',
+    symbols: TENNESSEE_REEL_SYMBOLS,
+    defaultGrid: 'grand-tower',
+    isTennesseeTheme: true,
+    encoreShowcase: true,
+    characterRole: 'country',
+    palette: { accent: '#ffe082', accent2: '#9ecbff', bg1: '#351c45', bg2: '#191026', frame: '#ffe082' },
+    diagonals: true,
+    vertical: true,
+    litRow: true,
+    scatter: 'tt-storybook',
+    scatterUnit: 4,
+    wildSymbol: 'tt-wild',
+    butterflySymbol: 'tt-butterfly',
+    eggSymbol: 'tt-egg',
+    superSpinMode: 'expanded-wild',
+    workedExample: 'Defaults to 5×5 Grand Tower with Lit Center Row (+50%). Rhinestone Wild substitutes for standard symbols; Butterfly upgrades symbols before scoring; Golden Egg commits a mystery reward.',
+  },
 };
+
+export const CABINET_SUBTYPES = Object.freeze({
+  1: { id: 1, name: 'Classic Mechanical', short: 'Subtype 1 · Classic', badge: '1-CR CLASSIC', perk: 'Center Mechanical Payline · 2× Center Line Boost on 3×3' },
+  2: { id: 2, name: 'Video & Bonus', short: 'Subtype 2 · Video', badge: '5–10 CR VIDEO', perk: 'Expanded Multi-Line Video Reels · Wilds & Cascades' },
+  3: { id: 3, name: 'Progressive Jackpots', short: 'Subtype 3 · Progressive', badge: 'PROGRESSIVE VIP', perk: 'Live Minor / Major / Grand Credit Meters Every Spin' },
+});
+
+const CABINET_SPECS = {
+  harbor: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  sunday: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  starlight: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  tallships: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  track: { subtype: 1, difficulty: 3, defaultGrid: 'classic' },
+  radio: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  garden: { subtype: 1, difficulty: 2, defaultGrid: 'classic' },
+  roadtrip: { subtype: 1, difficulty: 3, defaultGrid: 'classic' },
+  mission: { subtype: 2, difficulty: 3, defaultGrid: 'tower' },
+  signal: { subtype: 2, difficulty: 3, defaultGrid: 'tower' },
+  starboard: { subtype: 2, difficulty: 3, defaultGrid: 'tower' },
+  internet: { subtype: 2, difficulty: 3, defaultGrid: 'tower' },
+  moon: { subtype: 2, difficulty: 4, defaultGrid: 'tower' },
+  synth: { subtype: 2, difficulty: 4, defaultGrid: 'tower' },
+  keepsakes: { subtype: 2, difficulty: 3, defaultGrid: 'tower' },
+  butterfly: { subtype: 2, difficulty: 4, defaultGrid: 'tower' },
+  entertainment: { subtype: 3, difficulty: 4, defaultGrid: 'grand-tower' },
+  rivalry: { subtype: 3, difficulty: 4, defaultGrid: 'grand-tower' },
+  arcade: { subtype: 3, difficulty: 4, defaultGrid: 'grand-tower' },
+  motel: { subtype: 3, difficulty: 4, defaultGrid: 'grand-tower' },
+  tennessee: { subtype: 3, difficulty: 5, defaultGrid: 'classic' },
+  'tennessee-encore': { subtype: 3, difficulty: 5, defaultGrid: 'grand-tower' },
+};
+
+for (const [id, spec] of Object.entries(CABINET_SPECS)) {
+  const cab = CORE_CABINETS[id] ?? EXPANSION_CABINETS[id];
+  if (cab) {
+    cab.subtype = spec.subtype;
+    cab.difficulty = spec.difficulty;
+    cab.defaultGrid ??= spec.defaultGrid;
+  }
+}
 
 export const VENUES = {
   boardwalk: { name: 'Atlantic Boardwalk', x: 9, y: 9 },
@@ -973,4 +1072,6 @@ export const PAYOUT_SCALES = {
   arcade: [[1.857, 1.798, 1.332], [.737, .714, .541], [.298, .289, .226]],
   butterfly: [[.389, .400, .496], [.177, .183, .230], [.083, .085, .091]],
   motel: [[.895, .908, .704], [.685, .695, .574], [.503, .488, .354]],
+  tennessee: [[1.150, 1.110, 0.920], [0.520, 0.500, 0.410], [0.210, 0.200, 0.165]],
+  'tennessee-encore': [[0.980, 0.945, 0.785], [0.450, 0.435, 0.360], [0.185, 0.175, 0.145]],
 };

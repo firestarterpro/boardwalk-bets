@@ -23,21 +23,21 @@
     },
     "world.casino": {
       "targetDimensions": [
-        600,
-        400
+        960,
+        640
       ],
-      "src": "/assets/production/world-casino.png",
-      "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-casino-600x400.png); SHA-256: 132bc66c3f9894096fc1e84d63163e3a31d536bd82ddefc12e60b0e6f8316e67"
+      "src": "/assets/production/world-casino-spacious.jpg",
+      "status": "production",
+      "provenance": "Gemini orthogonal spacious Seafarer Casino (world_casino_spacious.jpg); Drive ID 1Tv5nrS_OThpcUOcuAwKj2XBCr4uz68tz"
     },
     "character.walking-sheet": {
       "targetDimensions": [
         512,
         384
       ],
-      "src": "/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg",
-      "status": "reference",
-      "provenance": "Owner supplied 2026-12-11; directional sprite reference, needs production sheet slicing"
+      "src": "/assets/production/walk-player-contender.png",
+      "status": "production",
+      "provenance": "Gemini master (player_boardwalk_contender_walk_sheet.png, 2336x1752); Drive ID 1YFf6Ahm9iXeY2FH8LitNbKVqNCJW2lwF; SHA-256: 11f9a3a8bf076d00"
     },
     "character.portraits": {
       "targetDimensions": [
@@ -68,12 +68,12 @@
     },
     "theme.americana.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-americana.jpg",
+      "status": "production",
+      "provenance": "Batch 4 harbor_lights_backdrop.jpg; Drive ID 1hMbZJLjQCJ4QJ4Rt9pHUHCo7iVofL7SC"
     },
     "theme.americana.symbols": {
       "targetDimensions": [
@@ -95,12 +95,12 @@
     },
     "theme.space.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-space.jpg",
+      "status": "production",
+      "provenance": "Batch 4 mission_control_backdrop.jpg; Drive ID 15CjGMlV4lnzzTfQM6D98iA6JvEfkPdfD"
     },
     "theme.space.symbols": {
       "targetDimensions": [
@@ -116,18 +116,18 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-technology-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (ai_tech_topper.jpg); Drive ID 1L19BNVz35tXPia_TwI30UQZoUebyo4Hi"
     },
     "theme.technology.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-technology.jpg",
+      "status": "production",
+      "provenance": "Batch 4 signal_spark_backdrop.jpg; Drive ID 1WYZ1mAlImnsIxG5cwOin_RCD0hZjUhwl"
     },
     "theme.technology.symbols": {
       "targetDimensions": [
@@ -143,18 +143,18 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-sports-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (sports_cowboys_topper.jpg); Drive ID 1cG_qPE2GLFLN6azikZFLnh9W2g3f5Yw2"
     },
     "theme.sports.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-sports.jpg",
+      "status": "production",
+      "provenance": "Batch 4 starboard_showdown_backdrop.jpg; Drive ID 1smzu-309dRBKiAftVTT-OCTS6XVFObvd"
     },
     "theme.sports.symbols": {
       "targetDimensions": [
@@ -170,18 +170,18 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-sports-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (sports_cowboys_topper.jpg); Drive ID 1cG_qPE2GLFLN6azikZFLnh9W2g3f5Yw2"
     },
     "theme.cowboys.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-sports.jpg",
+      "status": "production",
+      "provenance": "Batch 4 starboard_showdown_backdrop.jpg; Drive ID 1smzu-309dRBKiAftVTT-OCTS6XVFObvd"
     },
     "theme.cowboys.symbols": {
       "targetDimensions": [
@@ -197,9 +197,9 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-country-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (tennessee_talkin_topper.jpg); Drive ID 1dlUXmloTzdO4iaEA5xGwE8NNZ2kGioOT"
     },
     "theme.country.background": {
       "targetDimensions": [
@@ -224,9 +224,9 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-internet-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (internet_topper.jpg); Drive ID 1vD1-aXCN7mSr7zQm_LXs-OilfDyjc2Uq"
     },
     "theme.internet.background": {
       "targetDimensions": [
@@ -251,18 +251,18 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-entertainment-topper.png",
+      "status": "staged",
+      "provenance": "Gemini master (movies_music_tv_topper.jpg); Drive ID 1XNPD_aRF-K9u9yxtXir3TAjYnfcOGzpy"
     },
     "theme.entertainment.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-entertainment.jpg",
+      "status": "production",
+      "provenance": "Batch 4 marquee_memories_backdrop.jpg; Drive ID 1lVPt5D39tzOnFHEL3M1cKO9LNP9xd3IY"
     },
     "theme.entertainment.symbols": {
       "targetDimensions": [
@@ -278,9 +278,9 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-garden-topper.png",
+      "status": "production",
+      "provenance": "Batch 4 seaside_garden_topper.jpg; Drive ID 1zdf85mG1j6DO9KwpHA9lBjqVLFSskGTG"
     },
     "theme.garden.background": {
       "targetDimensions": [
@@ -305,9 +305,9 @@
         1024,
         192
       ],
-      "src": null,
-      "status": "awaiting-art",
-      "provenance": null
+      "src": "/assets/production/theme-roadtrip-topper.png",
+      "status": "production",
+      "provenance": "Batch 4 great_american_road_trip_topper.jpg; Drive ID 1rbUYtjWX2mXV7N1V6j4U6GGJBTEfQ1qE"
     },
     "theme.roadtrip.background": {
       "targetDimensions": [
@@ -347,12 +347,12 @@
     },
     "world.lounge": {
       "targetDimensions": [
-        600,
-        400
+        960,
+        640
       ],
-      "src": "/assets/production/world-lounge.png",
-      "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-promenade-600x400.png); SHA-256: d6e99632f5a30ec4b13be55d7a412e063b69c26b90f63993ca81a75838c5de03"
+      "src": "/assets/production/world-lounge-spacious.jpg",
+      "status": "production",
+      "provenance": "Gemini orthogonal spacious Promenade Casino (world_lounge_spacious.jpg); Drive ID 16uCV0SRzfShPcxzxmEuKJk91KcVsSBLA"
     },
     "cabinet.arcade": {
       "targetDimensions": [
@@ -605,6 +605,582 @@
       "src": "/assets/production/story-finale.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-004-observation-finale.png, Drive ID: 1H_HKHxQGyFf0t6Z8YXq_tkP_U7FItJ_R); SHA-256: 5ab38171f814ab1468a5ec75cccb51bbe29ecf47aed641f0a2f448c9568bb344"
+    },
+    "tennessee.character.master": {
+      "targetDimensions": [
+        400,
+        600
+      ],
+      "src": "/assets/production/tennessee-character-master.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (01charactermaster.png, 1331x1996); Drive ID 1yi8rsoM-Lvvsq3q1ERasJ6NZwK94Pdij; SHA-256: 89e94894f3adb855"
+    },
+    "tennessee.character.backwoods": {
+      "targetDimensions": [
+        400,
+        600
+      ],
+      "src": "/assets/production/tennessee-character-backwoods.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (02characterbackwoods.png, 1664x2496); Drive ID 1zUOGofGGBA5CLFwm5OcLNGrJfVy657_x; SHA-256: e7ebd5453730db08"
+    },
+    "tennessee.character.cinderella": {
+      "targetDimensions": [
+        400,
+        600
+      ],
+      "src": "/assets/production/tennessee-character-cinderella.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (03charactercinderella.png, 1331x1996); Drive ID 1LhR-ePgNuJ4RH1Mz__IVOVsbXkFCZTwt; SHA-256: 9735a023ffdb8427"
+    },
+    "cabinet.tennessee": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-tennessee.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); Drive ID 1ctMckWWXz5GxQnjKdjghi2ihkCwjUK1h; SHA-256: 781a5fa1c1a04039"
+    },
+    "cabinet.tennessee-encore": {
+      "targetDimensions": [
+        128,
+        192
+      ],
+      "src": "/assets/production/cabinet-tennessee.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); shared Promenade Encore showcase"
+    },
+    "tennessee.cabinet.showcase": {
+      "targetDimensions": [
+        400,
+        600
+      ],
+      "src": "/assets/production/tennessee-cabinet-showcase.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); Drive ID 1ctMckWWXz5GxQnjKdjghi2ihkCwjUK1h; SHA-256: 781a5fa1c1a04039"
+    },
+    "tennessee.stage": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/tennessee-stage.jpg",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (05emptycharacterstage.jpg, 2720x1530); Drive ID 1x_d9BWSMPAfKn-ZdZYM6fY9DJ1MsFgfU; SHA-256: fafbe8235b559b7e"
+    },
+    "tennessee.sym.storybook": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-storybook.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (06mothergoosestorybook.png, 1638x1638); Drive ID 1FhzwnutlorrKHT5cbvIiBkqXfvmCglKw; SHA-256: df815bd9bacea275"
+    },
+    "tennessee.sym.butterfly": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-butterfly.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (07butterflytransform.png, 1638x1638); Drive ID 1_yl55bMEJ_R6ds_FetjxhjaXBkAPZISA; SHA-256: 448446da8435903d"
+    },
+    "tennessee.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-wild.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (08rhinestone_wild.png, 1638x1638); Drive ID 1O8GFlPX5CB8PjQdTJbEoq_iI3GfL40-3; SHA-256: d6bdcde8e011acc6"
+    },
+    "tennessee.sym.golden-egg": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-golden-egg.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (09goldenegg.png, 1638x1638); Drive ID 1vYuCwLFwJrfTgaIrXGn1gti6OlWshSgl; SHA-256: 1cd3782be9a3c5bf"
+    },
+    "tennessee.sym.guitar": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-guitar.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (10jeweledguitar.png, 1638x1638); Drive ID 1Qtnke0dSZDBcy6XdPVy3rhbLF9RlReQA; SHA-256: 594eaf25fc971c79"
+    },
+    "tennessee.sym.mic": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-mic.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (11vintagemic.png, 1638x1638); Drive ID 1xCnZeGj2zOgUxefn4qo76-HAN3fZT2k4; SHA-256: 9fc4515898042d4c"
+    },
+    "tennessee.sym.boot": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-boot.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (12cinderellaboot.png, 1638x1638); Drive ID 1TyZycA1WxYrmfGY-AcWBCbSgCZxHXTE0; SHA-256: 7b816c8fddb7a9a8"
+    },
+    "tennessee.sym.goose": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-goose.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (13mothergoose.png, 1638x1638); Drive ID 1u7fXk4_vw0qu9DVYHfCIw_A9w0-WAfle; SHA-256: d885d4aa2de6d694"
+    },
+    "tennessee.sym.hat": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-hat.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (14rhinestonehat.png, 1638x1638); Drive ID 17HuBCPEfd1Om9GoasO4I-DOFvKWeSzsu; SHA-256: 1be31c718d1b7742"
+    },
+    "tennessee.sym.fiddle": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-fiddle.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (15jeweledfiddle.png, 1638x1638); Drive ID 1mcmVGzRz5g9RMchpZDK1dbSfa49xM7VR; SHA-256: 261056d603c8bea6"
+    },
+    "tennessee.sym.horseshoe": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/tennessee-sym-horseshoe.png",
+      "status": "staged",
+      "provenance": "Gemini-generated Tennessee Talkin' master (16rhinestonehorseshoe.png, 1638x1638); Drive ID 17nURHG18zi7MlmXvGuT7Ad1Q0GI2x29U; SHA-256: a3bfd6f94659be28"
+    },
+    "portrait.slick-velvet": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-slick-velvet.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.captain-thunder": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-captain-thunder.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.foxy-circuit": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-foxy-circuit.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.dj-smooth-t": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-dj-smooth-t.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.lady-starlight": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-lady-starlight.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.player-contender": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-player-contender.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.lucky-larry": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-lucky-larry.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.roulette-rita": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-roulette-rita.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.dice-duke": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-dice-duke.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.velvet-vanessa": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-velvet-vanessa.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.coin-charlie": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-coin-charlie.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "portrait.sailor-sam": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/portrait-sailor-sam.png",
+      "status": "staged",
+      "provenance": "Cropped from owner-supplied 12-character expansion roster sheet (1024x576)"
+    },
+    "walk.captain-thunder": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-captain-thunder.png",
+      "status": "staged",
+      "provenance": "Gemini master (captain_thunder_walk_sheet.png, 2336x1752); Drive ID 1YK3ExCRqNPZG9IeYm3M2e8kBZqQAnh5p; SHA-256: 6be5d56e64b3025b"
+    },
+    "walk.dj-smooth-t": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-dj-smooth-t.png",
+      "status": "staged",
+      "provenance": "Gemini master (dj_smooth_t_walk_sheet.png, 2336x1752); Drive ID 1uZxLlPS6s_IyXFvGC4Yz6gmYVUdlNECo; SHA-256: 7c1ea68c47437df0"
+    },
+    "brawl.arena": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/brawl-arena-backdrop.jpg",
+      "status": "staged",
+      "provenance": "Gemini master (funk_brawl_arena_backdrop.jpg, 2720x1530); Drive ID 1E7bOX4mgFPG_5WmR8qudgAlX_1f760_r; SHA-256: 318172943918a929"
+    },
+    "world.deck": {
+      "targetDimensions": [
+        600,
+        400
+      ],
+      "src": "/assets/production/world-deck.jpg",
+      "status": "staged",
+      "provenance": "Gemini master (observation_deck_map.jpg, 2496x1664); Drive ID 1D9KYu_HJB95GHmc8vAsQ_0d5ETZ2nbDL; SHA-256: 918ccaed6ff0d241"
+    },
+    "walk.slick-velvet": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-slick-velvet.png",
+      "status": "staged",
+      "provenance": "Gemini master (slick_velvet_walk_sheet.png, 2336x1752); Drive ID 1kU9vHNsls4fhHcp1aYDlDmyfURWUhZ6c; SHA-256: e33786f3070fc60d"
+    },
+    "walk.foxy-circuit": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-foxy-circuit.png",
+      "status": "staged",
+      "provenance": "Gemini master (foxy_circuit_walk_sheet.png, 2336x1752); Drive ID 1v7jUd5PcMFQoNdfgN9TJ5b17YCH-yCBe; SHA-256: e2af552b73657236"
+    },
+    "walk.lady-starlight": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-lady-starlight.png",
+      "status": "staged",
+      "provenance": "Gemini master (lady_starlight_walk_sheet.png, 2336x1752); Drive ID 1oG2EkhoLva5mOFLi3d2YVjhpkHpP8hcB; SHA-256: 2097f29c4d484e6f"
+    },
+    "walk.lucky-larry": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-lucky-larry.png",
+      "status": "staged",
+      "provenance": "Gemini master (lucky_larry_walk_sheet.png, 2336x1752); Drive ID 1mOHx5DDJWcS5_qTcU6Vqv_OuxuFHFypp; SHA-256: 3c88f1b0c637bc81"
+    },
+    "walk.roulette-rita": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-roulette-rita.png",
+      "status": "staged",
+      "provenance": "Gemini master (roulette_rita_walk_sheet.png, 2336x1752); Drive ID 1lrUmf3Rgw70Hl0eeZUSMkxoydk8hqEYM; SHA-256: 65afa0b001576087"
+    },
+    "walk.dice-duke": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-dice-duke.png",
+      "status": "staged",
+      "provenance": "Gemini master (dice_rolling_duke_walk_sheet.png, 2336x1752); Drive ID 1i93ZDWmAEn_2IXwta_zgUan6QCD2IyVv; SHA-256: 21883d81f2bdf237"
+    },
+    "walk.velvet-vanessa": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-velvet-vanessa.png",
+      "status": "staged",
+      "provenance": "Gemini master (velvet_vanessa_walk_sheet.png, 2336x1752); Drive ID 1a9lbVXENU6P7Y2-mWOwuGarJFywly6r2; SHA-256: 88156d6982c2909e"
+    },
+    "walk.coin-charlie": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-coin-charlie.png",
+      "status": "staged",
+      "provenance": "Gemini master (coin_cup_charlie_walk_sheet.png, 2336x1752); Drive ID 1Yffq2fDTFiwKYdw1iLNt52HPX-0X1w2p; SHA-256: af85d24c416a52b5"
+    },
+    "walk.sailor-sam": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-sailor-sam.png",
+      "status": "staged",
+      "provenance": "Gemini master (sailor_sam_walk_sheet.png, 2336x1752); Drive ID 1_RtNvcSnyQ4G9LoSYSYxeddhrEAVvOcn; SHA-256: e85939ca224461e7"
+    },
+    "brawl.cutout.player-contender": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-player-contender.png",
+      "status": "staged",
+      "provenance": "Gemini master (player_boardwalk_contender_brawl_cutout.png); Drive ID 1t3HjEVxtUKL5MdO7OzjujQ9Miai5hRK8; SHA-256: f2b404c650b981fc"
+    },
+    "brawl.cutout.slick-velvet": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-slick-velvet.png",
+      "status": "staged",
+      "provenance": "Gemini master (slick_velvet_brawl_cutout.png); Drive ID 1fCMrls5YD3ghhz_pQ0i9Spkd3PV6fa6s; SHA-256: 359f33f011967979"
+    },
+    "brawl.cutout.captain-thunder": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-captain-thunder.png",
+      "status": "staged",
+      "provenance": "Gemini master (captain_thunder_brawl_cutout.png); Drive ID 1i-DCZFZIdPrdUnNdzagjGh9COghmumAH; SHA-256: 548fb359cdba90f2"
+    },
+    "brawl.cutout.foxy-circuit": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-foxy-circuit.png",
+      "status": "staged",
+      "provenance": "Gemini master (foxy_circuit_brawl_cutout.png); Drive ID 1peTvdFj7o3lD7rDSnBJ116NCtChuMR0w; SHA-256: c5d482f164b16682"
+    },
+    "brawl.cutout.dj-smooth-t": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-dj-smooth-t.png",
+      "status": "staged",
+      "provenance": "Gemini master (dj_smooth_t_brawl_cutout.png); Drive ID 17GcQ71LZHhHI1_ipbutLWzeoOb6RpEDV; SHA-256: 9c236824c8fde1f9"
+    },
+    "brawl.cutout.lady-starlight": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-lady-starlight.png",
+      "status": "staged",
+      "provenance": "Gemini master (lady_starlight_brawl_cutout.png); Drive ID 1her0nqwGAG-I4pShSw3xcOY7qyP1ixVj; SHA-256: 63cb8b8f8f2d45e1"
+    },
+    "ui.title-banner": {
+      "targetDimensions": [
+        1024,
+        256
+      ],
+      "src": "/assets/production/boardwalk-dynamite-banner.png",
+      "status": "staged",
+      "provenance": "Gemini master (boardwalk_dynamite_title_banner.png); Drive ID 1oLn6XO86DdvZ5BIWItE7DRmxFsIYfq62"
+    },
+    "walk.hero-tourist": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-hero-tourist.png",
+      "status": "production",
+      "provenance": "Batch 5 normalized hero_tourist_walk_sheet.png; Drive ID 1AYPw_RhVs5PvysUtuQwLD2pPl9d4WM43"
+    },
+    "walk.hero-businessman": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-hero-businessman.png",
+      "status": "production",
+      "provenance": "Batch 5 normalized hero_businessman_walk_sheet.png; Drive ID 1CMv-n9ofy3Kb1dZ3gKRk2yd6-DlGxvik"
+    },
+    "walk.hero-soccer-mom": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-hero-soccer-mom.png",
+      "status": "production",
+      "provenance": "Batch 5 normalized hero_soccer_mom_walk_sheet.png; Drive ID 1-OXIsPz1i0h5d4d7rk9VF3XgJwQ3OHa7"
+    },
+    "walk.hero-nurse": {
+      "targetDimensions": [
+        512,
+        384
+      ],
+      "src": "/assets/production/walk-hero-nurse.png",
+      "status": "production",
+      "provenance": "Batch 5 normalized hero_nurse_walk_sheet.png; Drive ID 1mSq3LlYcogCkdyaGU_KZv9o8uufKTydw"
+    },
+    "brawl.hero-tourist": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-hero-tourist.png",
+      "status": "production",
+      "provenance": "Batch 6 hero_tourist_brawl_cutout.png; Drive ID 1cheK1jwxI-g2UF1MVKNTu_KGweOQPqDN"
+    },
+    "brawl.hero-businessman": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-hero-businessman.png",
+      "status": "production",
+      "provenance": "Batch 6 hero_businessman_brawl_cutout.png; Drive ID 1psmRoasNvY5zVXmjNdB9RwNfDUEKvXdn"
+    },
+    "brawl.hero-soccer-mom": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-hero-soccer-mom.png",
+      "status": "production",
+      "provenance": "Batch 6 hero_soccer_mom_brawl_cutout.png; Drive ID 1suHJpL6_RFlcyFWMjXpteVjtMqGp2cQb"
+    },
+    "brawl.hero-nurse": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-hero-nurse.png",
+      "status": "production",
+      "provenance": "Batch 6 hero_nurse_brawl_cutout.png; Drive ID 1keZ80iYCXZ5pBFJu1PHfn_GKyBu-sfD8"
+    },
+    "brawl.lucky-larry": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-lucky-larry.png",
+      "status": "production",
+      "provenance": "Batch 7 lucky_larry_brawl_cutout.png; Drive ID 1Ulq-R6K2egMFAFzAZmpDv1qdmlzPvLt8"
+    },
+    "brawl.roulette-rita": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-roulette-rita.png",
+      "status": "production",
+      "provenance": "Batch 7 roulette_rita_brawl_cutout.png; Drive ID 1Wrtc7GuVYnNBc6EO7wSX9l-9JLFDwXLk"
+    },
+    "brawl.dice-duke": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-dice-duke.png",
+      "status": "production",
+      "provenance": "Batch 7 dice_rolling_duke_brawl_cutout.png; Drive ID 18AVnQUJCazNChMZHPyGWnpcsD6OpY9rG"
+    },
+    "brawl.velvet-vanessa": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-velvet-vanessa.png",
+      "status": "production",
+      "provenance": "Batch 7 velvet_vanessa_brawl_cutout.png; Drive ID 1614Xqv02z7sfeWuTz_yhCnN5J9w7I0WD"
+    },
+    "brawl.coin-charlie": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-coin-charlie.png",
+      "status": "production",
+      "provenance": "Batch 7 coin_cup_charlie_brawl_cutout.png; Drive ID 18b4i3hAb1MoXpyT_bGZL3iPsa85NAIyf"
+    },
+    "brawl.sailor-sam": {
+      "targetDimensions": [
+        512,
+        512
+      ],
+      "src": "/assets/production/brawl-sailor-sam.png",
+      "status": "production",
+      "provenance": "Batch 7 sailor_sam_brawl_cutout.png; Drive ID 1_1t6TKAM41KUhZMCWtDHz6n-DMjT6RVK"
     }
   }
 }

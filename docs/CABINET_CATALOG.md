@@ -64,3 +64,23 @@
 | Remaining 18 Cabinets (rules, 30-tier backbone, scales) | **PASS** | **PASS** (all 20×3 grids & 30 tiers) | **PASS** (4k×3 grids each) | Partial (all 20 reachable on floor) | Partial | Pending | Blocked | Pending |
 | 6-Chapter In-World Campaign & 3 Optional Activities | **PASS** | **PASS** (both 0-credit paths) | N/A | **PASS** (Boardwalk Words in browser) | **PASS** (Boardwalk & Casino floor screenshots) | Pending | Blocked | Pending |
 | Save/Load, Offline SW (`v10`), Mode Labels, Audio/Volume | **PASS** | **PASS** (`v1`→`v2`, export/import, concurrency) | N/A | **PASS** (Settings, Casino Real Feel, Volume, Reduce Motion) | **PASS** | Pending | Blocked | Pending |
+
+
+---
+
+## 5. Featured Expansion Cabinet: Tennessee Talkin’: Cinderella • Mother Goose (`tennessee`)
+
+- **ID / Family / Venue:** `tennessee` · `entertainment` (`country` theme, `owner-locked-expansion`) · Promenade Casino (`promenade-tennessee`, `x: 13.6, y: 5.5`).
+- **Character Approach:** Original fictional Tennessee storyteller/showperson (~60% original country-show archetype, ~40% broad rhinestone-country inspiration). No real-world performer name, likeness, or copyrighted lyrics.
+- **Visual Progression:** `0: Backwoods` → `1: Honky-Tonk` → `2: Rhinestone` → `3: Cinderella` (persisted in `save.cabinets.tennessee.stageLevel`, driven by bonus tier).
+- **Symbols:**
+  - Standard (6): `tt-guitar`, `tt-mic`, `tt-boot`, `tt-hat`, `tt-fiddle`, `tt-horseshoe`
+  - Premium / Feature (5): `tt-goose` (top premium), `tt-butterfly` (Butterfly Transformation), `tt-egg` (Golden Egg Mystery), `tt-storybook` (Scatter, 3+ anywhere), `tt-wild` (Rhinestone Wild)
+- **Rules & Precedence:** Horizontal, Diagonal, and Vertical triples across `3×3 Classic`, `3×5 Tower`, and `5×5 Grand Tower`. Rhinestone Wild (`tt-wild`) substitutes for standard symbols and `tt-goose` only—excluded from `tt-storybook`, `tt-egg`, and `tt-butterfly`. Butterfly Transformation commits 1–3 upward symbol upgrades (`TENNESSEE_UPGRADE_MAP`) before animation. Golden Egg commits a deterministic mystery reward (`credits`, `double`, `charge`, `ticket`, `major`) before cracking and settles exactly once via `revealGoldenEgg()`.
+- **5-Tier Bonus Ladder (`FEATURED_BONUS_TIERS.tennessee`):**
+  1. **Backwoods Beginnings** (`portholes`)
+  2. **Honky-Tonk Spark** (`wheel`)
+  3. **Rhinestone Rush** (`wild_place` stretched Rhinestone Wild)
+  4. **Mother Goose Tales** (`storybook_collector` — *The Golden Goose* playable end-to-end + 4 data-defined planned slots)
+  5. **Cinderella Finale** (`cinderella_finale` — 3-act crystal stage finale)
+- **Bounded Story Role:** `The Backstage Storybook Page` (5 ordinary spins on `tennessee`, including misses and Free Play; 2 active choices + 1 passive default all unlock the permanent Promenade Stage Marquee & golden spotlights).

@@ -1,4 +1,4 @@
-const CACHE = 'boardwalk-bets-shell-v15';
+const CACHE = 'boardwalk-bets-shell-v24';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,11 +9,16 @@ const APP_SHELL = [
   './src/game.js',
   './src/storage.js',
   './src/content.js',
+  './src/tennessee.js',
+  './src/npcs.js',
+  './src/brawl.js',
+  './src/heroes.js',
   './src/audio.js',
   './src/symbols.js',
   './src/bonus-ui.js',
   './src/cabinet-ui.js',
   './src/world-campaign.js',
+  './src/world-maps.js',
   './assets/manifest.json',
   './assets/placeholder-atlas.svg',
   './assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg',
@@ -30,6 +35,7 @@ async function installShell() {
   const { slots } = await manifest.json();
   const sources = new Set(Object.values(slots).map(slot => slot.src).filter(src => src?.startsWith('/assets/')));
   await cache.addAll([...sources].filter(src => !APP_SHELL.includes(`.${src}`)).map(src => new Request(new URL(src, self.location.origin), { cache: 'reload' })));
+  await self.skipWaiting();
 }
 
 self.addEventListener('activate', event =>

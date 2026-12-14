@@ -1,6 +1,7 @@
-import { BONUS_EFFECTS, CORE_BONUS_TIERS } from './content.js';
+import { BONUS_EFFECTS, getBonusTiers } from './content.js';
 import { GRIDS, hash32 } from './game.js';
 import { playSound } from './audio.js';
+import { TENNESSEE_TALES } from './tennessee.js';
 
 // Dedicated interactive Bonus Overlay controller for the required `bonus_overlay` anchor.
 // Supports all 8 preserved mechanic families plus accessible default/passive completion.
@@ -15,7 +16,7 @@ export function renderBonusOverlay({
   onSettle,
   onClose,
 }) {
-  const tierDef = CORE_BONUS_TIERS[cabinet.id]?.[prize.tier - 1] ?? null;
+  const tierDef = getBonusTiers(cabinet.id)?.[prize.tier - 1] ?? null;
   const mechanic = prize.mechanic ?? tierDef?.mechanic ?? 'portholes';
   const reduced = Boolean(settings.reducedMotion);
 
@@ -116,6 +117,12 @@ export function renderBonusOverlay({
       break;
     case 'encore_pick':
       mountEncorePick(body, prize, settings, reduced, finish);
+      break;
+    case 'storybook_collector':
+      mountStorybookCollector(body, prize, settings, reduced, finish);
+      break;
+    case 'cinderella_finale':
+      mountCinderellaFinale(body, tierDef, prize, settings, reduced, finish);
       break;
     default:
       mountPortholes(body, tierDef, prize, settings, reduced, finish);
@@ -624,6 +631,118 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
       if (opened >= 3) {
         const optIdx = prize.options.findIndex(o => o.effect);
         window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: extra }), reduced ? 150 : 650);
+      }
+    });
+  });
+}
+
+function mountStorybookCollector(body, prize, settings, reduced, finish) {
+  const goldenGoose = TENNESSEE_TALES.find(t => t.id === 'golden-goose') ?? TENNESSEE_TALES[0];
+  const planned = TENNESSEE_TALES.filter(t => !t.implemented);
+  const pages = goldenGoose.pages ?? [];
+  let collected = 0;
+  let extra = 0;
+
+  body.innerHTML = `
+    <div class="storybook-collector-stage">
+      <div class="storybook-hero">
+        <img class="storybook-cover-img" src="/assets/production/tennessee-sym-storybook.png" alt="Mother Goose Storybook">
+        <div>
+          <strong>Now Playing: ${goldenGoose.title}</strong>
+          <p>${goldenGoose.summary}</p>
+        </div>
+      </div>
+      <div class="vault-chambers storybook-pages">
+        ${pages.map((p, i) => `
+          <button type="button" class="vault-chamber-btn" data-page="${i}">
+            <span class="vault-door-icon">🥚</span>
+            <strong>${p.label}</strong>
+            <small>Collect +${p.amount} cr</small>
+          </button>
+        `).join('')}
+      </div>
+      <div class="vault-meter">
+        <span>Storybook Pool: <strong id="sb-total">${prize.amount}</strong> cr</span>
+        <span class="vault-mult" id="sb-count">0 / ${pages.length}</span>
+      </div>
+      <div class="storybook-planned-tray">
+        <span class="storybook-planned-label">More Tales in the Storybook (Future Expansions):</span>
+        <div class="storybook-planned-pills">
+          ${planned.map(t => `<span class="planned-tale-pill" title="${t.summary}">${t.title} · <em>Coming Soon</em></span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  body.querySelectorAll('.storybook-pages .vault-chamber-btn').forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('cracked')) return;
+      btn.classList.add('cracked');
+      btn.disabled = true;
+      collected++;
+      extra += pages[idx].amount;
+      btn.querySelector('.vault-door-icon').textContent = '✨';
+      btn.querySelector('small').textContent = `+${pages[idx].amount} cr!`;
+      body.querySelector('#sb-total').textContent = (prize.amount + extra).toLocaleString();
+      body.querySelector('#sb-count').textContent = `${collected} / ${pages.length}`;
+      playSound(collected === pages.length ? 'winBig' : 'objectReveal', settings);
+      if (collected >= pages.length) {
+        const optIdx = prize.options.findIndex(o => o.effect);
+        window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: Math.min(300, extra) }), reduced ? 140 : 650);
+      }
+    });
+  });
+}
+
+function mountCinderellaFinale(body, tierDef, prize, settings, reduced, finish) {
+  const acts = tierDef?.acts ?? ['Act I · Glass Slipper', 'Act II · Rhinestone Carriage', 'Act III · Crystal Spotlight'];
+  const gains = [75, 100, 125];
+  let opened = 0;
+  let extra = 0;
+
+  body.innerHTML = `
+    <div class="cinderella-finale-stage">
+      <div class="cinderella-finale-hero">
+        <img class="cinderella-finale-char" src="/assets/production/tennessee-character-cinderella.png" alt="Cinderella Finale">
+        <div>
+          <strong>Cinderella Crystal Stage</strong>
+          <p>Reveal all three crystal acts for your grand finale celebration!</p>
+        </div>
+      </div>
+      <div class="vault-chambers">
+        ${acts.map((a, i) => `
+          <button type="button" class="vault-chamber-btn" data-act="${i}" ${i !== 0 ? 'disabled' : ''}>
+            <span class="vault-door-icon">${i === 2 ? '👑' : '✨'}</span>
+            <strong>${a}</strong>
+            <small>${i === 0 ? 'Open Act I' : 'Standby'}</small>
+          </button>
+        `).join('')}
+      </div>
+      <div class="vault-meter">
+        <span>Cinderella Finale Pool: <strong id="cind-total">${prize.amount}</strong> cr</span>
+        <span class="vault-mult" id="cind-count">0 / 3</span>
+      </div>
+    </div>
+  `;
+
+  const btns = [...body.querySelectorAll('.vault-chamber-btn')];
+  btns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('cracked')) return;
+      btn.classList.add('cracked');
+      btn.disabled = true;
+      opened++;
+      extra += gains[idx] ?? 75;
+      btn.querySelector('small').textContent = `+${gains[idx]} cr!`;
+      body.querySelector('#cind-total').textContent = (prize.amount + extra).toLocaleString();
+      body.querySelector('#cind-count').textContent = `${opened} / 3`;
+      playSound(opened === 3 ? 'winBig' : 'chargeGain', settings, { charge: opened });
+      if (btns[idx + 1]) {
+        btns[idx + 1].disabled = false;
+        btns[idx + 1].querySelector('small').textContent = `Open Act ${idx + 2}`;
+      } else {
+        const optIdx = prize.options.findIndex(o => o.effect);
+        window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: extra }), reduced ? 140 : 650);
       }
     });
   });

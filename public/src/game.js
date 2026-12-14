@@ -1,4 +1,5 @@
-import { persistSave } from './storage.js';
+import { DEFAULT_PROGRESSIVES, persistSave } from './storage.js';
+import { getHeroCabinetAffinity } from './heroes.js';
 import { PHYSICAL_BAYS, WORLD_COLS, WORLD_ROWS } from './world-maps.js';
 import {
   CABINET_RULES,
@@ -9,7 +10,13 @@ import {
   PAYOUT_SCALES,
   PRIZE_LADDER,
   STORY,
+  getBonusTiers,
 } from './content.js';
+import {
+  TENNESSEE_EGG_REWARDS,
+  TENNESSEE_SPECIAL_EXCLUDED,
+  TENNESSEE_UPGRADE_MAP,
+} from './tennessee.js';
 
 export const CABINETS = {
   ...CORE_CABINETS,
@@ -22,7 +29,7 @@ export const BOARDS = {
     label: 'THE ATLANTIC BOARDWALK',
     width: WORLD_COLS,
     height: WORLD_ROWS,
-    exits: [{ x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 10.6, prompt: 'Board the casino ship' }],
+    exits: [{ x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 9.7, prompt: 'Board the casino ship' }],
     machines: [],
   },
   corridor: {
@@ -31,9 +38,9 @@ export const BOARDS = {
     width: WORLD_COLS,
     height: WORLD_ROWS,
     exits: [
-      { x: 9, y: 3.5, to: 'casino', tx: 9, ty: 10.4, prompt: 'Enter Seafarer Casino' },
-      { x: 9, y: 11.2, to: 'boardwalk', tx: 9, ty: 4.5, prompt: 'Return down the gangway' },
-      { x: 16.5, y: 5.8, to: 'lounge', tx: 9, ty: 10.8, prompt: 'Enter Promenade Casino' },
+      { x: 9, y: 3.5, to: 'casino', tx: 9, ty: 9.6, prompt: 'Enter Seafarer Casino' },
+      { x: 9, y: 11.2, to: 'boardwalk', tx: 9, ty: 5.0, prompt: 'Return down the gangway' },
+      { x: 16.5, y: 5.8, to: 'lounge', tx: 9, ty: 9.8, prompt: 'Enter Promenade Casino' },
     ],
     machines: [],
   },
@@ -43,8 +50,8 @@ export const BOARDS = {
     width: WORLD_COLS,
     height: WORLD_ROWS,
     exits: [
-      { x: 9, y: 11.0, to: 'corridor', tx: 9, ty: 4.2, prompt: 'Walk back to the ship corridor' },
-      { x: 9, y: 3.0, to: 'deck', tx: 9, ty: 9.8, prompt: 'Visit the restored Observation Deck', finale: true },
+      { x: 9, y: 11.0, to: 'corridor', tx: 9, ty: 5.0, prompt: 'Walk back to the ship corridor' },
+      { x: 9, y: 3.0, to: 'deck', tx: 9, ty: 8.8, prompt: 'Visit the restored Observation Deck', finale: true },
     ],
     machines: PHYSICAL_BAYS.casino,
   },
@@ -53,7 +60,7 @@ export const BOARDS = {
     label: 'CASINO SHIP · PROMENADE CASINO',
     width: WORLD_COLS,
     height: WORLD_ROWS,
-    exits: [{ x: 9, y: 11.3, to: 'corridor', tx: 15.6, ty: 5.8, prompt: 'Return to the promenade' }],
+    exits: [{ x: 9, y: 11.3, to: 'corridor', tx: 15.0, ty: 5.8, prompt: 'Return to the promenade' }],
     machines: PHYSICAL_BAYS.lounge,
   },
   deck: {
@@ -61,7 +68,7 @@ export const BOARDS = {
     label: 'OBSERVATION DECK',
     width: WORLD_COLS,
     height: WORLD_ROWS,
-    exits: [{ x: 9, y: 10.4, to: 'casino', tx: 9, ty: 3.6, prompt: 'Return to Seafarer Casino' }],
+    exits: [{ x: 9, y: 10.4, to: 'casino', tx: 9, ty: 4.4, prompt: 'Return to Seafarer Casino' }],
     machines: [],
   },
 };
@@ -107,20 +114,27 @@ export function scoreLines(reels, diagonals = false, vertical = false, zigzag = 
   return scoreLinesDetailed(reels, diagonals, vertical, zigzag).map(item => item.cells);
 }
 
-export function scoreLinesDetailed(reels, diagonals = false, vertical = false, zigzag = false) {
+export function isWildSymbol(symbol) {
+  return symbol === '✦' || symbol === 'tt-wild';
+}
+
+export function scoreLinesDetailed(reels, diagonals = false, vertical = false, zigzag = false, excludedWildTargets = null) {
   const rows = reels[0].length;
   const details = [];
 
   const checkTriple = (cells, kind) => {
     const syms = cells.map(([x, y]) => reels[x][y]);
-    const nonWild = syms.filter(s => s !== '✦');
+    const nonWild = syms.filter(s => !isWildSymbol(s));
+    if (excludedWildTargets && syms.some(isWildSymbol) && nonWild.some(s => excludedWildTargets.has(s))) {
+      return;
+    }
     const unique = new Set(nonWild);
     if (unique.size <= 1) {
       details.push({
         cells,
         kind,
-        symbol: nonWild[0] ?? '✦',
-        hasWild: syms.includes('✦'),
+        symbol: nonWild[0] ?? syms[0],
+        hasWild: syms.some(isWildSymbol),
       });
     }
   };
@@ -165,7 +179,8 @@ function lineAward(matches, unit, profile) {
 }
 
 function scoreCabinet(reels, cabinet, diagonals, zigzag = false, litRow = null) {
-  const lineDetailsRaw = scoreLinesDetailed(reels, diagonals, cabinet.vertical, zigzag);
+  const excluded = cabinet.isTennesseeTheme ? TENNESSEE_SPECIAL_EXCLUDED : null;
+  const lineDetailsRaw = scoreLinesDetailed(reels, diagonals, cabinet.vertical, zigzag, excluded);
   const winningLines = lineDetailsRaw.map(item => item.cells);
 
   const scatterCells = [];
@@ -179,7 +194,7 @@ function scoreCabinet(reels, cabinet, diagonals, zigzag = false, litRow = null) 
   const scatters = scatterCells.length;
   const scatterUnits = scatters >= 3 ? (cabinet.scatterUnit ?? 3) + scatters - 3 : 0;
 
-  const full = line => line.length >= 3 && new Set(line.filter(symbol => symbol !== '✦')).size <= 1;
+  const full = line => line.length >= 3 && new Set(line.filter(symbol => !isWildSymbol(symbol))).size <= 1;
   const fullLineDetails = [];
   if (cabinet.fullLine) {
     for (let r = 0; r < reels[0].length; r++) {
@@ -225,10 +240,11 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
   const superVariant = useTicket ? (options.superVariant ?? cabinet.superSpinMode ?? 'center-wild') : null;
   const chosenSymbol = superVariant === 'chosen-symbol' ? (options.chosenSymbol ?? cabinet.symbols[0]) : null;
   const reels = spinReels(cabinet, grid, seed, profile, chosenSymbol);
+  const wildSym = cabinet.wildSymbol ?? '✦';
   const wildCells = [];
   const markWild = (c, r, type) => {
     if (c < 0 || c >= grid.columns || r < 0 || r >= grid.rows) return;
-    reels[c][r] = '✦';
+    reels[c][r] = wildSym;
     wildCells.push({ cell: [c, r], type });
   };
 
@@ -271,7 +287,54 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
     }
   }
 
-  const litRow = cabinet.litRow ? Math.floor(grid.rows / 2) : null;
+  // Butterfly Transformation (committed before animation)
+  let butterflyTransform = null;
+  if (cabinet.butterflySymbol) {
+    const sourceCells = [];
+    const eligible = [];
+    for (let c = 0; c < grid.columns; c++) {
+      for (let r = 0; r < grid.rows; r++) {
+        const sym = reels[c][r];
+        if (sym === cabinet.butterflySymbol) sourceCells.push([c, r]);
+        else if (TENNESSEE_UPGRADE_MAP[sym]) eligible.push({ cell: [c, r], from: sym, to: TENNESSEE_UPGRADE_MAP[sym] });
+      }
+    }
+    if (sourceCells.length > 0 && eligible.length > 0) {
+      const preReels = reels.map(col => [...col]);
+      const count = Math.min(eligible.length, 1 + (seed % 3));
+      const targets = [];
+      for (let i = 0; i < count; i++) {
+        const pick = eligible[(seed + i * 7) % eligible.length];
+        if (!targets.some(t => t.cell[0] === pick.cell[0] && t.cell[1] === pick.cell[1])) {
+          reels[pick.cell[0]][pick.cell[1]] = pick.to;
+          targets.push(pick);
+        }
+      }
+      butterflyTransform = { sourceCells, targets, preReels };
+    }
+  }
+
+  // Golden Egg Mystery (committed before animation)
+  let goldenEgg = null;
+  if (cabinet.eggSymbol) {
+    const eggCells = [];
+    for (let c = 0; c < grid.columns; c++) {
+      for (let r = 0; r < grid.rows; r++) {
+        if (reels[c][r] === cabinet.eggSymbol) eggCells.push([c, r]);
+      }
+    }
+    if (eggCells.length > 0) {
+      const reward = TENNESSEE_EGG_REWARDS[hash32(`egg:${seed}`) % TENNESSEE_EGG_REWARDS.length];
+      goldenEgg = {
+        cells: eggCells,
+        rewardType: reward.type,
+        amount: reward.amount,
+        label: reward.label,
+      };
+    }
+  }
+
+  const litRow = (cabinet.litRow || (cabinet.subtype === 1 && grid.id === 'classic')) ? Math.floor(grid.rows / 2) : null;
   const diagonals = Boolean(cabinet.diagonals || modifier === 'diagonal' || superVariant === 'preview-pattern');
   const zigzag = Boolean(modifier === 'zigzag' || superVariant === 'preview-pattern');
   const score = scoreCabinet(reels, cabinet, diagonals, zigzag, litRow);
@@ -337,6 +400,8 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
     fullLineAward,
     baseAward,
     cascade,
+    butterflyTransform,
+    goldenEgg,
   };
 }
 
@@ -371,17 +436,33 @@ export function makeRound(save, cabinetId, bet, sequence, useTicket = false, sup
   const stake = save.settings.creditRisk === 'virtual' && !useTicket ? bet : 0;
   if (save.credits < stake) throw new Error('You need a few more credits. Switch to Free Play to keep going.');
   const seed = hash32(`${cabinetId}:${sequence}:${save.storyPoints}:${save.credits}:${bonus.charge}`);
-  const grid = GRIDS[save.cabinets[cabinetId]?.grid ?? 'classic'];
+  const grid = GRIDS[save.cabinets[cabinetId]?.grid ?? cabinet.defaultGrid ?? 'classic'];
   const modifier = save.cabinets[cabinetId]?.modifier;
   const placedWildCol = save.cabinets[cabinetId]?.placedWildCol;
   const result = outcome(cabinet, grid, seed, stake || 10, save.settings.matchProfile, modifier, useTicket, {
     ...superOptions,
     placedWildCol,
   });
+  const heroAffinity = getHeroCabinetAffinity(save.settings?.avatarIndex ?? 0, cabinetId);
+  const heroBonusAward = result.baseAward > 0 && heroAffinity.bonusPct > 0
+    ? Math.max(1, Math.round(result.baseAward * (heroAffinity.mult - 1)))
+    : 0;
+  let progressiveHit = null;
+  if (cabinet.subtype === 3) {
+    const pool = save.progressives ?? DEFAULT_PROGRESSIVES;
+    if (result.winningLines.length >= 8 || (result.scatterCells?.length ?? 0) >= 5) {
+      progressiveHit = { tier: 'grand', label: 'GRAND PROGRESSIVE', amount: pool.grand };
+    } else if (result.winningLines.length >= 5 || (result.fullLineDetails?.length ?? 0) >= 1) {
+      progressiveHit = { tier: 'major', label: 'MAJOR PROGRESSIVE', amount: pool.major };
+    } else if (result.winningLines.length >= 3 && hash32(`prog:${seed}`) % 6 === 0) {
+      progressiveHit = { tier: 'minor', label: 'MINOR PROGRESSIVE', amount: pool.minor };
+    }
+  }
   const tierStep = save.settings.bonusIntensity === 'quick' ? 2 : 1;
   const chargeGain = (bonus.streak > 0 ? 2 : 1) * tierStep;
   const chargeAfter = Math.min(4, bonus.charge + chargeGain);
-  const feature = Boolean(CORE_FEATURES[cabinetId] && !bonus.pendingPrize && bonus.tier < 5 && chargeAfter >= 4);
+  const bonusTiers = getBonusTiers(cabinetId);
+  const feature = Boolean(bonusTiers && !bonus.pendingPrize && bonus.tier < 5 && chargeAfter >= 4);
   return {
     id: `round-${cabinetId}-${sequence}`,
     cabinetId,
@@ -395,6 +476,10 @@ export function makeRound(save, cabinetId, bet, sequence, useTicket = false, sup
     streakBefore: bonus.streak,
     streakAfter: result.baseAward ? bonus.streak + 1 : 0,
     ...result,
+    baseAward: result.baseAward + heroBonusAward,
+    heroAffinity,
+    heroBonusAward,
+    progressiveHit,
     feature,
     phase: 'committed',
   };
@@ -426,11 +511,37 @@ function applyRound(save, round) {
   const bonus = save.bonuses[round.cabinetId];
   const previousStreak = bonus.streak;
   bonus.streak = round.baseAward ? previousStreak + 1 : 0;
+  save.progressives ??= { ...DEFAULT_PROGRESSIVES };
+  if (CABINETS[round.cabinetId]?.subtype === 3) {
+    save.progressives.minor += 5;
+    save.progressives.major += 15;
+    save.progressives.grand += 40;
+  }
   const tierStep = save.settings.bonusIntensity === 'quick' ? 2 : 1;
   bonus.charge = Math.min(4, bonus.charge + (previousStreak ? 2 : 1) * tierStep);
+  if (CABINETS[round.cabinetId]?.isTennesseeTheme) {
+    const cab = save.cabinets[round.cabinetId] ?? {};
+    const defaultFloor = CABINETS[round.cabinetId]?.encoreShowcase ? 2 : 0;
+    save.cabinets[round.cabinetId] = {
+      ...cab,
+      storySpins: (cab.storySpins ?? 0) + 1,
+      stageLevel: Math.max(defaultFloor, bonus.tier >= 4 ? 3 : bonus.tier >= 2 ? 2 : bonus.tier >= 1 ? 1 : (cab.stageLevel ?? 0)),
+    };
+    if (round.goldenEgg && !cab.pendingEgg) {
+      save.cabinets[round.cabinetId].pendingEgg = {
+        ...round.goldenEgg,
+        id: `egg-${round.id}`,
+        roundId: round.id,
+        phase: 'committed',
+      };
+    }
+  }
   if (round.feature && bonus.tier < 5) {
-    const tierDef = CORE_BONUS_TIERS[round.cabinetId]?.[bonus.tier];
-    const [title, first, second, effect] = CORE_FEATURES[round.cabinetId][bonus.tier];
+    const tierDef = getBonusTiers(round.cabinetId)?.[bonus.tier];
+    const title = tierDef?.title ?? CORE_FEATURES[round.cabinetId][bonus.tier][0];
+    const first = tierDef?.first ?? CORE_FEATURES[round.cabinetId][bonus.tier][1];
+    const second = tierDef?.second ?? CORE_FEATURES[round.cabinetId][bonus.tier][2];
+    const effect = tierDef?.effect ?? CORE_FEATURES[round.cabinetId][bonus.tier][3];
     const baseAmount = PRIZE_LADDER[bonus.tier].prize;
     const streakBonus = Math.min(bonus.streak, 4) * 15;
     const amount = baseAmount + streakBonus;
@@ -481,6 +592,11 @@ export function settleRound(save, roundId = save.pendingRound?.id) {
   const awardId = `award-${round.id}`;
   if (!next.settledAwards.includes(awardId)) {
     next.credits += round.baseAward;
+    if (round.progressiveHit?.amount > 0) {
+      next.credits += round.progressiveHit.amount;
+      next.progressives ??= { ...DEFAULT_PROGRESSIVES };
+      next.progressives[round.progressiveHit.tier] = DEFAULT_PROGRESSIVES[round.progressiveHit.tier];
+    }
     next.settledAwards.push(awardId);
   }
   next.pendingRound = null;
@@ -517,10 +633,50 @@ export function revealBonus(save, cabinetId, choice = null, extra = {}) {
   bonus.tier = Math.max(bonus.tier, prize.tier);
   bonus.charge = 0;
   bonus.pendingPrize = null;
+  if (CABINETS[cabinetId]?.isTennesseeTheme) {
+    next.cabinets[cabinetId] ??= { nextSequence: 1, bet: 10 };
+    const defaultFloor = CABINETS[cabinetId]?.encoreShowcase ? 2 : 0;
+    next.cabinets[cabinetId].stageLevel = Math.max(defaultFloor, bonus.tier >= 4 ? 3 : bonus.tier >= 2 ? 2 : bonus.tier >= 1 ? 1 : 0);
+  }
   next.discovered = [...new Set([...next.discovered, `tier-${prize.tier}`])];
   persistSave(next, save);
   Object.assign(save, next);
   return { tier: prize.tier, amount, cabinetId, effect, title: prize.title };
+}
+
+export function revealGoldenEgg(save, cabinetId = 'tennessee') {
+  if (save.pendingRound?.cabinetId === cabinetId) return null;
+  const egg = save.cabinets[cabinetId]?.pendingEgg;
+  if (!egg) return null;
+  const next = structuredClone(save);
+  const awardId = `award-${egg.id}`;
+  if (!next.settledAwards.includes(awardId)) {
+    next.credits += egg.amount ?? 0;
+    if (egg.rewardType === 'ticket') next.tickets++;
+    else if (egg.rewardType === 'double') {
+      next.cabinets[cabinetId].modifier = 'double';
+    } else if (egg.rewardType === 'charge') {
+      next.bonuses[cabinetId].charge = Math.min(4, next.bonuses[cabinetId].charge + 1);
+    }
+    next.settledAwards.push(awardId);
+  }
+  delete next.cabinets[cabinetId].pendingEgg;
+  persistSave(next, save);
+  Object.assign(save, next);
+  return egg;
+}
+
+export function completeTennesseeStory(save, path, choiceId = null, cabinetId = 'tennessee') {
+  const cab = save.cabinets[cabinetId];
+  if (!cab || (cab.storySpins ?? 0) < 5 || cab.storyComplete || !['active', 'passive'].includes(path)) return false;
+  const next = structuredClone(save);
+  next.cabinets[cabinetId].storyComplete = true;
+  next.cabinets[cabinetId].storyPath = path;
+  next.cabinets[cabinetId].storyChoice = choiceId;
+  next.discovered = [...new Set([...next.discovered, 'tennessee-storybook-page'])];
+  persistSave(next, save);
+  Object.assign(save, next);
+  return true;
 }
 
 export function nextStory(save) {

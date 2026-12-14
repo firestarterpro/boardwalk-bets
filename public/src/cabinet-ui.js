@@ -1,8 +1,11 @@
-import { BONUS_EFFECTS, CABINET_RULES, CORE_BONUS_TIERS, CORE_FEATURES, STORY } from './content.js';
-import { CABINETS, GRIDS, getModeLabel, nextStory, simulate } from './game.js';
+import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from './content.js';
+import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextStory, simulate } from './game.js';
+import { getHeroCabinetAffinity } from './heroes.js';
+import { DEFAULT_PROGRESSIVES } from './storage.js';
 import { playSound } from './audio.js';
 import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML } from './symbols.js';
 import { renderBonusOverlay } from './bonus-ui.js';
+import { TENNESSEE_STORY_ROLE, TENNESSEE_TALES, getTennesseeStage, pickTennesseeLine } from './tennessee.js';
 
 // Shared Slot Cabinet presentation & animation controller.
 // Implements explicit round phases, visible reel spin, staggered reel-by-reel stops,
@@ -15,7 +18,9 @@ export function createCabinetController({
   writeSave,
   onSettleRound,
   onRevealBonus,
+  onRevealEgg,
   onOpenStory,
+  onOpenTennesseeStory,
   onOpenModal,
   onUpdateWallet,
 }) {
@@ -96,17 +101,113 @@ export function createCabinetController({
       if (topperSrc) topperImg.src = topperSrc;
     }
 
-    // Character anchor
+    // Character anchor & full-stage Tennessee Talkin' presentation
     const charAnchor = $('character-anchor');
-    if (charAnchor) {
-      const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host', currentArtwork);
-      charAnchor.innerHTML = `
-        <div class="char-avatar">${portrait.html}</div>
-        <div class="char-bubble">
-          <strong class="char-name">${portrait.label}</strong>
-          <p id="character-line" class="char-line">${cabinet.promise ?? cabinet.subtitle}</p>
-        </div>
+    const topperCenter = $('cabinet-topper-center');
+    const isTT = Boolean(cabinet.isTennesseeTheme);
+    art.classList.toggle('is-tennessee-cabinet', isTT);
+    art.classList.toggle('is-tennessee-encore', Boolean(cabinet.encoreShowcase));
+    art.dataset.subtype = String(cabinet.subtype ?? 1);
+
+    const bgSrc = !isTT && artwork?.[`theme.${theme}.background`]?.src?.startsWith('/assets/')
+      ? artwork[`theme.${theme}.background`].src
+      : null;
+    if (bgSrc) {
+      art.style.setProperty('--machine-bg-img', `url("${bgSrc}")`);
+      art.classList.add('has-theme-bg');
+    } else {
+      art.style.removeProperty('--machine-bg-img');
+      art.classList.remove('has-theme-bg');
+    }
+
+    if (topperCenter) {
+      const save = getSave();
+      const sub = CABINET_SUBTYPES[cabinet.subtype ?? 1] ?? CABINET_SUBTYPES[1];
+      const diff = Math.max(1, Math.min(5, cabinet.difficulty ?? 2));
+      const aff = getHeroCabinetAffinity(save?.settings?.avatarIndex ?? 0, cabinet.id);
+      let metaStrip = topperCenter.querySelector('.cabinet-meta-strip');
+      if (!metaStrip) {
+        metaStrip = document.createElement('div');
+        metaStrip.className = 'cabinet-meta-strip';
+        topperCenter.append(metaStrip);
+      }
+      metaStrip.innerHTML = `
+        <span class="meta-pill meta-subtype">${sub.short}</span>
+        <span class="meta-pill meta-diff" title="Difficulty ${diff}/5">${'★'.repeat(diff)}${'☆'.repeat(5 - diff)}</span>
+        <span class="meta-pill meta-aff aff-${aff.tier}">${aff.label}</span>
       `;
+    }
+
+    const reelStage = $('reel-window')?.parentElement;
+    if (reelStage) {
+      let progBar = reelStage.querySelector('.progressive-meter-bar');
+      if (cabinet.subtype === 3) {
+        const save = getSave();
+        const pool = save?.progressives ?? DEFAULT_PROGRESSIVES;
+        if (!progBar) {
+          progBar = document.createElement('div');
+          progBar.className = 'progressive-meter-bar';
+          reelStage.prepend(progBar);
+        }
+        progBar.innerHTML = `
+          <div class="prog-tier"><span>MINOR</span><strong>${(pool.minor ?? 500).toLocaleString()}</strong></div>
+          <div class="prog-tier prog-major"><span>MAJOR</span><strong>${(pool.major ?? 2500).toLocaleString()}</strong></div>
+          <div class="prog-tier prog-grand"><span>GRAND</span><strong>${(pool.grand ?? 10000).toLocaleString()}</strong></div>
+        `;
+      } else if (progBar) {
+        progBar.remove();
+      }
+    }
+
+    if (topperCenter) {
+      let crest = topperCenter.querySelector('.tt-feature-crest');
+      if (isTT) {
+        if (!crest) {
+          crest = document.createElement('div');
+          crest.className = 'tt-feature-crest';
+          crest.innerHTML = '<span>🦋 Butterfly Transform</span><span>🥚 Golden Egg</span><span>💎 Rhinestone Wild</span><span>📖 Mother Goose</span>';
+          topperCenter.append(crest);
+        }
+      } else if (crest) {
+        crest.remove();
+      }
+    }
+
+    if (charAnchor) {
+      if (isTT) {
+        const save = getSave();
+        const tier = save?.bonuses?.[cabinet.id]?.tier ?? 0;
+        const forceCinderella = Boolean(cabinet.encoreShowcase && tier < 4 && phase === 'feature-playing') || (phase === 'feature-playing' && save?.bonuses?.[cabinet.id]?.pendingPrize?.tier === 5);
+        const stage = getTennesseeStage(cabinet.encoreShowcase ? Math.max(2, tier) : tier, forceCinderella);
+        const isReturn = (save?.cabinets?.[cabinet.id]?.visits ?? 0) > 1;
+        const line = pickTennesseeLine(isReturn ? 'returnVisit' : 'entry', save?.storyPoints ?? 0);
+        charAnchor.classList.add('is-tennessee-stage');
+        charAnchor.innerHTML = `
+          <div class="tt-stage-spotlight stage-${stage.id}">
+            <img class="tt-stage-char" src="${stage.characterSrc}" alt="Tennessee Talkin’ ${stage.label} Performer">
+            <div class="tt-stage-ladder" aria-label="Stage progression">
+              <span class="${stage.level >= 0 ? 'on' : ''}">Backwoods</span>
+              <span class="${stage.level >= 1 ? 'on' : ''}">Honky-Tonk</span>
+              <span class="${stage.level >= 2 ? 'on' : ''}">Rhinestone</span>
+              <span class="${stage.level >= 3 ? 'on' : ''}">Cinderella</span>
+            </div>
+          </div>
+          <div class="char-bubble tt-speech-bubble" aria-live="polite">
+            <strong class="char-name">${cabinet.encoreShowcase ? 'Cinderella Encore' : 'Tennessee Talkin’'} · ${stage.label}</strong>
+            <p id="character-line" class="char-line">${line}</p>
+          </div>
+        `;
+      } else {
+        charAnchor.classList.remove('is-tennessee-stage');
+        const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host', currentArtwork);
+        charAnchor.innerHTML = `
+          <div class="char-avatar">${portrait.html}</div>
+          <div class="char-bubble">
+            <strong class="char-name">${portrait.label}</strong>
+            <p id="character-line" class="char-line">${cabinet.promise ?? cabinet.subtitle}</p>
+          </div>
+        `;
+      }
     }
   }
 
@@ -116,7 +217,8 @@ export function createCabinetController({
   }
 
   function renderGridSwitcher(save, locked) {
-    const currentGrid = save.cabinets[activeCabinetId]?.grid ?? 'classic';
+    const cabinet = CABINETS[activeCabinetId];
+    const currentGrid = save.cabinets[activeCabinetId]?.grid ?? cabinet?.defaultGrid ?? 'classic';
     const wrap = $('grid-pills');
     if (!wrap) return;
     wrap.querySelectorAll('button[data-grid]').forEach((btn) => {
@@ -153,6 +255,26 @@ export function createCabinetController({
   function renderStoryPanel(save) {
     const panel = $('story-panel');
     if (!panel) return;
+    if (CABINETS[activeCabinetId]?.isTennesseeTheme) {
+      const cab = save.cabinets[activeCabinetId] ?? {};
+      const spins = cab.storySpins ?? 0;
+      const done = Boolean(cab.storyComplete);
+      const ready = spins >= TENNESSEE_STORY_ROLE.objectiveSpins && !done;
+      const pct = Math.min(100, Math.round((spins / TENNESSEE_STORY_ROLE.objectiveSpins) * 100));
+      panel.innerHTML = `
+        <div class="story-panel-inner">
+          <span class="story-badge${done ? ' done' : ready ? ' ready' : ''}">TENNESSEE STORY · ${done ? 'MARQUEE LIT' : TENNESSEE_STORY_ROLE.guaranteedItem.toUpperCase()}</span>
+          <div class="story-bar-wrap">
+            <div class="story-bar-track"><div class="story-bar-fill" style="width:${pct}%"></div></div>
+            <span class="story-panel-text">${done ? 'Promenade Stage Marquee lit! Cabinet remains replayable.' : ready ? 'Storybook Page recovered! Open scene now.' : `${spins}/${TENNESSEE_STORY_ROLE.objectiveSpins} spins to recover ${TENNESSEE_STORY_ROLE.guaranteedItem} (misses count)`}</span>
+          </div>
+          ${ready ? '<button type="button" class="bonus-button story-jump-btn">Open Story Scene</button>' : ''}
+        </div>
+      `;
+      const jump = panel.querySelector('.story-jump-btn');
+      if (jump) jump.addEventListener('click', () => onOpenTennesseeStory?.());
+      return;
+    }
     const chapter = nextStory(save);
     if (!chapter) {
       panel.innerHTML = `
@@ -221,7 +343,8 @@ export function createCabinetController({
     const bonus = save.bonuses[activeCabinetId];
     const cabinet = CABINETS[activeCabinetId];
     const tier = bonus.tier;
-    const nextTier = CORE_FEATURES[activeCabinetId]?.[tier];
+    const bonusTiers = getBonusTiers(activeCabinetId);
+    const nextTier = bonusTiers?.[tier];
     const modifier = save.cabinets[activeCabinetId]?.modifier;
     const isLocked = Boolean(save.pendingRound || phase === 'spinning' || phase === 'stopping' || phase === 'cascading');
 
@@ -230,12 +353,12 @@ export function createCabinetController({
       pipsEl.innerHTML = Array.from({ length: 5 }, (_, index) =>
         `<i class="bonus-pip${index < tier ? ' earned' : ''}${index === tier && tier < 5 ? ' next' : ''}" title="Tier ${index + 1}">${index < tier ? '✦' : index + 1}</i>`
       ).join('');
-      pipsEl.classList.toggle('hidden', !CORE_FEATURES[activeCabinetId]);
+      pipsEl.classList.toggle('hidden', !bonusTiers);
     }
 
     const chargeFill = $('charge-bar-fill');
     if (chargeFill) {
-      const pct = CORE_FEATURES[activeCabinetId] ? Math.min(100, (bonus.charge / 4) * 100) : 0;
+      const pct = bonusTiers ? Math.min(100, (bonus.charge / 4) * 100) : 0;
       chargeFill.style.width = `${pct}%`;
     }
 
@@ -256,8 +379,8 @@ export function createCabinetController({
       } else if (modifier) {
         caption.textContent = `Active boost: ${BONUS_EFFECTS[modifier]}`;
       } else if (nextTier) {
-        caption.textContent = `${nextTier[0]} · ${bonus.charge}/4 charge`;
-      } else if (CORE_FEATURES[activeCabinetId]) {
+        caption.textContent = `${nextTier.title ?? nextTier[0]} · ${bonus.charge}/4 charge`;
+      } else if (bonusTiers) {
         caption.textContent = 'All 5 bonus tiers completed · Replayable!';
       } else {
         caption.textContent = cabinet.promise ?? 'Expansion cabinet · Free Play available';
@@ -377,7 +500,7 @@ export function createCabinetController({
     details.forEach((d, idx) => {
       const color = LINE_COLORS[idx % LINE_COLORS.length];
       const kindLabel = d.kind === 'diagonal' ? 'Diagonal' : d.kind === 'vertical' ? 'Vertical' : d.kind === 'zigzag' ? 'V-Wave' : 'Row';
-      chips.push(`<span class="win-chip" style="--chip-color:${color}">${d.symbol} ${kindLabel}${d.litRow ? ' · LIT ROW' : ''}${d.hasWild ? ' · WILD' : ''} <strong>+${d.award}</strong></span>`);
+      chips.push(`<span class="win-chip" style="--chip-color:${color}">${getSymbolLabel(d.symbol)} ${kindLabel}${d.litRow ? ' · LIT ROW' : ''}${d.hasWild ? ' · WILD' : ''} <strong>+${d.award}</strong></span>`);
     });
 
     if (!cascadePhase && round.scatterAward > 0) {
@@ -389,6 +512,12 @@ export function createCabinetController({
     if (cascadePhase && round.cascade?.amount > 0) {
       chips.push(`<span class="win-chip chip-cascade">⚡ 2× Cascade Bonus <strong>+${round.cascade.amount}</strong></span>`);
     }
+    if (!cascadePhase && round.heroBonusAward > 0) {
+      chips.push(`<span class="win-chip chip-hero">${round.heroAffinity?.label ?? '★ Hero Bonus'} <strong>+${round.heroBonusAward}</strong></span>`);
+    }
+    if (!cascadePhase && round.progressiveHit?.amount > 0) {
+      chips.push(`<span class="win-chip chip-prog">🏆 ${round.progressiveHit.label} <strong>+${round.progressiveHit.amount.toLocaleString()}</strong></span>`);
+    }
 
     el.innerHTML = chips.join('');
     el.classList.toggle('hidden', chips.length === 0);
@@ -397,7 +526,7 @@ export function createCabinetController({
   function renderIdleReels(save) {
     if (!activeCabinetId) return;
     const cabinet = CABINETS[activeCabinetId];
-    const grid = GRIDS[save.cabinets[activeCabinetId]?.grid ?? 'classic'];
+    const grid = GRIDS[save.cabinets[activeCabinetId]?.grid ?? cabinet?.defaultGrid ?? 'classic'];
     const idleReels = Array.from({ length: grid.columns }, (_, c) =>
       Array.from({ length: grid.rows }, (_, r) => cabinet.symbols[(c + r) % cabinet.symbols.length])
     );
@@ -471,7 +600,7 @@ export function createCabinetController({
     const col0 = round.reels[0];
     const col1 = round.reels[1];
     for (let r = 0; r < col0.length; r++) {
-      if (col0[r] === col1[r] || col0[r] === '✦' || col1[r] === '✦') return true;
+      if (col0[r] === col1[r] || isWildSymbol(col0[r]) || isWildSymbol(col1[r])) return true;
     }
     const cabinet = CABINETS[round.cabinetId];
     if (cabinet.scatter) {
@@ -493,7 +622,11 @@ export function createCabinetController({
     setPhase('spinning');
     renderBonusTrack(save);
     showWinMessage(recovering ? 'Restoring your committed spin…' : 'Reels spinning — good luck!');
-    setCharacterLine(recovering ? 'Welcome back! Resuming your saved spin.' : 'Watch the reels lock in!');
+    setCharacterLine(
+      CABINETS[round.cabinetId]?.isTennesseeTheme
+        ? pickTennesseeLine('spinStart', round.sequence)
+        : (recovering ? 'Welcome back! Resuming your saved spin.' : 'Watch the reels lock in!')
+    );
 
     playSound('spinStart', save.settings);
 
@@ -577,6 +710,21 @@ export function createCabinetController({
     }
 
     const save = getSave();
+    if (round.butterflyTransform && !reduced) {
+      renderBoard(round.butterflyTransform.preReels, { litRow: round.litRow });
+      showWinMessage('🦋 Butterfly Transformation! Upgrading symbols…', 'feature');
+      setCharacterLine(pickTennesseeLine('transformation', round.sequence));
+      schedule(() => {
+        if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
+        completeFinalizeDisplay(round, myToken, reduced);
+      }, 620);
+      return;
+    }
+    completeFinalizeDisplay(round, myToken, reduced);
+  }
+
+  function completeFinalizeDisplay(round, myToken, reduced) {
+    const save = getSave();
     renderBoard(round.reels, {
       litRow: round.litRow,
       winningLines: round.winningLines,
@@ -588,6 +736,9 @@ export function createCabinetController({
 
     // Point-of-play floating feedback
     showFloatFeedback('+1 Story', 'story');
+    if (round.butterflyTransform) {
+      showFloatFeedback(`🦋 ${round.butterflyTransform.targets.length}× Upgraded!`, 'charge');
+    }
     if (round.chargeAfter > round.chargeBefore) {
       showFloatFeedback(`Charge ${round.chargeAfter}/4`, 'charge');
       playSound('chargeGain', save.settings, { charge: round.chargeAfter });
@@ -601,7 +752,12 @@ export function createCabinetController({
 
     const initialSummary = buildWinSummary(round, false);
     showWinMessage(initialSummary, round.baseAward ? 'positive' : 'soft');
-    setCharacterLine(round.baseAward ? `Nice hit! ${initialSummary}` : 'Every spin moves your story forward!');
+    if (CABINETS[round.cabinetId]?.isTennesseeTheme) {
+      const trigger = round.baseAward >= 100 ? 'largeWin' : round.baseAward >= 35 ? 'mediumWin' : round.baseAward > 0 ? 'smallWin' : 'loss';
+      setCharacterLine(pickTennesseeLine(trigger, round.sequence));
+    } else {
+      setCharacterLine(round.baseAward ? `Nice hit! ${initialSummary}` : 'Every spin moves your story forward!');
+    }
     onUpdateWallet();
 
     // Animated cascade sequence if applicable
@@ -645,31 +801,114 @@ export function createCabinetController({
   function finishEvaluation(round, myToken) {
     if (myToken !== spinToken || activeCabinetId !== round.cabinetId) return;
     const save = getSave();
+    const pendingEgg = save.cabinets[round.cabinetId]?.pendingEgg;
+    if (pendingEgg) {
+      openGoldenEggOverlay(pendingEgg);
+      return;
+    }
     const pendingPrize = save.bonuses[round.cabinetId]?.pendingPrize;
     if (pendingPrize) {
       setPhase('feature-pending');
       playSound('bonusUnlock', save.settings);
       showWinMessage(`✦ Tier ${pendingPrize.tier} Unlocked: ${pendingPrize.title}! Press Play Bonus!`, 'feature');
-      setCharacterLine(`Bonus ready! Open "${pendingPrize.title}" right now or come back to it anytime.`);
+      setCharacterLine(
+        CABINETS[round.cabinetId]?.isTennesseeTheme
+          ? pickTennesseeLine('featureTrigger', pendingPrize.tier)
+          : `Bonus ready! Open "${pendingPrize.title}" right now or come back to it anytime.`
+      );
     } else {
       setPhase(round.baseAward > 0 ? 'celebrating' : 'idle');
-      schedule(() => {
+      const skipCelebration = () => {
         if (myToken === spinToken && phase === 'celebrating') setPhase('idle');
-      }, 900);
+      };
+      $('reel-window')?.addEventListener('click', skipCelebration, { once: true });
+      schedule(skipCelebration, 900);
     }
     renderBonusTrack(save);
     onUpdateWallet();
   }
 
+  function openGoldenEggOverlay(egg) {
+    const overlay = $('bonus-overlay');
+    if (!overlay) return;
+    const save = getSave();
+    const reduced = Boolean(save.settings.reducedMotion);
+    let step = reduced ? 3 : 0;
+    const states = ['Whole', 'Glowing & Cracking', 'Heavily Cracked', 'Reveal!'];
+    setPhase('feature-playing');
+    overlay.classList.remove('hidden');
+    overlay.innerHTML = `
+      <div class="bonus-stage-card egg-mystery-card" data-egg-step="${step}">
+        <div class="bonus-stage-header">
+          <div>
+            <p class="eyebrow">GOLDEN EGG MYSTERY</p>
+            <h2 class="bonus-stage-title">Tap the Golden Egg to Crack It!</h2>
+            <p class="bonus-stage-prompt" id="egg-state-label">State: ${states[step]}</p>
+          </div>
+          <button type="button" class="quiet-button" id="egg-skip-btn">Reveal Now</button>
+        </div>
+        <div class="egg-stage-body">
+          <button type="button" class="egg-crack-btn" id="egg-crack-btn" aria-label="Crack Golden Egg">
+            <img class="egg-art-img" src="/assets/production/tennessee-sym-golden-egg.png" alt="Golden Egg">
+            <span class="egg-crack-overlay"></span>
+          </button>
+          <p class="egg-reward-banner hidden" id="egg-reward-banner">${egg.label}</p>
+        </div>
+      </div>
+    `;
+
+    const settleEgg = () => {
+      const settled = onRevealEgg?.(activeCabinetId);
+      overlay.classList.add('hidden');
+      if (settled) {
+        showFloatFeedback(settled.label, 'credits');
+        showWinMessage(`🥚 ${settled.label}`, 'positive');
+        setCharacterLine(pickTennesseeLine('majorCelebration', settled.amount));
+      }
+      setPhase('idle');
+      renderBonusTrack(getSave());
+      onUpdateWallet();
+    };
+
+    const card = overlay.querySelector('.egg-mystery-card');
+    const stateLabel = overlay.querySelector('#egg-state-label');
+    const banner = overlay.querySelector('#egg-reward-banner');
+    const crackBtn = overlay.querySelector('#egg-crack-btn');
+    const skipBtn = overlay.querySelector('#egg-skip-btn');
+
+    if (reduced) {
+      banner.classList.remove('hidden');
+      skipBtn.textContent = 'Collect Reward';
+    }
+
+    crackBtn.addEventListener('click', () => {
+      if (step < 3) {
+        step++;
+        card.dataset.eggStep = String(step);
+        stateLabel.textContent = `State: ${states[step]}`;
+        playSound(step === 3 ? 'winBig' : 'objectReveal', getSave().settings);
+        if (step === 3) {
+          banner.classList.remove('hidden');
+          skipBtn.textContent = 'Collect Reward';
+        }
+      } else {
+        settleEgg();
+      }
+    });
+
+    skipBtn.addEventListener('click', settleEgg);
+  }
+
   function buildWinSummary(round, includeCascade = true) {
-    if (!round.baseAward) return 'Story progress earned (+1) · Spin again!';
+    if (!round.baseAward) return 'Stay cool, baby—every spin moves the picture forward! (+1 Story)';
     const parts = [];
     const lineCount = round.winningLines.length + (includeCascade ? (round.cascade?.winningLines.length ?? 0) : 0);
     if (lineCount) parts.push(`${lineCount} line${lineCount === 1 ? '' : 's'}`);
     if (round.scatterAward) parts.push(`scatter +${round.scatterAward}`);
     if (round.fullLineAward) parts.push(`full line +${round.fullLineAward}`);
     if (includeCascade && round.cascade?.amount) parts.push(`cascade +${round.cascade.amount}`);
-    return `${round.baseAward.toLocaleString()} credits · ${parts.join(' · ')}`;
+    const hype = round.baseAward >= 80 ? 'DYN-O-MITE!' : 'SOLID!';
+    return `${hype} ${round.baseAward.toLocaleString()} Bread · ${parts.join(' · ')}`;
   }
 
   function openBonusFeature() {
@@ -698,6 +937,7 @@ export function createCabinetController({
           setCharacterLine(`Awesome! You cleared Tier ${reward.tier} (${reward.title}).`);
         }
         setPhase('idle');
+        applyCabinetTheme(CABINETS[activeCabinetId], currentArtwork);
         renderBonusTrack(getSave());
         onUpdateWallet();
       },
@@ -715,7 +955,7 @@ export function createCabinetController({
     const gridId = save.cabinets[activeCabinetId]?.grid ?? 'classic';
     const grid = GRIDS[gridId];
     const stats = simulate(activeCabinetId, 20_000, 10, save.settings.matchProfile, save.settings.creditRisk, gridId);
-    const tiers = CORE_BONUS_TIERS[activeCabinetId];
+    const tiers = getBonusTiers(activeCabinetId);
 
     const activePatterns = ['Horizontal triples (left-to-right)'];
     if (cabinet.diagonals) activePatterns.push('Diagonal triples (up & down)');
@@ -791,6 +1031,8 @@ export function createCabinetController({
       renderIdleReels(save);
       if (save.pendingRound?.cabinetId === id) {
         animateRound(save.pendingRound, true);
+      } else if (save.cabinets[id]?.pendingEgg) {
+        openGoldenEggOverlay(save.cabinets[id].pendingEgg);
       } else if (save.bonuses[id]?.pendingPrize) {
         setPhase('feature-pending');
         showWinMessage(`✦ Tier ${save.bonuses[id].pendingPrize.tier} Bonus waiting: ${save.bonuses[id].pendingPrize.title}`, 'feature');
@@ -800,6 +1042,14 @@ export function createCabinetController({
         showWinMessage('Press Spin or Space/Enter to play!', 'soft');
         renderBonusTrack(save);
       }
+    },
+    closeBonusOverlay() {
+      const ov = $('bonus-overlay');
+      if (!ov || ov.classList.contains('hidden')) return false;
+      ov.classList.add('hidden');
+      if (phase === 'feature-playing') setPhase('feature-pending');
+      renderBonusTrack(getSave());
+      return true;
     },
     close() {
       clearTimers();

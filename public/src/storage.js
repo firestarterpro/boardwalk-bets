@@ -2,6 +2,7 @@ import { BONUS_EFFECTS, CABINET_RULES, CORE_CABINETS, EXPANSION_CABINETS, STORY 
 
 export const SAVE_KEY = 'boardwalk-bets-save';
 export const SAVE_VERSION = 2;
+export const DEFAULT_PROGRESSIVES = Object.freeze({ minor: 500, major: 2500, grand: 10000 });
 const CABINET_IDS = [...Object.keys(CORE_CABINETS), ...Object.keys(EXPANSION_CABINETS)];
 const emptyBonus = () => ({ charge: 0, tier: 0, streak: 0, pendingPrize: null });
 const snapshots = new WeakMap();
@@ -32,6 +33,8 @@ export function emptySave() {
     settledAwards: [],
     bonuses: Object.fromEntries(CABINET_IDS.map(id => [id, emptyBonus()])),
     activities: { wordGamesCompleted: [] },
+    brawls: { wins: 0, fights: 0, defeated: [] },
+    progressives: { ...DEFAULT_PROGRESSIVES },
     settings: {
       reducedMotion: false,
       sound: true,
@@ -70,7 +73,7 @@ export function validateSave(candidate) {
   if (!Number.isFinite(migrated.settings.volume) || migrated.settings.volume < 0 || migrated.settings.volume > 1) {
     migrated.settings.volume = 0.7;
   }
-  if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex > 3) {
+  if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex > 4) {
     migrated.settings.avatarIndex = 0;
   }
   migrated.favorites ??= [];
@@ -81,6 +84,15 @@ export function validateSave(candidate) {
   if (!Array.isArray(migrated.activities.wordGamesCompleted)) {
     throw new Error('Word activity progress is invalid.');
   }
+  migrated.brawls ??= { wins: 0, fights: 0, defeated: [] };
+  if (!isRecord(migrated.brawls) || !isCount(migrated.brawls.wins) || !isCount(migrated.brawls.fights) || !Array.isArray(migrated.brawls.defeated)) {
+    migrated.brawls = { wins: 0, fights: 0, defeated: [] };
+  }
+  migrated.progressives = {
+    minor: isCount(migrated.progressives?.minor) ? migrated.progressives.minor : DEFAULT_PROGRESSIVES.minor,
+    major: isCount(migrated.progressives?.major) ? migrated.progressives.major : DEFAULT_PROGRESSIVES.major,
+    grand: isCount(migrated.progressives?.grand) ? migrated.progressives.grand : DEFAULT_PROGRESSIVES.grand,
+  };
   for (const id of CABINET_IDS) {
     migrated.bonuses[id] ??= emptyBonus();
     const bonus = migrated.bonuses[id];
@@ -107,6 +119,11 @@ export function validateSave(candidate) {
     }
     if (cabinet?.placedWildCol !== undefined && cabinet.placedWildCol !== null && (!isCount(cabinet.placedWildCol) || cabinet.placedWildCol > 4)) {
       throw new Error(`Placed wild column for ${id} is invalid.`);
+    }
+    if (cabinet?.pendingEgg !== undefined && cabinet.pendingEgg !== null) {
+      if (!isRecord(cabinet.pendingEgg) || typeof cabinet.pendingEgg.id !== 'string' || !isCount(cabinet.pendingEgg.amount)) {
+        throw new Error(`Pending Golden Egg for ${id} is invalid.`);
+      }
     }
   }
   const round = migrated.pendingRound;

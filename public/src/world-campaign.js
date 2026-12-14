@@ -1,8 +1,11 @@
 import { STORY, STORY_CONTACTS, STORY_SCENES } from './content.js';
-import { completeStory, nextStory } from './game.js';
+import { completeStory, completeTennesseeStory, nextStory } from './game.js';
 import { persistSave } from './storage.js';
 import { playSound } from './audio.js';
 import { renderCharacterPortraitSVG } from './symbols.js';
+import { TENNESSEE_STORY_ROLE } from './tennessee.js';
+import { getStoryLeadProfile } from './npcs.js';
+import { openLiveBrawl } from './brawl.js';
 
 // In-world campaign props and NPCs that visibly change the boardwalk/ship world as chapters complete.
 export function getWorldStoryProps(scene, save) {
@@ -17,8 +20,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 0,
       x: 11.3,
       y: 6.0,
-      label: done >= 1 ? 'Departure Display (Online)' : 'Host Clara & Departure Display',
-      prompt: done >= 1 ? 'Inspect the restored Departure Display' : 'Talk to Host Clara at the Departure Display',
+      label: done >= 1 ? 'Departure Display (Online)' : 'Slick Velvet & Departure Display',
+      prompt: done >= 1 ? 'Inspect the restored Departure Display' : 'Talk to Slick Velvet at the Departure Display',
       status: done >= 1 ? 'restored' : chapter?.index === 0 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 1 ? '🧭' : '⚠️',
     });
@@ -31,8 +34,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 1,
       x: 6.0,
       y: 4.9,
-      label: done >= 2 ? 'Ship Chart (Contradiction Logged)' : 'Capt. Hale & Route Chart',
-      prompt: done >= 2 ? 'Review Capt. Hale’s Route Chart' : 'Inspect the Missing Marker with Capt. Hale',
+      label: done >= 2 ? 'Ship Chart (Contradiction Logged)' : 'Captain Thunder & Route Chart',
+      prompt: done >= 2 ? 'Review Captain Thunder’s Route Chart' : 'Inspect the Crooked Compass with Captain Thunder',
       status: done >= 2 ? 'restored' : chapter?.index === 1 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 2 ? '🗺️' : '📍',
     });
@@ -97,8 +100,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 5,
       x: 9,
       y: 4.5,
-      label: done >= 6 ? 'Elena · Route Restored!' : 'Chief Navigator Elena',
-      prompt: done >= 6 ? 'Celebrate with Chief Navigator Elena' : 'Meet Chief Navigator Elena at the Helm',
+      label: done >= 6 ? 'Lady Starlight · Groove Restored!' : 'Lady Starlight',
+      prompt: done >= 6 ? 'Celebrate with Lady Starlight' : 'Meet Lady Starlight at the Helm',
       status: done >= 6 ? 'restored' : 'ready',
       icon: done >= 6 ? '🌟' : '⚓',
     });
@@ -142,6 +145,18 @@ export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
     ctx.lineTo(width * 0.1, -height * 0.45);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  }
+
+  if ((scene === 'lounge' || scene === 'casino') && (save.cabinets?.tennessee?.storyComplete || save.cabinets?.['tennessee-encore']?.storyComplete)) {
+    ctx.save();
+    const mx = rx + ((scene === 'casino' ? 9.0 : 8.85) / 18) * width;
+    const my = ry + ((scene === 'casino' ? 5.85 : 4.25) / 12) * height;
+    const grad = ctx.createRadialGradient(mx, my, 4, mx, my, unit * 1.4);
+    grad.addColorStop(0, 'rgba(255, 215, 110, 0.38)');
+    grad.addColorStop(1, 'rgba(255, 215, 110, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(mx - unit * 1.5, my - unit * 1.5, unit * 3, unit * 3);
     ctx.restore();
   }
 
@@ -328,7 +343,8 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
     return;
   }
 
-  // Standard staged scene with interactive Active path + Passive/Default path
+  // Standard staged scene with interactive Active path + Passive/Default path + optional Spar
+  const lead = getStoryLeadProfile(chapter.npcRole ?? 'host');
   openModal(
     `Chapter ${chapter.chapter}: ${chapter.title}`,
     `<div class="story-scene-stage">
@@ -338,6 +354,14 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
     [
       { label: chapter.active, run: () => finishChapter('active') },
       { label: chapter.passive, className: 'quiet-button', run: () => finishChapter('passive') },
+      {
+        label: `🥊 Spar with ${lead.name}!`,
+        className: 'bonus-button',
+        run: () => {
+          closeModal();
+          openLiveBrawl({ opponent: lead, save, writeSave, artwork, onUpdateWallet: onComplete });
+        },
+      },
     ],
     `CHAPTER ${chapter.chapter} · IN-WORLD SCENE`
   );
@@ -374,6 +398,57 @@ function awardActivity(save, writeSave, onUpdate, id, ticketReward = 1, creditRe
 }
 
 // 1. Boardwalk Words — Interactive clickable letter-tile board
+export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal, onComplete }) {
+  const cab = save.cabinets.tennessee ?? {};
+  const spins = cab.storySpins ?? 0;
+  const finish = (path, choiceId) => {
+    let ok = false;
+    if (!writeSave(() => { ok = completeTennesseeStory(save, path, choiceId); }) || !ok) return;
+    playSound('storyAdvance', save.settings);
+    const chosen = TENNESSEE_STORY_ROLE.choices.find(c => c.id === choiceId)?.result ?? TENNESSEE_STORY_ROLE.passive.result;
+    openModal(
+      `${TENNESSEE_STORY_ROLE.title} · Complete!`,
+      `<div class="story-scene-stage">
+        <p class="story-world-tag">✦ ${TENNESSEE_STORY_ROLE.worldChange}</p>
+        <p class="modal-lede">${chosen}</p>
+      </div>`,
+      [{ label: 'Continue', run: () => { closeModal(); onComplete?.(); } }],
+      'TENNESSEE TALKIN’ STORY'
+    );
+  };
+
+  if (cab.storyComplete) {
+    openModal(
+      `${TENNESSEE_STORY_ROLE.title} · Logged`,
+      `<p class="modal-lede">${TENNESSEE_STORY_ROLE.worldChange}</p>`,
+      [{ label: 'Close', run: closeModal }],
+      'TENNESSEE TALKIN’ STORY'
+    );
+    return;
+  }
+
+  if (spins < TENNESSEE_STORY_ROLE.objectiveSpins) {
+    const left = TENNESSEE_STORY_ROLE.objectiveSpins - spins;
+    openModal(
+      TENNESSEE_STORY_ROLE.title,
+      `<p class="modal-lede">${TENNESSEE_STORY_ROLE.opening}</p><p class="modal-lede"><strong>${left} more spin${left === 1 ? '' : 's'}</strong> to recover ${TENNESSEE_STORY_ROLE.guaranteedItem}.</p>`,
+      [{ label: 'Keep Spinning', run: closeModal }],
+      'TENNESSEE TALKIN’ STORY'
+    );
+    return;
+  }
+
+  openModal(
+    TENNESSEE_STORY_ROLE.title,
+    `<p class="modal-lede">You recovered the <strong>${TENNESSEE_STORY_ROLE.guaranteedItem}</strong>! Choose how to celebrate on the Promenade Stage:</p>`,
+    [
+      ...TENNESSEE_STORY_ROLE.choices.map(c => ({ label: c.label, run: () => finish(c.path, c.id) })),
+      { label: TENNESSEE_STORY_ROLE.passive.label, className: 'quiet-button', run: () => finish('passive', TENNESSEE_STORY_ROLE.passive.id) },
+    ],
+    'TENNESSEE TALKIN’ STORY'
+  );
+}
+
 export function openBoardwalkWords({ save, writeSave, openModal, onUpdate, index = 0 }) {
   const puzzle = WORD_PUZZLES[index % WORD_PUZZLES.length];
   let chosenIndices = [];

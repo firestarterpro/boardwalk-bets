@@ -103,6 +103,19 @@ export function playSound(kind, settings, detail = {}) {
     case 'storyAdvance':
       [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(ctx, { freq: f, duration: 0.26, type: 'sine', gain: 0.075 * master, delay: i * 0.1 }));
       break;
+    case 'brawlPunch':
+      playTone(ctx, { freq: 175, endFreq: 68, duration: 0.075, type: 'sawtooth', gain: 0.11 * master });
+      break;
+    case 'brawlBlock':
+      playTone(ctx, { freq: 720, endFreq: 980, duration: 0.08, type: 'triangle', gain: 0.085 * master });
+      break;
+    case 'brawlFinisher':
+      playTone(ctx, { freq: 220, endFreq: 880, duration: 0.18, type: 'sawtooth', gain: 0.12 * master });
+      playTone(ctx, { freq: 120, endFreq: 55, duration: 0.22, type: 'triangle', gain: 0.13 * master, delay: 0.05 });
+      break;
+    case 'brawlKo':
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, { freq: f, duration: 0.24, type: 'triangle', gain: 0.1 * master, delay: i * 0.065 }));
+      break;
     default:
       playTone(ctx, { freq: 520, duration: 0.1, type: 'sine', gain: 0.05 * master });
   }

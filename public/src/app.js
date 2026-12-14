@@ -6,19 +6,23 @@ import {
   makeRound,
   nextStory,
   revealBonus,
+  revealGoldenEgg,
   settleRound,
 } from './game.js';
-import { CORE_FEATURES, STORY, THEMES, VENUES } from './content.js';
+import { CORE_FEATURES, STORY, THEMES, VENUES, getBonusTiers } from './content.js';
 import { exportSave, importSave, loadSaveWithStatus, emptySave, persistSave, replaceSave, SAVE_KEY } from './storage.js';
 import { playSound } from './audio.js';
 import { createCabinetController } from './cabinet-ui.js';
 import {
+  WORLD_FOOTPATHS,
   canStandAt,
   drawCollisionDebug,
   fitWorldRect,
-  getAmbientNpcPositions,
   hasLineOfAccess,
 } from './world-maps.js';
+import { getActiveSceneNpcs, stepSceneNpcs } from './npcs.js';
+import { openLiveBrawl } from './brawl.js';
+import { PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
 import {
   drawWorldStoryLayer,
   getWorldStoryProps,
@@ -26,6 +30,7 @@ import {
   openCargoShuffle,
   openLuckyLetterWheel,
   openStagedStoryScene,
+  openTennesseeStoryScene,
 } from './world-campaign.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,9 +59,17 @@ const palette = {
 };
 
 const worldArt = {};
+const cabinetSprites = {};
+const npcWalkSheets = {};
+const dizzyNpcs = new Map();
 let artwork = {};
 let walkingFrames;
+let legacyNpcFrames;
 let stagedWalking = false;
+let lastDoorTransitionAt = 0;
+let lastCabinetExitAt = 0;
+let lastRenderTs = 0;
+let activeSceneNpcs = [];
 
 const assetSource = (slot) => (artwork[slot]?.src?.startsWith('/assets/') ? artwork[slot].src : null);
 function loadWorldArt(src) {
@@ -73,6 +86,23 @@ const cabinetUI = createCabinetController({
     let reward = null;
     if (!writeSave(() => { reward = revealBonus(save, cabinetId, choiceIndex, extra); })) return null;
     return reward;
+  },
+  onRevealEgg: (cabinetId) => {
+    let egg = null;
+    if (!writeSave(() => { egg = revealGoldenEgg(save, cabinetId); })) return null;
+    return egg;
+  },
+  onOpenTennesseeStory: () => {
+    openTennesseeStoryScene({
+      save,
+      writeSave,
+      openModal,
+      closeModal,
+      onComplete: () => {
+        updateWallet();
+        if (cabinetUI.getActiveId()) cabinetUI.renderStoryPanel(save);
+      },
+    });
   },
   onOpenStory: (chapter) => {
     openStagedStoryScene({
@@ -101,6 +131,12 @@ async function loadArtwork() {
       const src = assetSource(`world.${scene}`);
       if (src) worldArt[scene] = loadWorldArt(src);
     }
+    for (const [slotId, slot] of Object.entries(artwork)) {
+      if (slotId.startsWith('cabinet.') && slot?.src?.startsWith('/assets/')) {
+        const cabId = slotId.slice('cabinet.'.length);
+        cabinetSprites[cabId] = loadWorldArt(slot.src);
+      }
+    }
     const src = assetSource('character.walking-sheet');
     if (src) {
       const sheet = loadWorldArt(src);
@@ -108,6 +144,19 @@ async function loadArtwork() {
       stagedWalking = artwork['character.walking-sheet'].status === 'production'
         || (sheet.naturalWidth === 512 && sheet.naturalHeight === 384);
       walkingFrames = sliceWalkingSheet(sheet, stagedWalking);
+    }
+    for (const [slotId, slot] of Object.entries(artwork)) {
+      if (slotId.startsWith('walk.') && slot?.src?.startsWith('/assets/')) {
+        const key = slotId.slice('walk.'.length);
+        const sImg = loadWorldArt(slot.src);
+        await sImg.decode();
+        npcWalkSheets[key] = sliceWalkingSheet(sImg, true);
+      }
+    }
+    const legacyImg = loadWorldArt('/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg');
+    await legacyImg.decode().catch(() => {});
+    if (legacyImg.naturalWidth) {
+      legacyNpcFrames = sliceWalkingSheet(legacyImg, false);
     }
     if (cabinetUI.getActiveId()) {
       cabinetUI.applyCabinetTheme(CABINETS[cabinetUI.getActiveId()], artwork);
@@ -199,7 +248,15 @@ function renderWorld(timestamp = 0) {
     renderProceduralWorld(rect, board, base);
   }
 
+  const dtMs = lastRenderTs ? Math.min(80, Math.max(0, timestamp - lastRenderTs)) : 16;
+  lastRenderTs = timestamp;
+  activeSceneNpcs = stepSceneNpcs(world.scene, dtMs, world);
+
   const target = getInteractable();
+  drawFootpaths(rect);
+  drawDoorIndicators(rect);
+  drawCorridorSigns(rect);
+  drawWorldCabinets(rect, target, timestamp);
   drawBayHighlight(rect, target);
   drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
   drawAmbientNpcs(rect, timestamp);
@@ -220,6 +277,175 @@ function renderWorld(timestamp = 0) {
     : 'Move near a machine, clue, or door';
 }
 
+function drawFootpaths(rect) {
+  const paths = WORLD_FOOTPATHS[world.scene];
+  if (!paths?.length) return;
+  context.save();
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  for (const pts of paths) {
+    if (pts.length < 2) continue;
+    context.beginPath();
+    pts.forEach(([gx, gy], idx) => {
+      const px = rect.x + (gx / 18) * rect.w;
+      const py = rect.y + (gy / 12) * rect.h;
+      if (idx === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    });
+    context.strokeStyle = 'rgba(255, 224, 130, 0.16)';
+    context.lineWidth = Math.max(8, rect.unit * 0.24);
+    context.stroke();
+    context.setLineDash([rect.unit * 0.18, rect.unit * 0.18]);
+    context.strokeStyle = 'rgba(255, 232, 163, 0.45)';
+    context.lineWidth = 2;
+    context.stroke();
+    context.setLineDash([]);
+  }
+  context.restore();
+}
+
+function drawDoorIndicators(rect) {
+  const board = BOARDS[world.scene];
+  if (!board?.exits?.length) return;
+  context.save();
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  for (const exit of board.exits) {
+    if (exit.finale && save.storyPath.length < 5) continue;
+    const ex = rect.x + (exit.x / 18) * rect.w;
+    const ey = rect.y + (exit.y / 12) * rect.h;
+    context.fillStyle = 'rgba(255, 224, 130, 0.22)';
+    context.strokeStyle = 'rgba(255, 224, 130, 0.75)';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(ex, ey, rect.unit * 0.28, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#fff1c2';
+    context.font = `bold ${Math.max(11, Math.round(rect.unit * 0.24))}px system-ui`;
+    const arrow = exit.to === 'boardwalk' ? '↓' : exit.to === 'lounge' && world.scene === 'corridor' ? '→' : '↑';
+    context.fillText(arrow, ex, ey + 1);
+  }
+  context.restore();
+}
+
+function drawCorridorSigns(rect) {
+  if (world.scene !== 'corridor') return;
+  const seafarerCount = BOARDS.casino.machines.length;
+  const promenadeCount = BOARDS.lounge.machines.length;
+  const signs = [
+    { gx: 9.0, gy: 2.35, text: `↑ SEAFARER CASINO · ${seafarerCount} SLOTS` },
+    { gx: 14.3, gy: 4.15, text: `→ PROMENADE CASINO · ${promenadeCount} SLOTS` },
+    { gx: 9.0, gy: 10.65, text: '↓ ATLANTIC BOARDWALK' },
+  ];
+  context.save();
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = `bold ${Math.max(9, Math.round(rect.unit * 0.16))}px system-ui`;
+  for (const s of signs) {
+    const sx = rect.x + (s.gx / 18) * rect.w;
+    const sy = rect.y + (s.gy / 12) * rect.h;
+    const tw = context.measureText(s.text).width + 14;
+    context.fillStyle = 'rgba(24, 16, 12, 0.9)';
+    context.strokeStyle = '#e6c278';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.roundRect(sx - tw / 2, sy - 11, tw, 22, 6);
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#ffe8a3';
+    context.fillText(s.text, sx, sy + 0.5);
+  }
+  context.restore();
+}
+
+function drawWorldCabinets(rect, target, timestamp) {
+  const machines = BOARDS[world.scene]?.machines;
+  if (!machines?.length) return;
+  context.save();
+  context.textAlign = 'center';
+  for (const m of machines) {
+    const bx = rect.x + (m.x / 18) * rect.w;
+    const by = rect.y + (m.y / 12) * rect.h;
+    const ax = rect.x + ((m.approachX ?? m.x) / 18) * rect.w;
+    const ay = rect.y + ((m.approachY ?? m.y) / 12) * rect.h;
+    const isTarget = target?.kind === 'machine' && target.id === m.id;
+    const hasBonus = Boolean(save.bonuses[m.id]?.pendingPrize);
+
+    // Front entry mat
+    context.fillStyle = isTarget ? 'rgba(255, 224, 130, 0.34)' : 'rgba(255, 224, 130, 0.14)';
+    context.strokeStyle = isTarget ? '#ffe082' : 'rgba(255, 224, 130, 0.35)';
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.roundRect(ax - rect.unit * 0.26, ay - rect.unit * 0.16, rect.unit * 0.52, rect.unit * 0.32, 4);
+    context.fill();
+    context.stroke();
+
+    // Featured centerpiece spotlight aura
+    if (m.featured) {
+      const pulse = save.settings.reducedMotion ? 0.32 : 0.24 + 0.12 * Math.sin(timestamp / 360);
+      const grad = context.createRadialGradient(bx, by, 4, bx, by, rect.unit * 0.95);
+      grad.addColorStop(0, `rgba(255, 224, 130, ${pulse.toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+      context.fillStyle = grad;
+      context.beginPath();
+      context.arc(bx, by, rect.unit * 0.95, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    // Real cabinet sprite
+    const sprite = cabinetSprites[m.id];
+    const sw = rect.unit * (m.featured ? 0.88 : 0.62);
+    const sh = sw * 1.45;
+    if (sprite?.complete && sprite.naturalWidth) {
+      context.drawImage(sprite, bx - sw / 2, by - sh * 0.62, sw, sh);
+    }
+
+    // Compact nameplate + bonus beacon
+    const cab = CABINETS[m.id];
+    if (cab) {
+      const shortMap = {
+        tennessee: 'TENNESSEE TALKIN’',
+        'tennessee-encore': 'CINDERELLA ENCORE',
+        harbor: 'HARBOR',
+        mission: 'MISSION',
+        signal: 'SIGNAL',
+        starboard: 'STARBOARD',
+        internet: 'GOOD NEWS',
+        entertainment: 'MARQUEE',
+        sunday: 'SUNDAY',
+        starlight: 'STARLIGHT',
+        tallships: 'TALL SHIPS',
+        moon: 'MOON',
+        synth: 'PORTRAIT',
+        track: 'FINISH LINE',
+        rivalry: 'RIVALRY',
+        radio: 'RADIO',
+        keepsakes: 'KEEPSAKES',
+        arcade: 'ARCADE',
+        garden: 'GARDEN',
+        butterfly: 'BUTTERFLY',
+        roadtrip: 'ROADTRIP',
+        motel: 'NEON INN',
+      };
+      const shortName = shortMap[m.id] ?? cab.title.toUpperCase();
+      const aff = getHeroCabinetAffinity(save.settings.avatarIndex, m.id);
+      const affPrefix = aff.tier === 'lucky' ? '★ ' : aff.tier === 'advantage' ? '✓ ' : '';
+      context.font = `bold ${Math.max(7.5, Math.round(rect.unit * 0.115))}px system-ui`;
+      const label = `${hasBonus ? '✦ ' : ''}${affPrefix}${shortName}`;
+      const tw = context.measureText(label).width + 8;
+      const ly = by + sh * 0.32;
+      context.fillStyle = hasBonus ? 'rgba(130, 74, 22, 0.94)' : m.featured ? 'rgba(54, 22, 48, 0.92)' : 'rgba(14, 18, 24, 0.84)';
+      context.beginPath();
+      context.roundRect(bx - tw / 2, ly, tw, 13, 4);
+      context.fill();
+      context.fillStyle = hasBonus || m.featured ? '#ffe8a3' : '#ece4d4';
+      context.fillText(label, bx, ly + 9.5);
+    }
+  }
+  context.restore();
+}
+
 function drawBayHighlight(rect, target) {
   if (!target || target.kind !== 'machine') return;
   const bx = rect.x + (target.x / 18) * rect.w;
@@ -233,37 +459,78 @@ function drawBayHighlight(rect, target) {
   context.restore();
 }
 
-function drawSpriteAt(rect, gx, gy, facing, avatarIdx) {
+function drawSpriteAt(rect, gx, gy, facing, avatarIdx, customSheetKey = null, isPlayer = false) {
   const x = rect.x + (gx / 18) * rect.w;
   const y = rect.y + (gy / 12) * rect.h;
   const unit = rect.unit;
   context.fillStyle = 'rgba(0,0,0,.4)';
   context.beginPath();
-  context.ellipse(x, y + unit * 0.14, unit * 0.2, unit * 0.09, 0, 0, Math.PI * 2);
+  context.ellipse(x, y + unit * 0.16, unit * 0.27, unit * 0.12, 0, 0, Math.PI * 2);
   context.fill();
   const direction = { down: 0, up: 1, left: 2, right: 3 }[facing] ?? 0;
+  const prodRow = [0, 3, 1, 2][direction];
   const frames = [[0, 1, 2], [3, 4, 5], [6, 7], [8, 9]][direction];
   const row = Number.isInteger(avatarIdx) ? avatarIdx : 0;
-  const sprite = stagedWalking
-    ? walkingFrames?.[[0, 3, 1, 2][direction]][stepFrame % 8]
-    : walkingFrames?.[row]?.[frames[stepFrame % frames.length]] ?? walkingFrames?.[0]?.[frames[stepFrame % frames.length]];
+
+  let sprite = null;
+  if (customSheetKey && npcWalkSheets[customSheetKey]) {
+    sprite = npcWalkSheets[customSheetKey][prodRow]?.[stepFrame % 8];
+  } else if (isPlayer) {
+    sprite = stagedWalking
+      ? walkingFrames?.[prodRow]?.[stepFrame % 8]
+      : walkingFrames?.[row]?.[frames[stepFrame % frames.length]] ?? walkingFrames?.[0]?.[frames[stepFrame % frames.length]];
+  } else if (legacyNpcFrames) {
+    sprite = legacyNpcFrames[row]?.[frames[stepFrame % frames.length]] ?? legacyNpcFrames[0]?.[frames[stepFrame % frames.length]];
+  } else {
+    sprite = stagedWalking
+      ? walkingFrames?.[prodRow]?.[stepFrame % 8]
+      : walkingFrames?.[row]?.[frames[stepFrame % frames.length]];
+  }
   if (sprite) {
-    context.drawImage(sprite, x - unit * 0.34, y - unit * 0.88, unit * 0.68, unit * 1.08);
+    context.drawImage(sprite, x - unit * 0.46, y - unit * 1.18, unit * 0.92, unit * 1.44);
   } else {
     context.fillStyle = '#a84e46';
-    context.fillRect(x - unit * 0.14, y - unit * 0.24, unit * 0.28, unit * 0.42);
+    context.fillRect(x - unit * 0.18, y - unit * 0.32, unit * 0.36, unit * 0.54);
   }
 }
 
 function drawAmbientNpcs(rect, timestamp) {
-  const npcs = getAmbientNpcPositions(world.scene, timestamp);
+  const npcs = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, timestamp, world);
   for (const npc of npcs) {
-    drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex);
+    drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false);
+    const px = rect.x + (npc.x / 18) * rect.w;
+    const py = rect.y + (npc.y / 12) * rect.h;
+    context.save();
+    context.textAlign = 'center';
+    const dizzyUntil = dizzyNpcs.get(npc.id) ?? 0;
+    if (timestamp < dizzyUntil) {
+      context.font = `${Math.max(12, Math.round(rect.unit * 0.24))}px system-ui`;
+      context.fillText('💫⭐', px, py - rect.unit * 1.38);
+    }
+    if (npc.nearPlayer) {
+      context.font = `bold ${Math.max(8, Math.round(rect.unit * 0.13))}px system-ui`;
+      const tag = `${npc.name} · ${npc.task}`;
+      const tw = context.measureText(tag).width + 10;
+      context.fillStyle = 'rgba(20, 12, 24, 0.88)';
+      context.beginPath();
+      context.roundRect(px - tw / 2, py - rect.unit * 1.56, tw, 15, 5);
+      context.fill();
+      context.fillStyle = '#ffe8a3';
+      context.fillText(tag, px, py - rect.unit * 1.56 + 10.5);
+    }
+    context.restore();
   }
 }
 
 function drawPlayer(rect) {
-  drawSpriteAt(rect, avatar.x, avatar.y, world.facing, save.settings.avatarIndex ?? 0);
+  const hero = getPlayableHero(save.settings.avatarIndex ?? 0);
+  if (hero.walkSheet === 'player-contender') {
+    drawSpriteAt(rect, avatar.x, avatar.y, world.facing, 0, null, true);
+  } else if (npcWalkSheets[hero.walkSheet]) {
+    drawSpriteAt(rect, avatar.x, avatar.y, world.facing, 0, hero.walkSheet, true);
+  } else {
+    drawSpriteAt(rect, avatar.x, avatar.y, world.facing, hero.legacyRow ?? 0, null, false);
+  }
 }
 
 function renderProceduralWorld(rect, board, base) {
@@ -290,11 +557,11 @@ function sceneGuidance() {
   if (chapter?.ready && chapter.scene === world.scene) {
     return `Story Clue Ready! Approach "${chapter.propLabel}" and press Enter.`;
   }
-  if (world.scene === 'boardwalk') return 'Walk north to the gangway, west to Boardwalk Words, or east to Host Clara.';
-  if (world.scene === 'corridor') return 'North to Seafarer Casino · East to Promenade Casino · West to Capt. Hale.';
-  if (world.scene === 'lounge') return 'Approach any Promenade cabinet, the Radio Console, or the Cargo Shuffle table.';
-  if (world.scene === 'deck') return 'Welcome to the Observation Deck! Approach Chief Navigator Elena.';
-  return 'Walk to any slot machine or the Harbor Beacon and press Enter or tap Interact.';
+  if (world.scene === 'boardwalk') return 'Walk north onto the gangway to board, west to Boardwalk Words, or east to Slick Velvet.';
+  if (world.scene === 'corridor') return 'Walk north to Seafarer Casino, east to Promenade Casino, or south to the Boardwalk.';
+  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore at the stage, or Cargo Shuffle.';
+  if (world.scene === 'deck') return 'Welcome to the Observation Deck! Approach Lady Starlight.';
+  return 'Walk into or click any slot machine (Tennessee Talkin’ is in the center!) or walk through a door.';
 }
 
 function drawSceneHotspots(width, height, unit) {
@@ -345,8 +612,15 @@ function getInteractable() {
 
   // Story props and activities in current scene
   const storyProps = getWorldStoryProps(world.scene, save);
-  const prop = storyProps.find(p => nearAndClear(p.x, p.y, 1.8));
+  const prop = storyProps.find(p => nearAndClear(p.x, p.y, 1.9));
   if (prop) return prop;
+
+  // Living ship NPCs (single source of truth from activeSceneNpcs, no line-of-access block)
+  const npcs = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
+  const npc = npcs
+    .filter(n => Math.hypot(world.x - n.x, world.y - n.y) < 1.95)
+    .sort((a, b) => Math.hypot(world.x - a.x, world.y - a.y) - Math.hypot(world.x - b.x, world.y - b.y))[0];
+  if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
 
   // Exits (Observation Deck opens after Chapter 5)
   const exit = board.exits.find(item => (!item.finale || save.storyPath.length >= 5) && nearAndClear(item.x, item.y, 1.7));
@@ -360,10 +634,6 @@ function getInteractable() {
     .filter(item => nearAndClear(item.approachX ?? item.x, item.approachY ?? item.y, 1.25))
     .sort((a, b) => Math.hypot(world.x - (a.approachX ?? a.x), world.y - (a.approachY ?? a.y)) - Math.hypot(world.x - (b.approachX ?? b.x), world.y - (b.approachY ?? b.y)))[0];
   if (machine) return { ...machine, kind: 'machine', prompt: `Play ${CABINETS[machine.id].title}` };
-
-  // Ambient NPC friendly greeting
-  const npc = getAmbientNpcPositions(world.scene, performance.now()).find(n => nearAndClear(n.x, n.y, 1.4));
-  if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
 
   return null;
 }
@@ -409,6 +679,31 @@ function move(dx, dy) {
   }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
   writeSave(() => persistSave(save));
+
+  // Fluid walk-through doors (no Enter needed)
+  const now = performance.now();
+  if (now - lastDoorTransitionAt > 450) {
+    const exit = BOARDS[world.scene]?.exits?.find(
+      item => (!item.finale || save.storyPath.length >= 5) && Math.hypot(world.x - item.x, world.y - item.y) < 1.05
+    );
+    if (exit) {
+      lastDoorTransitionAt = now;
+      playSound('uiClick', save.settings);
+      travel({ scene: exit.to, x: exit.tx, y: exit.ty, facing: world.facing });
+      return;
+    }
+  }
+
+  // Bump-to-enter slot cabinet when walking onto its front mat while facing it
+  if (now - lastCabinetExitAt > 700) {
+    const bay = BOARDS[world.scene]?.machines?.find(
+      m => Math.hypot(world.x - (m.approachX ?? m.x), world.y - (m.approachY ?? m.y)) < 0.72 && world.facing === m.requiredFacing
+    );
+    if (bay) {
+      playSound('uiClick', save.settings);
+      openCabinet(bay.id, bay);
+    }
+  }
 }
 
 function interact() {
@@ -421,7 +716,7 @@ function interact() {
     return;
   }
   if (target.kind === 'npc') {
-    openModal(target.name, `<p class="modal-lede">“${target.line}”</p>`, [{ label: 'See you around!', run: closeModal }], 'PASSENGER & CREW');
+    openNpcProfileModal(target);
     return;
   }
   if (target.kind === 'words') {
@@ -486,6 +781,9 @@ function openCabinet(id, placement, recovering = false) {
     next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
   }
   next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
+  if (CABINETS[id]?.isTennesseeTheme && !recovering) {
+    next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
+  }
   if (!writeSave(() => persistSave(next, save))) return;
   Object.assign(save, next);
   keys.clear();
@@ -561,10 +859,22 @@ function returnToWorld() {
   if (!id) return;
   if (!writeSave(() => {
     settleRound(save);
-    const next = { ...save, location: safeWorldLocation(save.returnContext ?? world), returnContext: null };
+    const backLoc = safeWorldLocation(save.returnContext ?? world);
+    const bay = BOARDS[backLoc.scene]?.machines?.find(m => m.id === id);
+    if (bay) {
+      const nudge = { up: [0, 0.45], down: [0, -0.45], left: [0.45, 0], right: [-0.45, 0] }[bay.requiredFacing] ?? [0, 0];
+      const nx = backLoc.x + nudge[0];
+      const ny = backLoc.y + nudge[1];
+      if (canStandAt(backLoc.scene, nx, ny)) {
+        backLoc.x = nx;
+        backLoc.y = ny;
+      }
+    }
+    const next = { ...save, location: backLoc, returnContext: null };
     persistSave(next, save);
     Object.assign(save, next);
   })) return;
+  lastCabinetExitAt = performance.now();
   Object.assign(world, save.location);
   refreshWorldHeading();
   updateWallet();
@@ -647,7 +957,8 @@ function openJournal() {
     <div class="journal-stat"><span>Story chapters</span><strong>${save.storyPath.length} / ${STORY.length}</strong></div>
     <div class="journal-stat"><span>Story points</span><strong>${save.storyPoints}</strong></div>
     <div class="journal-stat"><span>Core bonus tiers cleared</span><strong>${totalTiers} / 30</strong></div>
-    <div class="journal-stat"><span>Distinct cabinets</span><strong>${Object.keys(CABINETS).length} (${THEMES.length} themes)</strong></div>`,
+    <div class="journal-stat"><span>Distinct cabinets</span><strong>${Object.keys(CABINETS).length} (${THEMES.length} themes)</strong></div>
+    <div class="journal-stat"><span>Funk Brawls</span><strong>${save.brawls?.wins ?? 0} wins / ${save.brawls?.fights ?? 0} fights</strong></div>`,
     actions,
     'JOURNAL & ACTIVITIES'
   );
@@ -851,7 +1162,10 @@ $('save-import').addEventListener('change', async (event) => {
 });
 
 $('journal-open').addEventListener('click', openJournal);
-$('interact-button').addEventListener('click', interact);
+$('interact-button').addEventListener('click', () => {
+  interact();
+  $('interact-button').blur();
+});
 $('settings').addEventListener('click', openSettings);
 $('cabinet-info').addEventListener('click', () => cabinetUI.openPaytableModal());
 $('modal-close').addEventListener('click', closeModal);
@@ -896,9 +1210,19 @@ $('sound-toggle').addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !$('modal-layer').classList.contains('hidden')) {
-    closeModal();
-    return;
+  if (!$('brawl-overlay')?.classList.contains('hidden')) return;
+  if (event.key === 'Escape') {
+    if (!$('modal-layer').classList.contains('hidden')) {
+      closeModal();
+      return;
+    }
+    const activeId = cabinetUI.getActiveId();
+    if (activeId) {
+      event.preventDefault();
+      if (cabinetUI.closeBonusOverlay?.()) return;
+      returnToWorld();
+      return;
+    }
   }
   if (!$('modal-layer').classList.contains('hidden') || event.target.closest?.('input, select, textarea')) return;
   if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a')) return;
@@ -910,7 +1234,10 @@ window.addEventListener('keydown', (event) => {
     if (save.bonuses[id]?.pendingPrize && !save.pendingRound) cabinetUI.openBonusFeature();
     else spin(false);
   }
-  if (event.key === 'Enter' && !id) interact();
+  if (event.key === 'Enter' && !id) {
+    event.preventDefault();
+    interact();
+  }
 });
 window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
@@ -947,6 +1274,55 @@ document.querySelectorAll('[data-move]').forEach((button) => {
 
 canvas.addEventListener('pointerdown', (event) => {
   const bounds = canvas.getBoundingClientRect();
+  const rect = fitWorldRect(bounds.width, bounds.height);
+  const gx = ((event.clientX - bounds.left - rect.x) / rect.w) * 18;
+  const gy = ((event.clientY - bounds.top - rect.y) / rect.h) * 12;
+
+  // Direct click/tap on any visible NPC (full-body hitbox) opens their profile & brawl option
+  const npcsNow = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
+  const clickedNpc = npcsNow.find(n => Math.hypot(gx - n.x, gy - (n.y - 0.55)) < 1.25);
+  if (clickedNpc) {
+    playSound('uiClick', save.settings);
+    openNpcProfileModal(clickedNpc);
+    return;
+  }
+
+  // Direct click/tap on any story prop or activity opens it
+  const clickedProp = getWorldStoryProps(world.scene, save).find(p => Math.hypot(gx - p.x, gy - p.y) < 1.15);
+  if (clickedProp) {
+    playSound('uiClick', save.settings);
+    if (clickedProp.kind === 'activity-cargo') {
+      openCargoShuffle({ save, writeSave, openModal, onUpdate: updateWallet });
+    } else {
+      const ch = STORY[clickedProp.chapterIndex];
+      const current = nextStory(save);
+      const chapterObj = current && current.index === clickedProp.chapterIndex
+        ? current
+        : { ...ch, index: clickedProp.chapterIndex, ready: false };
+      openStagedStoryScene({ chapter: chapterObj, save, writeSave, openModal, closeModal, artwork, onComplete: () => updateWallet() });
+    }
+    return;
+  }
+
+  if (world.scene === 'boardwalk' && Math.hypot(gx - 4.2, gy - 7.1) < 1.25) {
+    playSound('uiClick', save.settings);
+    openBoardwalkWords({ save, writeSave, openModal, onUpdate: updateWallet });
+    return;
+  }
+
+  // Direct click/tap on any cabinet opens it
+  const clickedBay = BOARDS[world.scene]?.machines?.find(
+    m => Math.hypot(gx - m.x, gy - m.y) < 0.9 || Math.hypot(gx - (m.approachX ?? m.x), gy - (m.approachY ?? m.y)) < 0.75
+  );
+  if (clickedBay) {
+    world.x = clickedBay.approachX ?? clickedBay.x;
+    world.y = clickedBay.approachY ?? clickedBay.y;
+    world.facing = clickedBay.requiredFacing ?? 'up';
+    playSound('uiClick', save.settings);
+    openCabinet(clickedBay.id, clickedBay);
+    return;
+  }
+
   const dx = event.clientX - (bounds.left + bounds.width / 2);
   const dy = event.clientY - (bounds.top + bounds.height / 2);
   if (Math.hypot(dx, dy) < 32) interact();
@@ -975,31 +1351,28 @@ function closeMainMenu() {
 }
 
 function openCharacterSelect() {
-  const roles = [
-    { name: 'Tourist', slot: 'portrait.tourist' },
-    { name: 'Businessperson', slot: 'portrait.businessperson' },
-    { name: 'Soccer Parent', slot: 'portrait.soccer_parent' },
-    { name: 'Nurse', slot: 'portrait.nurse' },
-  ];
   const current = save.settings.avatarIndex ?? 0;
   openModal(
-    'Choose Your Character',
-    `<p class="modal-lede">Visual personalization only — your stats, odds, and story remain identical.</p>
+    'Pick Your Hero',
+    `<p class="modal-lede">Pick your playable hero! Each hero brings 4 RPG attributes, ★ Lucky (+25% win bonus), and ✓ Advantage (+10%) cabinets—every machine remains open to all.</p>
      <div class="char-select-grid">
-       ${roles.map((r, i) => {
-         const src = assetSource(r.slot);
-         const imgHtml = src ? `<img class="char-select-portrait" src="${src}" alt="${r.name}">` : '';
-         return `
+       ${PLAYABLE_HEROES.map((r, i) => `
          <button type="button" class="char-select-card${i === current ? ' active' : ''}" data-avatar="${i}">
-           ${imgHtml}
+           <img class="char-select-portrait" src="${r.portrait}" alt="${r.name}">
            <strong>${r.name}</strong>
-           <small>Cast #${i + 1}</small>
+           <small>${r.sub}</small>
+           <div class="hero-stats-mini">
+             <span>LUCK ${'★'.repeat(r.stats.luck)}</span>
+             <span>STRAT ${'★'.repeat(r.stats.strategy)}</span>
+             <span>PERC ${'★'.repeat(r.stats.perception)}</span>
+             <span>PAT ${'★'.repeat(r.stats.patience)}</span>
+           </div>
+           <small class="hero-lucky-note">★ Lucky: ${r.luckyCabinets.map(id => CABINETS[id]?.title ?? id).join(' · ')}</small>
          </button>
-       `;
-       }).join('')}
+       `).join('')}
      </div>`,
     [{ label: 'Done', run: closeModal }],
-    'CHARACTER SELECTION'
+    'HERO SELECTION'
   );
   document.querySelectorAll('.char-select-card').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1081,7 +1454,7 @@ function initDevHarness() {
   });
   $('dev-trigger-t5')?.addEventListener('click', () => {
     const id = cabinetUI.getActiveId();
-    if (!id || !CORE_FEATURES[id]) return;
+    if (!id || !getBonusTiers(id)) return;
     const next = structuredClone(save);
     next.bonuses[id].tier = 4;
     next.bonuses[id].charge = 3;
@@ -1182,4 +1555,40 @@ if (loadResult.corrupted) {
   showPendingRoundRecovery();
 } else if (!showPendingBonusRecovery()) {
   openMainMenu();
+}
+
+function openNpcProfileModal(npc) {
+  const imgHtml = npc.portraitSrc
+    ? `<img class="char-portrait-img" src="${npc.portraitSrc}" alt="${npc.name}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:2px solid #ffd36b;">`
+    : '';
+  openModal(
+    npc.name,
+    `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+       ${imgHtml}
+       <div><strong>${npc.role}</strong><br><em>${npc.task ?? 'On duty'}</em></div>
+     </div>
+     <p class="modal-lede">“${npc.line}”</p>
+     <p class="modal-note">${npc.bio ?? ''} Style: <strong>${npc.style ?? 'Street Brawl'}</strong> (${npc.hp ?? 38} HP · +${npc.reward ?? 50} Bread)</p>`,
+    [
+      { label: 'Stay Groovy, Cat', run: closeModal },
+      {
+        label: '🥊 Throw Hands! (Live Brawl)',
+        className: 'bonus-button',
+        run: () => {
+          closeModal();
+          openLiveBrawl({
+            opponent: npc,
+            save,
+            writeSave,
+            artwork,
+            onUpdateWallet: updateWallet,
+            onComplete: ({ won, opponentId }) => {
+              if (won && opponentId) dizzyNpcs.set(opponentId, performance.now() + 6000);
+            },
+          });
+        },
+      },
+    ],
+    'SHIP CREW & GUESTS'
+  );
 }

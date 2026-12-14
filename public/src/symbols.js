@@ -36,6 +36,19 @@ export const SYMBOL_META = {
   '🎤': { name: 'Stage Mic', short: 'MIC', color: '#e6d8f5', bg: '#2f1f3b', border: '#d9a5ff', svg: '<rect x="24" y="10" width="16" height="24" rx="8" fill="#d6c8e8" stroke="#fff" stroke-width="2"/><path d="M18 28c0 8 6 14 14 14s14-6 14-14M32 42v10M23 52h18" fill="none" stroke="#f0c8ff" stroke-width="3" stroke-linecap="round"/>' },
   '🌟': { name: 'Spotlight Star', short: 'SPOT', color: '#ffe98c', bg: '#3a2436', border: '#ffcf66', svg: '<polygon points="32,7 38,23 55,24 41,35 46,52 32,42 18,52 23,35 9,24 26,23" fill="#ffe98c" stroke="#fff8d6" stroke-width="2"/><circle cx="32" cy="31" r="5" fill="#fff"/>' },
   '🎵': { name: 'Encore Note', short: 'NOTE', color: '#ff9ec7', bg: '#331c2e', border: '#f584b4', svg: '<path d="M24 46V18l24-5v28" fill="none" stroke="#ff9ec7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="46" r="6" fill="#ff9ec7"/><circle cx="43" cy="41" r="6" fill="#ff9ec7"/>' },
+
+  // Tennessee Talkin': Cinderella • Mother Goose
+  'tt-wild': { name: 'Rhinestone Wild', short: 'WILD', color: '#ffe98c', bg: '#4a203e', border: '#ffd36b', isWild: true, imageSrc: '/assets/production/tennessee-sym-wild.png', svg: '<polygon points="32,6 39,24 58,32 39,40 32,58 25,40 6,32 25,24" fill="#ffe59b" stroke="#fff9e2" stroke-width="2"/>' },
+  'tt-goose': { name: 'Mother Goose', short: 'GOOSE', color: '#fff3d6', bg: '#3b1e38', border: '#f5b878', imageSrc: '/assets/production/tennessee-sym-goose.png', svg: '<circle cx="32" cy="32" r="18" fill="#fff3d6" stroke="#f5b878" stroke-width="2.5"/>' },
+  'tt-storybook': { name: 'Mother Goose Storybook', short: 'BOOK', color: '#ff9ec7', bg: '#3a1b34', border: '#ff8ec2', imageSrc: '/assets/production/tennessee-sym-storybook.png', svg: '<rect x="16" y="12" width="32" height="40" rx="4" fill="#ff9ec7" stroke="#ffe082" stroke-width="2.5"/>' },
+  'tt-butterfly': { name: 'Butterfly Transform', short: 'TRANSFORM', color: '#8ef5e4', bg: '#261e42', border: '#7ee8ff', isTransform: true, imageSrc: '/assets/production/tennessee-sym-butterfly.png', svg: '<ellipse cx="22" cy="32" rx="12" ry="16" fill="#8ef5e4"/><ellipse cx="42" cy="32" rx="12" ry="16" fill="#ff9ec7"/>' },
+  'tt-egg': { name: 'Golden Egg Mystery', short: 'EGG', color: '#ffe082', bg: '#3b2416', border: '#ffd36b', isEgg: true, imageSrc: '/assets/production/tennessee-sym-golden-egg.png', svg: '<ellipse cx="32" cy="34" rx="16" ry="21" fill="#ffe082" stroke="#fff4cc" stroke-width="2.5"/>' },
+  'tt-guitar': { name: 'Jeweled Guitar', short: 'GUITAR', color: '#f2a86b', bg: '#381e2c', border: '#e8b67d', imageSrc: '/assets/production/tennessee-sym-guitar.png', svg: '<circle cx="28" cy="38" r="14" fill="#d97c43" stroke="#ffe1b8" stroke-width="2"/>' },
+  'tt-mic': { name: 'Vintage Mic', short: 'MIC', color: '#e6d8f5', bg: '#2f1f3b', border: '#d9a5ff', imageSrc: '/assets/production/tennessee-sym-mic.png', svg: '<rect x="24" y="10" width="16" height="26" rx="8" fill="#d6c8e8" stroke="#fff" stroke-width="2"/>' },
+  'tt-boot': { name: 'Cinderella Boot', short: 'BOOT', color: '#cfe8ff', bg: '#222745', border: '#9ecbff', imageSrc: '/assets/production/tennessee-sym-boot.png', svg: '<path d="M22 14h16v26l10 6v6H20V14z" fill="#cfe8ff" stroke="#fff" stroke-width="2"/>' },
+  'tt-hat': { name: 'Rhinestone Hat', short: 'HAT', color: '#ff9ec7', bg: '#3a1d30', border: '#ff85b8', imageSrc: '/assets/production/tennessee-sym-hat.png', svg: '<ellipse cx="32" cy="40" rx="22" ry="8" fill="#ff9ec7"/><path d="M20 38c2-12 6-18 12-18s10 6 12 18z" fill="#ff85b8"/>' },
+  'tt-fiddle': { name: 'Jeweled Fiddle', short: 'FIDDLE', color: '#f5b878', bg: '#38201e', border: '#e8a864', imageSrc: '/assets/production/tennessee-sym-fiddle.png', svg: '<ellipse cx="32" cy="38" rx="13" ry="16" fill="#c96f38" stroke="#ffe1b8" stroke-width="2"/>' },
+  'tt-horseshoe': { name: 'Rhinestone Horseshoe', short: 'SHOE', color: '#ffe59b', bg: '#26233d', border: '#ffd36b', imageSrc: '/assets/production/tennessee-sym-horseshoe.png', svg: '<path d="M18 18v18a14 14 0 0 0 28 0V18" fill="none" stroke="#ffe59b" stroke-width="6" stroke-linecap="round"/>' },
 };
 
 // Generic fallback SVG badge for expansion symbols so every single symbol in all 20 cabinets
@@ -44,9 +57,21 @@ export function renderSymbolHTML(symbol, opts = {}) {
   const meta = SYMBOL_META[symbol];
   const isWild = symbol === WILD_SYMBOL || meta?.isWild;
   const isScatter = Boolean(opts.isScatter);
+  const isTransform = Boolean(meta?.isTransform);
+  const isEgg = Boolean(meta?.isEgg);
   const badge = isWild ? '<span class="sym-tag sym-tag-wild">WILD</span>'
     : isScatter ? '<span class="sym-tag sym-tag-scatter">SCATTER</span>'
+    : isTransform ? '<span class="sym-tag sym-tag-transform">UPGRADE</span>'
+    : isEgg ? '<span class="sym-tag sym-tag-egg">MYSTERY</span>'
     : '';
+
+  if (meta?.imageSrc) {
+    return `<div class="sym-token sym-token-art${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta.bg};--sym-border:${meta.border};--sym-color:${meta.color}" data-symbol="${symbol}" title="${meta.name}" aria-label="${meta.name}">
+      <img class="sym-img" src="${meta.imageSrc}" alt="${meta.name}" loading="eager" onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden')">
+      <svg class="sym-svg hidden" viewBox="0 0 64 64" aria-hidden="true">${meta.svg}</svg>
+      ${badge}
+    </div>`;
+  }
 
   if (meta) {
     return `<div class="sym-token${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta.bg};--sym-border:${meta.border};--sym-color:${meta.color}" data-symbol="${symbol}" title="${meta.name}">
@@ -78,8 +103,8 @@ const ROLE_PORTRAIT_SLOT = {
   country: 'portrait.nurse',
 };
 
-// Character portrait renderer for character_anchor & story dialogue (uses staged slots.json art with SVG fallback)
-export function renderCharacterPortraitSVG(role = 'host', artwork = null) {
+// Character portrait renderer for character_anchor & story dialogue (uses staged slots.json art or customSrc with SVG fallback)
+export function renderCharacterPortraitSVG(role = 'host', artwork = null, customSrc = null) {
   const presets = {
     host: { bg: '#223b45', ring: '#e8c47a', coat: '#a94f45', hair: '#57362b', label: 'Clara · Boardwalk Host' },
     mission: { bg: '#162945', ring: '#7ec8ff', coat: '#2f5d96', hair: '#3b2d29', label: 'Cmdr. Vance · Flight Dir.' },
@@ -92,7 +117,7 @@ export function renderCharacterPortraitSVG(role = 'host', artwork = null) {
   };
   const p = presets[role] ?? presets.host;
   const slot = ROLE_PORTRAIT_SLOT[role] ?? 'portrait.tourist';
-  const stagedSrc = artwork?.[slot]?.src;
+  const stagedSrc = customSrc ?? artwork?.[slot]?.src;
   if (stagedSrc && stagedSrc.startsWith('/assets/')) {
     return {
       label: p.label,

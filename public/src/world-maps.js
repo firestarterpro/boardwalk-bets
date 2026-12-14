@@ -44,25 +44,34 @@ export const WORLD_ZONES = {
     walkable: [
       { x1: 2.9, y1: 2.9, x2: 15.1, y2: 9.9 },  // Main Seafarer Casino floor
       { x1: 8.1, y1: 9.8, x2: 9.9, y2: 11.2 },  // South corridor doorway
+      { x1: 1.2, y1: 4.9, x2: 3.1, y2: 5.5 },   // Left-top alcove front
+      { x1: 1.2, y1: 7.0, x2: 3.1, y2: 7.6 },   // Left-mid alcove front
+      { x1: 1.2, y1: 9.1, x2: 3.1, y2: 9.7 },   // Left-bot alcove front
+      { x1: 14.9, y1: 4.9, x2: 16.8, y2: 5.5 }, // Right-top alcove front
+      { x1: 14.9, y1: 7.0, x2: 16.8, y2: 7.6 }, // Right-mid alcove front
+      { x1: 14.9, y1: 9.1, x2: 16.8, y2: 9.7 }, // Right-bot alcove front
     ],
     obstacles: [
-      { x1: 4.9, y1: 4.2, x2: 13.1, y2: 8.7 },  // Central table pit + brass railings
-      { x1: 7.1, y1: 2.6, x2: 8.1, y2: 3.3 },   // Harbor Beacon pedestal
-      { x1: 12.2, y1: 2.6, x2: 15.1, y2: 3.4 }, // Bar counter & stools
+      { x1: 4.9, y1: 4.2, x2: 7.9, y2: 8.7 },    // Left blackjack tables + brass railing
+      { x1: 10.1, y1: 4.2, x2: 13.1, y2: 8.7 },  // Right roulette table + brass railing
+      { x1: 8.55, y1: 5.55, x2: 9.45, y2: 6.20 }, // Tennessee Talkin' centerpiece pedestal
+      { x1: 7.1, y1: 2.6, x2: 8.1, y2: 3.3 },    // Harbor Beacon pedestal
+      { x1: 12.2, y1: 2.6, x2: 15.1, y2: 3.4 },  // Bar counter & stools
     ],
   },
   lounge: {
     walkable: [
-      { x1: 0.8, y1: 4.5, x2: 14.5, y2: 10.6 }, // Promenade Casino main floor
+      { x1: 0.6, y1: 3.4, x2: 17.4, y2: 10.6 }, // Promenade Casino main floor
       { x1: 8.0, y1: 10.5, x2: 10.0, y2: 11.5 }, // South entrance
-      { x1: 2.8, y1: 3.4, x2: 4.6, y2: 4.6 },  // Radio studio steps
-      { x1: 10.5, y1: 3.4, x2: 12.2, y2: 4.6 }, // Stage / Arcade corridor
     ],
     obstacles: [
-      { x1: 5.8, y1: 4.8, x2: 7.9, y2: 8.3 },   // Center-left slot island
-      { x1: 9.6, y1: 5.1, x2: 12.8, y2: 7.5 },  // Center-right slot island
-      { x1: 0.8, y1: 5.2, x2: 3.3, y2: 6.4 },   // Left-upper slot bank
-      { x1: 0.8, y1: 8.3, x2: 3.3, y2: 9.5 },   // Left-lower slot bank
+      { x1: 5.7, y1: 4.9, x2: 8.1, y2: 8.5 },   // Center-left 6-machine island
+      { x1: 10.0, y1: 5.2, x2: 12.9, y2: 7.4 },  // Center-right table 1
+      { x1: 13.8, y1: 5.2, x2: 16.9, y2: 7.4 },  // Center-right table 2
+      { x1: 0.6, y1: 5.0, x2: 3.9, y2: 6.4 },   // Left-upper slot bank body
+      { x1: 0.6, y1: 8.2, x2: 3.5, y2: 9.5 },   // Left-lower slot bank body
+      { x1: 14.5, y1: 8.2, x2: 17.4, y2: 9.5 }, // Right-lower slot bank body
+      { x1: 7.5, y1: 2.2, x2: 10.5, y2: 3.3 },  // Upper-center stage platform
     ],
   },
   deck: {
@@ -114,34 +123,66 @@ export function hasLineOfAccess(scene, x1, y1, x2, y2) {
 // 8 in Promenade Casino (matching the painted slot banks in world-lounge.png)
 export const PHYSICAL_BAYS = {
   casino: [
-    // Left wall bays (approach from right, facing left)
-    { id: 'harbor', placementId: 'seafarer-harbor', x: 2.65, y: 4.15, approachX: 3.35, approachY: 4.15, requiredFacing: 'left' },
-    { id: 'mission', placementId: 'seafarer-mission', x: 2.65, y: 5.05, approachX: 3.35, approachY: 5.05, requiredFacing: 'left' },
-    { id: 'signal', placementId: 'seafarer-signal', x: 2.65, y: 6.25, approachX: 3.35, approachY: 6.25, requiredFacing: 'left' },
-    { id: 'starboard', placementId: 'seafarer-starboard', x: 2.65, y: 7.15, approachX: 3.35, approachY: 7.15, requiredFacing: 'left' },
-    { id: 'internet', placementId: 'seafarer-internet', x: 2.65, y: 8.35, approachX: 3.35, approachY: 8.35, requiredFacing: 'left' },
-    { id: 'entertainment', placementId: 'seafarer-entertainment', x: 2.65, y: 9.25, approachX: 3.35, approachY: 9.25, requiredFacing: 'left' },
+    // Left wall 2-wide alcove pairs (approach from front, facing up)
+    { id: 'harbor', placementId: 'seafarer-harbor', x: 1.55, y: 4.45, approachX: 1.55, approachY: 5.15, requiredFacing: 'up' },
+    { id: 'mission', placementId: 'seafarer-mission', x: 2.48, y: 4.45, approachX: 2.48, approachY: 5.15, requiredFacing: 'up' },
+    { id: 'signal', placementId: 'seafarer-signal', x: 1.55, y: 6.55, approachX: 1.55, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'starboard', placementId: 'seafarer-starboard', x: 2.48, y: 6.55, approachX: 2.48, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'internet', placementId: 'seafarer-internet', x: 1.55, y: 8.65, approachX: 1.55, approachY: 9.35, requiredFacing: 'up' },
+    { id: 'entertainment', placementId: 'seafarer-entertainment', x: 2.48, y: 8.65, approachX: 2.48, approachY: 9.35, requiredFacing: 'up' },
 
-    // Right wall bays (approach from left, facing right)
-    { id: 'sunday', placementId: 'seafarer-sunday', x: 15.35, y: 4.15, approachX: 14.65, approachY: 4.15, requiredFacing: 'right' },
-    { id: 'starlight', placementId: 'seafarer-starlight', x: 15.35, y: 5.05, approachX: 14.65, approachY: 5.05, requiredFacing: 'right' },
-    { id: 'tallships', placementId: 'seafarer-tallships', x: 15.35, y: 6.25, approachX: 14.65, approachY: 6.25, requiredFacing: 'right' },
-    { id: 'moon', placementId: 'seafarer-moon', x: 15.35, y: 7.15, approachX: 14.65, approachY: 7.15, requiredFacing: 'right' },
-    { id: 'synth', placementId: 'seafarer-synth', x: 15.35, y: 8.35, approachX: 14.65, approachY: 8.35, requiredFacing: 'right' },
-    { id: 'track', placementId: 'seafarer-track', x: 15.35, y: 9.25, approachX: 14.65, approachY: 9.25, requiredFacing: 'right' },
+    // Right wall 2-wide alcove pairs (approach from front, facing up)
+    { id: 'sunday', placementId: 'seafarer-sunday', x: 15.52, y: 4.45, approachX: 15.52, approachY: 5.15, requiredFacing: 'up' },
+    { id: 'starlight', placementId: 'seafarer-starlight', x: 16.45, y: 4.45, approachX: 16.45, approachY: 5.15, requiredFacing: 'up' },
+    { id: 'tallships', placementId: 'seafarer-tallships', x: 15.52, y: 6.55, approachX: 15.52, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'moon', placementId: 'seafarer-moon', x: 16.45, y: 6.55, approachX: 16.45, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'synth', placementId: 'seafarer-synth', x: 15.52, y: 8.65, approachX: 15.52, approachY: 9.35, requiredFacing: 'up' },
+    { id: 'track', placementId: 'seafarer-track', x: 16.45, y: 8.65, approachX: 16.45, approachY: 9.35, requiredFacing: 'up' },
+    // Centerpiece showcase
+    { id: 'tennessee', placementId: 'seafarer-tennessee', x: 9.0, y: 5.85, approachX: 9.0, approachY: 6.75, requiredFacing: 'up', featured: true },
   ],
   lounge: [
-    // Left-upper bank
-    { id: 'rivalry', placementId: 'promenade-rivalry', x: 1.15, y: 5.8, approachX: 1.15, approachY: 6.8, requiredFacing: 'up' },
-    { id: 'radio', placementId: 'promenade-radio', x: 2.0, y: 5.8, approachX: 2.0, approachY: 6.8, requiredFacing: 'up' },
-    { id: 'keepsakes', placementId: 'promenade-keepsakes', x: 2.85, y: 5.8, approachX: 2.85, approachY: 6.8, requiredFacing: 'up' },
-    // Left-lower bank
-    { id: 'arcade', placementId: 'promenade-arcade', x: 1.15, y: 8.9, approachX: 1.15, approachY: 9.9, requiredFacing: 'up' },
-    { id: 'garden', placementId: 'promenade-garden', x: 2.0, y: 8.9, approachX: 2.0, approachY: 9.9, requiredFacing: 'up' },
-    { id: 'butterfly', placementId: 'promenade-butterfly', x: 2.85, y: 8.9, approachX: 2.85, approachY: 9.9, requiredFacing: 'up' },
-    // Center-right island
-    { id: 'roadtrip', placementId: 'promenade-roadtrip', x: 10.4, y: 6.4, approachX: 10.4, approachY: 7.9, requiredFacing: 'up' },
-    { id: 'motel', placementId: 'promenade-motel', x: 11.8, y: 6.4, approachX: 11.8, approachY: 7.9, requiredFacing: 'up' },
+    // Left-upper bank (4 spacious bays)
+    { id: 'rivalry', placementId: 'promenade-rivalry', x: 0.85, y: 5.75, approachX: 0.85, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'radio', placementId: 'promenade-radio', x: 1.75, y: 5.75, approachX: 1.75, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'keepsakes', placementId: 'promenade-keepsakes', x: 2.65, y: 5.75, approachX: 2.65, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'arcade', placementId: 'promenade-arcade', x: 3.55, y: 5.75, approachX: 3.55, approachY: 7.25, requiredFacing: 'up' },
+    // Left-lower bank (2 spacious bays)
+    { id: 'garden', placementId: 'promenade-garden', x: 1.25, y: 8.95, approachX: 1.25, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'butterfly', placementId: 'promenade-butterfly', x: 2.85, y: 8.95, approachX: 2.85, approachY: 10.15, requiredFacing: 'up' },
+    // Right-lower bank (2 spacious bays)
+    { id: 'roadtrip', placementId: 'promenade-roadtrip', x: 15.15, y: 8.95, approachX: 15.15, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'motel', placementId: 'promenade-motel', x: 16.75, y: 8.95, approachX: 16.75, approachY: 10.15, requiredFacing: 'up' },
+    // Stage-front Grand Encore showcase
+    { id: 'tennessee-encore', placementId: 'promenade-tennessee-encore', x: 9.0, y: 2.75, approachX: 9.0, approachY: 3.95, requiredFacing: 'up', featured: true },
+  ],
+};
+
+// Warm carpet/brass footpaths guiding players between doors, slot banks, and story landmarks
+export const WORLD_FOOTPATHS = {
+  boardwalk: [
+    [[9, 11.2], [9, 3.6]],
+    [[4.2, 7.1], [11.3, 7.1]],
+  ],
+  corridor: [
+    [[9, 11.2], [9, 3.6]],
+    [[1.4, 5.8], [16.4, 5.8]],
+  ],
+  casino: [
+    [[9, 11.0], [9, 6.75]],
+    [[9, 5.2], [9, 3.1]],
+    [[3.35, 3.8], [14.65, 3.8]],
+    [[3.35, 9.4], [14.65, 9.4]],
+    [[3.35, 3.8], [3.35, 9.4]],
+    [[14.65, 3.8], [14.65, 9.4]],
+  ],
+  lounge: [
+    [[9, 11.2], [9, 4.1], [4.5, 4.1], [4.5, 10.15], [1.25, 10.15]],
+    [[4.5, 7.25], [0.85, 7.25]],
+    [[9, 4.1], [13.4, 4.1], [13.4, 10.15], [16.75, 10.15]],
+  ],
+  deck: [
+    [[9, 10.4], [9, 4.7]],
   ],
 };
 
