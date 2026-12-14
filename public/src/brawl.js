@@ -17,8 +17,10 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
   const overlay = document.getElementById('brawl-overlay');
   if (!overlay) return;
 
+  const hero = getPlayableHero(save.settings?.avatarIndex ?? 0);
+  const perkId = hero.brawlPerk?.id ?? 'combo';
   const oppMaxHp = opponent.hp ?? 40;
-  const playerMaxHp = 40;
+  const playerMaxHp = perkId === 'vital' ? 50 : 40;
   let playerHp = playerMaxHp;
   let oppHp = oppMaxHp;
   let finisher = 0; // 0..100
@@ -31,8 +33,8 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
   let ended = false;
   let rafId = 0;
   let lastTs = performance.now();
-
-  const hero = getPlayableHero(save.settings?.avatarIndex ?? 0);
+  const baseReward = opponent.reward ?? 50;
+  const winBread = perkId === 'cashout' ? Math.round(baseReward * 1.35) : baseReward;
   const oppVisual = opponent.brawlCutoutSrc
     ? `<img class="brawl-cutout-img" src="${opponent.brawlCutoutSrc}" alt="${opponent.name}">`
     : renderCharacterPortraitSVG(opponent.npcRole ?? 'sports', artwork, opponent.portraitSrc ?? null).html;
@@ -44,9 +46,9 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     <div class="brawl-card" role="document">
       <div class="brawl-header">
         <div>
-          <p class="eyebrow">FUNK SHOWDOWN · ${opponent.style?.toUpperCase() ?? 'STREET BRAWL'}</p>
-          <h2 class="brawl-title">You vs. ${opponent.name}</h2>
-          <small class="brawl-sub">${opponent.role} · Reward: +${opponent.reward ?? 50} Bread</small>
+          <p class="eyebrow">FUNK SHOWDOWN · ${opponent.style?.toUpperCase() ?? 'STREET BRAWL'} · ${hero.brawlPerk?.name ?? 'HERO PERK'}</p>
+          <h2 class="brawl-title">${hero.name} vs. ${opponent.name}</h2>
+          <small class="brawl-sub">${opponent.role} · KO Reward: +${winBread} Bread, +1 🎟 &amp; 🔥 Hot Hands</small>
         </div>
         <button type="button" class="quiet-button" id="brawl-retreat">✌️ Slide Out Smooth (Esc)</button>
       </div>
@@ -136,7 +138,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     if (ended) return;
     ended = true;
     cancelAnimationFrame(rafId);
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
 
     if (!retreated) {
       const next = structuredClone(save);
@@ -144,7 +146,10 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       next.brawls.fights += 1;
       if (won) {
         next.brawls.wins += 1;
-        next.credits += opponent.reward ?? 50;
+        next.credits += winBread;
+        next.tickets = (next.tickets ?? 0) + 1;
+        next.hotHands = true;
+        if (opponent.id === 'kung-fu-carl') next.vipUnlocked = true;
         if (!next.brawls.defeated.includes(opponent.id)) {
           next.brawls.defeated.push(opponent.id);
         }
@@ -163,7 +168,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
 
     playSound(won ? 'brawlKo' : 'uiClick', save.settings);
     statusEl.textContent = won
-      ? `JIVE TURKEY KO’D! +${opponent.reward ?? 50} Bread! ${opponent.name} is seein’ stars!`
+      ? `JIVE TURKEY KO’D! +${winBread} Bread, +1 🎟 & 🔥 Hot Hands!${opponent.id === 'kung-fu-carl' ? ' Velvet Vault UNLOCKED!' : ''}`
       : `${opponent.name} got the best of that round—dust yourself off, no Bread lost!`;
 
     window.setTimeout(() => {
@@ -180,8 +185,9 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
 
     punchCooldownUntil = now + 155;
     const isCounter = now < counterUntil;
-    const base = isFinisher ? 20 : (5 + (combo % 4));
-    const dmg = isCounter && !isFinisher ? base * 2 : base;
+    const comboBonus = perkId === 'combo' && combo >= 2 ? 2 : 0;
+    const base = isFinisher ? 20 : (5 + (combo % 4) + comboBonus);
+    const dmg = isCounter && !isFinisher ? base * 2 + (perkId === 'vital' ? 4 : 0) : base;
 
     oppHp = Math.max(0, oppHp - dmg);
     combo += 1;
@@ -191,7 +197,8 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       spawnFloat(`💥 DYN-O-MITE! -${dmg}`, 'finisher');
       playSound('brawlFinisher', save.settings);
     } else {
-      finisher = Math.min(100, finisher + 15);
+      const meterGain = perkId === 'meter' ? 20 : 15;
+      finisher = Math.min(100, finisher + meterGain);
       const shout = isCounter ? `COUNTER ×2! -${dmg}` : `${FUNK_HITS[combo % FUNK_HITS.length]} -${dmg}`;
       spawnFloat(shout, isCounter ? 'counter' : 'hit');
       playSound('brawlPunch', save.settings);
@@ -241,7 +248,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       playerHp = Math.max(0, playerHp - dmg);
 
       if (blocked) {
-        counterUntil = ts + 1500;
+        counterUntil = ts + (perkId === 'counter' ? 2200 : 1500);
         finisher = Math.min(100, finisher + 25);
         spawnFloat('DON’T JIVE ME! COUNTER ×2!', 'counter');
         statusEl.textContent = 'BLOCKED! Counter window open—LAY THE SMACK!';
@@ -267,26 +274,32 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     if (ended) return;
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       finishBrawl(false, true);
       return;
     }
-    if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'j') {
+    const k = e.key.toLowerCase();
+    if (e.key === ' ' || e.key === 'Enter' || k === 'j' || k === 'z') {
       e.preventDefault();
+      e.stopPropagation();
       doPunch(false);
-    } else if (e.key === 'Shift' || e.key.toLowerCase() === 'k') {
+    } else if (e.key === 'Shift' || k === 'k' || k === 'x') {
       e.preventDefault();
+      e.stopPropagation();
       doBlock();
-    } else if (e.key.toLowerCase() === 'f') {
+    } else if (k === 'f' || k === 'c') {
       e.preventDefault();
+      e.stopPropagation();
       doPunch(true);
     }
   }
 
+  document.activeElement?.blur?.();
   overlay.querySelector('#brawl-punch').addEventListener('click', () => doPunch(false));
   oppBox.addEventListener('click', () => doPunch(false));
   overlay.querySelector('#brawl-block').addEventListener('click', doBlock);
   finBtn.addEventListener('click', () => doPunch(true));
   overlay.querySelector('#brawl-retreat').addEventListener('click', () => finishBrawl(false, true));
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
   rafId = requestAnimationFrame(loop);
 }

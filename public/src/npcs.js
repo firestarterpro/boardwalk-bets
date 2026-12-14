@@ -91,6 +91,7 @@ export const SHIP_NPCS = [
     npcRole: 'country',
     avatarIndex: 3,
     walkSheet: 'foxy-circuit',
+    portraitSrc: '/assets/production/portrait-foxy-circuit.png',
     brawlCutoutSrc: '/assets/production/brawl-foxy-circuit.png',
     hp: 36,
     style: 'Rhinestone Snap',
@@ -113,6 +114,7 @@ export const SHIP_NPCS = [
     npcRole: 'sports',
     avatarIndex: 1,
     walkSheet: 'captain-thunder',
+    portraitSrc: '/assets/production/portrait-captain-thunder.png',
     brawlCutoutSrc: '/assets/production/brawl-captain-thunder.png',
     hp: 46,
     style: 'Heavyweight Shuffle',
@@ -134,6 +136,7 @@ export const SHIP_NPCS = [
     npcRole: 'harbor',
     avatarIndex: 2,
     walkSheet: 'slick-velvet',
+    portraitSrc: '/assets/production/portrait-slick-velvet.png',
     brawlCutoutSrc: '/assets/production/brawl-slick-velvet.png',
     hp: 34,
     style: 'Tray-Spin Jab',
@@ -155,6 +158,7 @@ export const SHIP_NPCS = [
     npcRole: 'country',
     avatarIndex: 0,
     walkSheet: 'lady-starlight',
+    portraitSrc: '/assets/production/portrait-lady-starlight.png',
     brawlCutoutSrc: '/assets/production/brawl-lady-starlight.png',
     hp: 38,
     style: 'High-Note Kick',
@@ -163,10 +167,10 @@ export const SHIP_NPCS = [
     bio: 'Headlines the Promenade Music Stage and warms up beside Cinderella Encore.',
     line: 'Dyn-o-mite! That Cinderella Encore machine’s got a 5×5 groove you can’t beat!',
     route: [
-      { scene: 'lounge', x: 8.85, y: 5.2, pauseMs: 35000, task: 'Singing at Promenade Stage' },
-      { scene: 'lounge', x: 4.0, y: 5.0, pauseMs: 24000, task: 'Visiting Radio Studio' },
-      { scene: 'lounge', x: 4.0, y: 9.5, pauseMs: 24000, task: 'Greeting Lounge Guests' },
-      { scene: 'lounge', x: 12.2, y: 8.0, pauseMs: 24000, task: 'Checking Roadtrip Island' },
+      { scene: 'lounge', x: 9.0, y: 4.3, pauseMs: 35000, task: 'Singing at Promenade Stage' },
+      { scene: 'lounge', x: 4.5, y: 4.8, pauseMs: 24000, task: 'Visiting Radio Studio' },
+      { scene: 'lounge', x: 4.5, y: 9.5, pauseMs: 24000, task: 'Greeting Lounge Guests' },
+      { scene: 'lounge', x: 13.4, y: 8.2, pauseMs: 24000, task: 'Checking Roadtrip Island' },
     ],
   },
   {
@@ -176,6 +180,7 @@ export const SHIP_NPCS = [
     npcRole: 'tech',
     avatarIndex: 1,
     walkSheet: 'dj-smooth-t',
+    portraitSrc: '/assets/production/portrait-dj-smooth-t.png',
     brawlCutoutSrc: '/assets/production/brawl-dj-smooth-t.png',
     hp: 36,
     style: 'Puzzle-Tile Parry',
@@ -184,9 +189,9 @@ export const SHIP_NPCS = [
     bio: 'Calculates slot odds in his head and dominates the Cargo Shuffle table.',
     line: 'Can ya dig it? Cargo Shuffle pays out free Spin Tickets for Super Spins!',
     route: [
-      { scene: 'lounge', x: 13.2, y: 8.8, pauseMs: 32000, task: 'Playing Cargo Shuffle' },
-      { scene: 'lounge', x: 11.2, y: 4.6, pauseMs: 24000, task: 'Checking Arcade Hall' },
-      { scene: 'lounge', x: 2.0, y: 6.8, pauseMs: 24000, task: 'Inspecting Left Bank' },
+      { scene: 'lounge', x: 13.4, y: 8.8, pauseMs: 32000, task: 'Playing Cargo Shuffle' },
+      { scene: 'lounge', x: 11.4, y: 4.1, pauseMs: 24000, task: 'Checking Arcade Hall' },
+      { scene: 'lounge', x: 4.5, y: 7.2, pauseMs: 24000, task: 'Inspecting Left Bank' },
     ],
   },
   {
@@ -196,6 +201,7 @@ export const SHIP_NPCS = [
     npcRole: 'cowboys',
     avatarIndex: 2,
     walkSheet: 'dj-smooth-t',
+    portraitSrc: '/assets/production/portrait-dj-smooth-t.png',
     brawlCutoutSrc: '/assets/production/brawl-dj-smooth-t.png',
     hp: 42,
     style: 'alley-cat Hustle',
@@ -205,41 +211,38 @@ export const SHIP_NPCS = [
     line: 'Don’t jive me, slick! I’m huntin’ that 5-tier Cinderella Finale!',
     route: [
       { scene: 'boardwalk', x: 7.4, y: 7.1, pauseMs: 35000, task: 'Checking Boardwalk' },
-      { scene: 'boardwalk', x: 9.0, y: 3.8, pauseMs: 5000, task: 'Pausing at Gangway Door' },
-      { scene: 'corridor', x: 9.0, y: 10.6, pauseMs: 4000, task: 'Entering Ship Corridor' },
+      { scene: 'boardwalk', x: 7.8, y: 5.2, pauseMs: 5000, task: 'Heading to Gangway' },
+      { scene: 'corridor', x: 7.8, y: 8.8, pauseMs: 4000, task: 'Entering Ship Corridor' },
       { scene: 'corridor', x: 9.0, y: 5.8, pauseMs: 30000, task: 'Reading Corridor Signs' },
-      { scene: 'corridor', x: 9.0, y: 3.8, pauseMs: 5000, task: 'Pausing at Seafarer Door' },
-      { scene: 'casino', x: 9.0, y: 10.6, pauseMs: 4000, task: 'Entering Seafarer Casino' },
+      { scene: 'corridor', x: 9.0, y: 4.9, pauseMs: 5000, task: 'Checking Seafarer Door' },
+      { scene: 'casino', x: 9.0, y: 8.9, pauseMs: 4000, task: 'Entering Seafarer Casino' },
       { scene: 'casino', x: 9.0, y: 7.5, pauseMs: 45000, task: 'Admiring Tennessee Talkin’' },
-      { scene: 'casino', x: 9.0, y: 10.6, pauseMs: 5000, task: 'Heading to Corridor' },
-      { scene: 'corridor', x: 16.0, y: 5.8, pauseMs: 5000, task: 'Pausing at Promenade Door' },
-      { scene: 'lounge', x: 9.0, y: 10.8, pauseMs: 4000, task: 'Entering Promenade' },
-      { scene: 'lounge', x: 8.85, y: 6.0, pauseMs: 40000, task: 'Touring Promenade' },
-      { scene: 'lounge', x: 9.0, y: 10.8, pauseMs: 5000, task: 'Heading Back to Pier' },
+      { scene: 'casino', x: 9.0, y: 9.2, pauseMs: 5000, task: 'Heading to Corridor' },
+      { scene: 'corridor', x: 14.5, y: 5.8, pauseMs: 5000, task: 'Heading to Promenade' },
+      { scene: 'lounge', x: 9.0, y: 9.2, pauseMs: 4000, task: 'Entering Promenade' },
+      { scene: 'lounge', x: 9.0, y: 4.2, pauseMs: 40000, task: 'Touring Promenade' },
+      { scene: 'lounge', x: 9.0, y: 9.2, pauseMs: 5000, task: 'Heading Back to Pier' },
     ],
   },
   {
     id: 'kung-fu-carl',
     name: 'Kung-Fu Carl',
-    role: 'Off-Duty Ship Security',
+    role: 'Velvet Vault Bouncer',
     npcRole: 'sports',
     avatarIndex: 1,
     walkSheet: 'captain-thunder',
+    portraitSrc: '/assets/production/portrait-captain-thunder.png',
     brawlCutoutSrc: '/assets/production/brawl-captain-thunder.png',
     hp: 46,
     style: '70s Dojo Karate',
     signatureMove: 'Flying Tiger Chop',
     reward: 70,
-    bio: 'Patrols the ship’s corridors and casino doors, practicing chops between shifts.',
-    line: 'Stay sharp, cat! If you wanna test your hands, I’m always game for a friendly spar!',
+    bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him or earn a Tier 3+ Slot Pass to get inside!',
+    line: 'Hold it, cat! Beat me in a friendly spar or flash a Tier 3+ VIP Pass to enter The Velvet Vault!',
     route: [
-      { scene: 'corridor', x: 5.0, y: 5.8, pauseMs: 30000, task: 'Patrolling West Corridor' },
-      { scene: 'corridor', x: 14.0, y: 5.8, pauseMs: 30000, task: 'Patrolling East Corridor' },
-      { scene: 'corridor', x: 9.0, y: 3.8, pauseMs: 5000, task: 'Pausing at Seafarer Door' },
-      { scene: 'casino', x: 9.0, y: 10.2, pauseMs: 50000, task: 'Guarding Seafarer Door' },
-      { scene: 'casino', x: 9.0, y: 10.7, pauseMs: 4500, task: 'Stepping Out to Corridor' },
-      { scene: 'corridor', x: 16.0, y: 5.8, pauseMs: 5000, task: 'Pausing at Promenade Door' },
-      { scene: 'lounge', x: 9.0, y: 10.4, pauseMs: 50000, task: 'Checking Promenade Door' },
+      { scene: 'corridor', x: 2.35, y: 5.8, pauseMs: 55000, task: 'Guarding Velvet Vault Door' },
+      { scene: 'corridor', x: 5.2, y: 5.8, pauseMs: 22000, task: 'Patrolling West Corridor' },
+      { scene: 'corridor', x: 13.5, y: 5.8, pauseMs: 22000, task: 'Patrolling East Corridor' },
     ],
   },
   {
@@ -249,6 +252,7 @@ export const SHIP_NPCS = [
     npcRole: 'host',
     avatarIndex: 0,
     walkSheet: 'foxy-circuit',
+    portraitSrc: '/assets/production/portrait-foxy-circuit.png',
     brawlCutoutSrc: '/assets/production/brawl-foxy-circuit.png',
     hp: 35,
     style: 'Quick-Wit Slap',
@@ -258,11 +262,11 @@ export const SHIP_NPCS = [
     line: 'Spell it out, honey—Boardwalk Words’ll hook you up with free Spin Tickets!',
     route: [
       { scene: 'boardwalk', x: 5.2, y: 7.1, pauseMs: 28000, task: 'Playing Boardwalk Words' },
-      { scene: 'boardwalk', x: 9.0, y: 3.8, pauseMs: 4500, task: 'Pausing at Gangway Door' },
+      { scene: 'boardwalk', x: 7.4, y: 5.4, pauseMs: 4500, task: 'Heading to Gangway' },
       { scene: 'corridor', x: 9.0, y: 6.2, pauseMs: 25000, task: 'Walking Corridor' },
-      { scene: 'corridor', x: 9.0, y: 3.8, pauseMs: 4500, task: 'Pausing at Seafarer Door' },
+      { scene: 'corridor', x: 9.0, y: 4.9, pauseMs: 4500, task: 'Checking Seafarer Door' },
       { scene: 'casino', x: 12.8, y: 3.7, pauseMs: 32000, task: 'Visiting Seafarer Bar' },
-      { scene: 'casino', x: 9.0, y: 10.7, pauseMs: 4500, task: 'Heading Down to Pier' },
+      { scene: 'casino', x: 7.6, y: 9.2, pauseMs: 4500, task: 'Heading Down to Pier' },
     ],
   },
   {
@@ -272,6 +276,8 @@ export const SHIP_NPCS = [
     npcRole: 'crew',
     avatarIndex: 3,
     walkSheet: 'velvet-vanessa',
+    portraitSrc: '/assets/production/portrait-velvet-vanessa.png',
+    brawlCutoutSrc: '/assets/production/brawl-velvet-vanessa.png',
     hp: 40,
     style: 'Cool-Cat Dodge',
     signatureMove: 'Sunburst Backhand',
@@ -280,15 +286,15 @@ export const SHIP_NPCS = [
     line: 'Outta sight! This floating casino’s got more groove than a Saturday night soul train.',
     route: [
       { scene: 'boardwalk', x: 9.0, y: 9.5, pauseMs: 45000, task: 'Enjoying Sea Breeze' },
-      { scene: 'boardwalk', x: 9.0, y: 3.8, pauseMs: 5000, task: 'Pausing at Gangway Door' },
+      { scene: 'boardwalk', x: 7.6, y: 5.2, pauseMs: 5000, task: 'Heading to Gangway' },
       { scene: 'corridor', x: 11.5, y: 5.8, pauseMs: 35000, task: 'Browsing Corridor' },
-      { scene: 'corridor', x: 16.0, y: 5.8, pauseMs: 5000, task: 'Pausing at Promenade Door' },
-      { scene: 'lounge', x: 6.0, y: 9.4, pauseMs: 65000, task: 'Listening to Stage' },
-      { scene: 'lounge', x: 9.0, y: 10.8, pauseMs: 5000, task: 'Heading to Seafarer' },
+      { scene: 'corridor', x: 14.5, y: 5.8, pauseMs: 5000, task: 'Heading to Promenade' },
+      { scene: 'lounge', x: 5.0, y: 9.4, pauseMs: 65000, task: 'Listening to Stage' },
+      { scene: 'lounge', x: 9.0, y: 9.2, pauseMs: 5000, task: 'Heading to Seafarer' },
       { scene: 'casino', x: 4.0, y: 6.5, pauseMs: 75000, task: 'Checking Seafarer Slots' },
-      { scene: 'casino', x: 9.0, y: 3.3, pauseMs: 5000, task: 'Heading to Observation Deck' },
+      { scene: 'casino', x: 9.0, y: 4.2, pauseMs: 5000, task: 'Heading to Observation Deck' },
       { scene: 'deck', x: 5.0, y: 6.5, pauseMs: 75000, task: 'Stargazing on Deck' },
-      { scene: 'deck', x: 9.0, y: 10.2, pauseMs: 5000, task: 'Heading Downstairs' },
+      { scene: 'deck', x: 9.0, y: 9.0, pauseMs: 5000, task: 'Heading Downstairs' },
     ],
   },
   {
@@ -298,6 +304,8 @@ export const SHIP_NPCS = [
     npcRole: 'harbor',
     avatarIndex: 2,
     walkSheet: 'sailor-sam',
+    portraitSrc: '/assets/production/portrait-sailor-sam.png',
+    brawlCutoutSrc: '/assets/production/brawl-sailor-sam.png',
     hp: 42,
     style: 'Sea-Leg Sway',
     signatureMove: 'Lookout Lunge',
@@ -307,9 +315,9 @@ export const SHIP_NPCS = [
     route: [
       { scene: 'deck', x: 12.5, y: 6.5, pauseMs: 45000, task: 'Scanning Horizon' },
       { scene: 'deck', x: 4.5, y: 6.5, pauseMs: 25000, task: 'Checking Port Rail' },
-      { scene: 'deck', x: 9.0, y: 10.2, pauseMs: 5000, task: 'Pausing at Deck Door' },
-      { scene: 'casino', x: 9.0, y: 4.0, pauseMs: 45000, task: 'Checking Beacon' },
-      { scene: 'casino', x: 9.0, y: 10.7, pauseMs: 5000, task: 'Pausing at Corridor Door' },
+      { scene: 'deck', x: 9.0, y: 8.8, pauseMs: 5000, task: 'Heading Downstairs' },
+      { scene: 'casino', x: 9.0, y: 4.2, pauseMs: 45000, task: 'Checking Beacon' },
+      { scene: 'casino', x: 7.8, y: 9.2, pauseMs: 5000, task: 'Heading to Corridor' },
       { scene: 'corridor', x: 7.0, y: 5.8, pauseMs: 35000, task: 'Walking Corridor' },
     ],
   },
@@ -437,6 +445,7 @@ export const SHIP_NPCS = [
 
 const WALK_SPEED = 0.95; // tiles per second
 const npcClocks = SHIP_NPCS.map((_, idx) => idx * 14500);
+const npcWalkClocks = SHIP_NPCS.map(() => 0);
 
 function evalNpcAt(npc, idx, clockMs, scene, playerPos) {
   const stops = npc.route;
@@ -463,6 +472,7 @@ function evalNpcAt(npc, idx, clockMs, scene, playerPos) {
   let curScene = seg.cur.scene;
   let facing = 'down';
   let task = seg.cur.task;
+  let isMoving = false;
 
   if (localT > seg.pauseMs) {
     if (seg.cur.scene === seg.next.scene) {
@@ -472,6 +482,7 @@ function evalNpcAt(npc, idx, clockMs, scene, playerPos) {
       const dx = seg.next.x - seg.cur.x;
       const dy = seg.next.y - seg.cur.y;
       facing = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'down' : 'up');
+      isMoving = p < 1;
     } else {
       curScene = seg.next.scene;
       x = seg.next.x;
@@ -488,11 +499,12 @@ function evalNpcAt(npc, idx, clockMs, scene, playerPos) {
     const pdy = playerPos.y - y;
     if (Math.hypot(pdx, pdy) < 2.0) {
       nearPlayer = true;
+      isMoving = false;
       facing = Math.abs(pdx) >= Math.abs(pdy) ? (pdx >= 0 ? 'right' : 'left') : (pdy >= 0 ? 'down' : 'up');
     }
   }
 
-  return { ...npc, x, y, facing, task, nearPlayer };
+  return { ...npc, x, y, facing, task, nearPlayer, isMoving, walkStep: Math.floor(npcWalkClocks[idx] / 140) };
 }
 
 export function stepSceneNpcs(scene, dtMs, playerPos = null) {
@@ -526,7 +538,11 @@ export function stepSceneNpcs(scene, dtMs, playerPos = null) {
       const pdx = playerPos.x - updated.x;
       const pdy = playerPos.y - updated.y;
       updated.nearPlayer = true;
+      updated.isMoving = false;
       updated.facing = Math.abs(pdx) >= Math.abs(pdy) ? (pdx >= 0 ? 'right' : 'left') : (pdy >= 0 ? 'down' : 'up');
+    } else if (updated.isMoving) {
+      npcWalkClocks[idx] += Math.max(0, dtMs);
+      updated.walkStep = Math.floor(npcWalkClocks[idx] / 140);
     }
     active.push(updated);
   }

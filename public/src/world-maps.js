@@ -82,6 +82,15 @@ export const WORLD_ZONES = {
       { x1: 8.2, y1: 3.6, x2: 9.8, y2: 4.6 },   // Observation Helm
     ],
   },
+  vip: {
+    walkable: [
+      { x1: 2.2, y1: 3.0, x2: 15.8, y2: 9.8 },  // Velvet Vault main floor
+      { x1: 15.6, y1: 4.8, x2: 17.2, y2: 6.8 }, // East corridor doorway
+    ],
+    obstacles: [
+      { x1: 7.4, y1: 4.7, x2: 10.6, y2: 7.1 },  // Center VIP Velvet Table
+    ],
+  },
 };
 
 const FOOT_HW = 0.26;
@@ -156,6 +165,7 @@ export const PHYSICAL_BAYS = {
     // Stage-front Grand Encore showcase
     { id: 'tennessee-encore', placementId: 'promenade-tennessee-encore', x: 9.0, y: 2.75, approachX: 9.0, approachY: 3.95, requiredFacing: 'up', featured: true },
   ],
+  vip: [],
 };
 
 // Warm carpet/brass footpaths guiding players between doors, slot banks, and story landmarks
@@ -184,28 +194,14 @@ export const WORLD_FOOTPATHS = {
   deck: [
     [[9, 10.4], [9, 4.7]],
   ],
+  vip: [
+    [[16.5, 5.8], [11.2, 5.8]],
+    [[6.8, 5.8], [3.5, 5.8]],
+  ],
 };
 
-// Lightweight deterministic ambient NPCs per venue
-export const AMBIENT_NPCS = {
-  boardwalk: [
-    { id: 'amb-bw-1', name: 'Boardwalk Stroller', avatarIndex: 2, x1: 7.0, y1: 7.1, x2: 11.0, y2: 7.1, speed: 0.9, line: 'The ship looks lovely tonight! Have you tried Harbor Lights inside?' },
-    { id: 'amb-bw-2', name: 'Pier Guest', avatarIndex: 1, x1: 7.2, y1: 9.7, x2: 10.6, y2: 9.7, speed: 0.7, line: 'I heard the Promenade Casino has a great country stage.' },
-  ],
-  corridor: [
-    { id: 'amb-co-1', name: 'Ship Steward', avatarIndex: 1, x1: 11.5, y1: 5.8, x2: 15.2, y2: 5.8, speed: 0.85, line: 'Seafarer Casino is straight ahead; Promenade Casino is to the east.' },
-  ],
-  casino: [
-    { id: 'amb-ca-1', name: 'Seafarer Guest', avatarIndex: 0, x1: 3.8, y1: 3.6, x2: 6.4, y2: 3.6, speed: 0.8, line: 'All 12 machines along the left and right walls are open to play!' },
-    { id: 'amb-ca-2', name: 'Floor Attendant', avatarIndex: 3, x1: 13.8, y1: 3.9, x2: 13.8, y2: 8.8, speed: 0.75, line: 'Free Play never risks your credits, and every spin advances your story.' },
-  ],
-  lounge: [
-    { id: 'amb-lo-1', name: 'Promenade Guest', avatarIndex: 2, x1: 4.5, y1: 9.2, x2: 8.8, y2: 9.2, speed: 0.8, line: 'Check out the Radio Studio up north or the Cargo Shuffle table!' },
-  ],
-  deck: [
-    { id: 'amb-de-1', name: 'Deck Lookout', avatarIndex: 1, x1: 3.2, y1: 6.5, x2: 6.5, y2: 6.5, speed: 0.7, line: 'What a view of the Atlantic from the Observation Deck!' },
-  ],
-};
+// Lightweight deterministic ambient NPCs per venue (managed by npcs.js SHIP_NPCS)
+export const AMBIENT_NPCS = {};
 
 export function getAmbientNpcPositions(scene, timestamp) {
   const list = AMBIENT_NPCS[scene] ?? [];

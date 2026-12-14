@@ -13,7 +13,7 @@ const VALID_MODIFIERS = ['wild', 'stretched_wild', 'section_wild', 'diagonal', '
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
-  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck'].includes(value.scene)
+  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck', 'vip'].includes(value.scene)
   && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {
@@ -34,6 +34,8 @@ export function emptySave() {
     bonuses: Object.fromEntries(CABINET_IDS.map(id => [id, emptyBonus()])),
     activities: { wordGamesCompleted: [] },
     brawls: { wins: 0, fights: 0, defeated: [] },
+    vipUnlocked: false,
+    hotHands: false,
     progressives: { ...DEFAULT_PROGRESSIVES },
     settings: {
       reducedMotion: false,
@@ -88,6 +90,8 @@ export function validateSave(candidate) {
   if (!isRecord(migrated.brawls) || !isCount(migrated.brawls.wins) || !isCount(migrated.brawls.fights) || !Array.isArray(migrated.brawls.defeated)) {
     migrated.brawls = { wins: 0, fights: 0, defeated: [] };
   }
+  migrated.vipUnlocked = Boolean(migrated.vipUnlocked);
+  migrated.hotHands = Boolean(migrated.hotHands);
   migrated.progressives = {
     minor: isCount(migrated.progressives?.minor) ? migrated.progressives.minor : DEFAULT_PROGRESSIVES.minor,
     major: isCount(migrated.progressives?.major) ? migrated.progressives.major : DEFAULT_PROGRESSIVES.major,

@@ -1,6 +1,7 @@
 import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from './content.js';
 import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextStory, simulate } from './game.js';
-import { getHeroCabinetAffinity } from './heroes.js';
+import { getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
+import { getStoryLeadProfile } from './npcs.js';
 import { DEFAULT_PROGRESSIVES } from './storage.js';
 import { playSound } from './audio.js';
 import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML } from './symbols.js';
@@ -199,12 +200,15 @@ export function createCabinetController({
         `;
       } else {
         charAnchor.classList.remove('is-tennessee-stage');
-        const portrait = renderCharacterPortraitSVG(cabinet.characterRole ?? 'host', currentArtwork);
+        const leadMap = { host: 'host', harbor: 'harbor', tech: 'tech', cowboys: 'cowboys', crew: 'crew', sports: 'harbor' };
+        const lead = getStoryLeadProfile(leadMap[cabinet.characterRole] ?? 'host');
+        const hero = getPlayableHero(getSave()?.settings?.avatarIndex ?? 0);
         charAnchor.innerHTML = `
-          <div class="char-avatar">${portrait.html}</div>
+          <div class="char-avatar"><img class="char-portrait-img" src="${lead.portraitSrc}" alt="${lead.name}"></div>
           <div class="char-bubble">
-            <strong class="char-name">${portrait.label}</strong>
+            <strong class="char-name">${lead.name} · ${lead.role}</strong>
             <p id="character-line" class="char-line">${cabinet.promise ?? cabinet.subtitle}</p>
+            <small class="char-hero-tag">Playing as: ${hero.name}</small>
           </div>
         `;
       }

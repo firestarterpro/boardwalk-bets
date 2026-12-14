@@ -41,6 +41,7 @@ export const BOARDS = {
       { x: 9, y: 3.5, to: 'casino', tx: 9, ty: 9.6, prompt: 'Enter Seafarer Casino' },
       { x: 9, y: 11.2, to: 'boardwalk', tx: 9, ty: 5.0, prompt: 'Return down the gangway' },
       { x: 16.5, y: 5.8, to: 'lounge', tx: 9, ty: 9.8, prompt: 'Enter Promenade Casino' },
+      { x: 1.4, y: 5.8, to: 'vip', tx: 14.8, ty: 5.8, prompt: 'Enter The Velvet Vault (VIP)', vipGate: true },
     ],
     machines: [],
   },
@@ -69,6 +70,14 @@ export const BOARDS = {
     width: WORLD_COLS,
     height: WORLD_ROWS,
     exits: [{ x: 9, y: 10.4, to: 'casino', tx: 9, ty: 4.4, prompt: 'Return to Seafarer Casino' }],
+    machines: [],
+  },
+  vip: {
+    title: 'The Velvet Vault',
+    label: 'VIP PARLOR · THE VELVET VAULT',
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 16.5, y: 5.8, to: 'corridor', tx: 2.9, ty: 5.8, prompt: 'Return to Ship’s Corridors' }],
     machines: [],
   },
 };
@@ -631,6 +640,7 @@ export function revealBonus(save, cabinetId, choice = null, extra = {}) {
     next.settledAwards.push(awardId);
   }
   bonus.tier = Math.max(bonus.tier, prize.tier);
+  if (bonus.tier >= 3) next.vipUnlocked = true;
   bonus.charge = 0;
   bonus.pendingPrize = null;
   if (CABINETS[cabinetId]?.isTennesseeTheme) {

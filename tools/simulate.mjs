@@ -307,6 +307,12 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   const progRestored = storage.importSave(await storage.exportSave(progSave).text());
   assert.equal(progRestored.progressives.minor, progSave.progressives.minor, 'progressives survive export/import');
 
+  // 23. VIP Velvet Vault walkability & NPC brawl cutouts
+  assert.equal(worldMaps.canStandAt('vip', 14.8, 5.8), true, 'VIP Velvet Vault east spawn is walkable');
+  for (const npc of npcsMod.SHIP_NPCS) {
+    assert.ok(npc.brawlCutoutSrc && npc.portraitSrc, npc.id + ' has dedicated NPC portrait and brawl cutout');
+  }
+
   process.stdout.write('PASS: 22 cabinets x 3 grids, 30 core + Tennessee 5-tier ladders, 22 non-overlapping bays, 5-scene NPC schedules, center runway, door spawns, collision, corrupt-save guard, zero-credit story, save migration & recovery.');
 `], { encoding: 'utf8' });
 rmSync(scratch, { recursive: true, force: true });
