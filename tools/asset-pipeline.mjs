@@ -15,6 +15,19 @@ function listSlots() {
   }
 }
 
+// Reads the pixel size from a PNG or JPG header. Returns null for anything else.
+function readImageSize(path) {
+  const data = readFileSync(path);
+  if (data.length > 24 && data.readUInt32BE(0) === 0x89504e47) return [data.readUInt32BE(16), data.readUInt32BE(20)];
+  if (data.length > 4 && data.readUInt16BE(0) === 0xffd8) {
+    for (let at = 2; at + 9 < data.length && data[at] === 0xff; at += 2 + data.readUInt16BE(at + 2)) {
+      const marker = data[at + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)];
+    }
+  }
+  return null;
+}
+
 function help() {
   process.stdout.write('Boardwalk Bets asset slots\n\n');
   process.stdout.write('  node tools/asset-pipeline.mjs list\n');
@@ -32,6 +45,13 @@ if (command === 'list') {
   if (!existsSync(sourcePath)) throw new Error(`Source image not found: ${sourcePath}`);
   const extension = extname(sourcePath).toLowerCase();
   if (!['.png', '.jpg', '.jpeg', '.webp', '.svg'].includes(extension)) throw new Error('Use a PNG, JPG, WebP, or SVG source image.');
+  // Reel symbols draw at about 60 px and every one is stored for offline play, so a full-size master must be shrunk first.
+  const size = readImageSize(sourcePath);
+  const [targetWidth, targetHeight] = slot.targetDimensions;
+  const oversized = size && (size[0] > targetWidth || size[1] > targetHeight);
+  if (oversized && slotId.includes('.sym.')) {
+    throw new Error(`${basename(sourcePath)} is ${size[0]}x${size[1]}. Resize reel symbols to ${targetWidth}x${targetHeight} before staging ${slotId}. Nothing was changed.`);
+  }
   const safeName = slotId.replace(/[^a-z0-9-]/gi, '-');
   const outputDirectory = join(root, 'public', 'assets', 'production');
   const outputName = `${safeName}${extension}`;
@@ -44,6 +64,7 @@ if (command === 'list') {
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   process.stdout.write(`Staged ${slotId} -> ${slot.src}\n`);
   process.stdout.write(`Expected dimensions: ${slot.targetDimensions[0]}x${slot.targetDimensions[1]} (image was copied without resizing).\n`);
+  if (oversized) process.stdout.write(`WARNING: the image is ${size[0]}x${size[1]}, larger than this slot needs. Resize it and stage again to keep the offline download small.\n`);
   process.stdout.write('Bump the service-worker cache version when releasing the updated asset set.\n');
 } else {
   help();
