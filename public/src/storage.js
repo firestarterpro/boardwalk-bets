@@ -1,3 +1,4 @@
+import { PLAYABLE_HEROES } from './heroes.js';
 import { BONUS_EFFECTS, CABINET_RULES, CORE_CABINETS, EXPANSION_CABINETS, STORY } from './content.js';
 
 export const SAVE_KEY = 'boardwalk-bets-save';
@@ -75,7 +76,7 @@ export function validateSave(candidate) {
   if (!Number.isFinite(migrated.settings.volume) || migrated.settings.volume < 0 || migrated.settings.volume > 1) {
     migrated.settings.volume = 0.7;
   }
-  if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex > 4) {
+  if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex >= PLAYABLE_HEROES.length) {
     migrated.settings.avatarIndex = 0;
   }
   migrated.favorites ??= [];

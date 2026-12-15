@@ -26,7 +26,7 @@ import {
 } from './world-maps.js';
 import { getActiveSceneNpcs, stepSceneNpcs } from './npcs.js';
 import { openLiveBrawl } from './brawl.js';
-import { PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
+import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
 import {
   drawWorldStoryLayer,
   getWorldStoryProps,
@@ -675,8 +675,10 @@ function drawSpriteAt(rect, gx, gy, facing, avatarIdx, customSheetKey = null, is
   }
 }
 
+// Whoever she is playing as is not also standing around the ship.
 function sceneNpcs() {
-  return activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
+  const star = getPlayableHero(save.settings.avatarIndex ?? 0).id;
+  return (activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world)).filter(npc => npc.id !== star);
 }
 
 function drawNpcTags(rect, timestamp) {
@@ -830,7 +832,11 @@ function refreshWorldHeading() {
   if ($('venue-label')) $('venue-label').textContent = `${board.label} · ${hero.name.toUpperCase()}`;
   const mmStatus = $('mm-status');
   if (mmStatus) {
-    mmStatus.innerHTML = `<strong>${board.title}</strong> (${board.label})<br>Hero: <strong>${hero.name}</strong> · Bread: <strong>${save.credits.toLocaleString()}</strong> · Tickets: <strong>${save.tickets}</strong> · Story: <strong>${save.storyPoints}</strong>`;
+    const chip = (icon, label, amount) => `<span class="mm-chip"><img src="/assets/production/ui-${icon}.png" alt=""><b>${amount.toLocaleString()}</b> ${label}</span>`;
+    mmStatus.innerHTML = chip('bread-coin', 'Bread', save.credits) + chip('ticket', 'Tickets', save.tickets) + chip('story-star', 'Story', save.storyPoints);
+    $('mm-star-img').src = hero.brawlCutout;
+    $('mm-star-name').textContent = hero.name;
+    $('mm-place').textContent = board.title;
   }
 }
 
@@ -1842,42 +1848,65 @@ function bringBackAdventure(key) {
   if (!showPendingRoundRecovery() && !showPendingBonusRecovery()) showToast('Welcome back! Your adventure is right where you left it.');
 }
 
+// Small cards first. A tap opens one star's details, with a single button to play as them.
 function openCharacterSelect() {
   const current = save.settings.avatarIndex ?? 0;
   openModal(
-    'Pick Your Hero',
-    `<p class="modal-lede">Pick your playable hero! Each hero brings 4 RPG attributes, ★ Lucky (+25% win bonus), and ✓ Advantage (+10%) cabinets—every machine remains open to all.</p>
-     <div class="char-select-grid">
-       ${PLAYABLE_HEROES.map((r, i) => `
-         <button type="button" class="char-select-card${i === current ? ' active' : ''}" data-avatar="${i}">
-           <img class="char-select-portrait" src="${r.portrait}" alt="${r.name}">
-           <strong>${r.name}</strong>
-           <small>${r.sub}</small>
-           <div class="hero-stats-mini">
-             <span>LUCK ${'★'.repeat(r.stats.luck)}</span>
-             <span>STRAT ${'★'.repeat(r.stats.strategy)}</span>
-             <span>PERC ${'★'.repeat(r.stats.perception)}</span>
-             <span>PAT ${'★'.repeat(r.stats.patience)}</span>
-           </div>
-           <small class="hero-lucky-note">★ Lucky: ${r.luckyCabinets.map(id => CABINETS[id]?.title ?? id).join(' · ')}</small>
-         </button>
-       `).join('')}
-     </div>`,
-    [{ label: 'Done', run: closeModal }],
-    'HERO SELECTION'
+    'Pick Your Star',
+    `<div class="star-grid">
+       ${HERO_ORDER.map((id) => {
+         const index = PLAYABLE_HEROES.findIndex(hero => hero.id === id);
+         const hero = PLAYABLE_HEROES[index];
+         return `<button type="button" class="star-card${index === current ? ' active' : ''}" data-avatar="${index}"${index === current ? ' aria-current="true"' : ''}>
+           <img src="${hero.portrait}" alt=""><strong>${hero.name.replace('Businessman', 'Business&shy;man')}</strong>
+         </button>`;
+       }).join('')}
+     </div>
+     <div id="star-detail" class="star-detail hidden"></div>`,
+    [],
+    'TAP A FACE TO MEET THEM'
   );
-  document.querySelectorAll('.char-select-card').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.avatar);
-      const next = { ...save, settings: { ...save.settings, avatarIndex: idx } };
-      if (writeSave(() => persistSave(next, save))) {
-        Object.assign(save, next);
-        refreshWorldHeading();
-        updateWallet();
-        document.querySelectorAll('.char-select-card').forEach(b => b.classList.toggle('active', Number(b.dataset.avatar) === idx));
-      }
-    });
+  document.querySelectorAll('.star-card').forEach((card) => {
+    card.addEventListener('click', () => showStarDetail(Number(card.dataset.avatar), card));
   });
+}
+
+function showStarDetail(index, card) {
+  const hero = PLAYABLE_HEROES[index];
+  const playing = index === (save.settings.avatarIndex ?? 0);
+  const machines = hero.luckyCabinets.map(id => CABINETS[id].title).join(' and ');
+  const detail = $('star-detail');
+  detail.innerHTML = `
+    <div class="star-detail-art"><img src="${hero.brawlCutout}" alt=""></div>
+    <div class="star-detail-text">
+      <p class="eyebrow">${hero.sub}</p>
+      <h3>${hero.name}</h3>
+      <p>${hero.specialty}</p>
+      <p><strong>Lucky machines:</strong> ${machines} pay 25% more.</p>
+      <p><strong>${hero.brawlPerk.name}:</strong> ${hero.brawlPerk.desc}.</p>
+      <div class="star-detail-actions">
+        <button type="button" id="star-play" class="spin-button">${playing ? 'Keep Playing as' : 'Play as'} ${hero.name}</button>
+        <button type="button" id="star-back" class="quiet-button">See Everyone</button>
+      </div>
+    </div>`;
+  const grid = document.querySelector('.star-grid');
+  grid.classList.add('hidden');
+  detail.classList.remove('hidden');
+  $('star-back').addEventListener('click', () => {
+    detail.classList.add('hidden');
+    grid.classList.remove('hidden');
+    card.focus();
+  });
+  $('star-play').addEventListener('click', () => {
+    const next = { ...save, settings: { ...save.settings, avatarIndex: index } };
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    refreshWorldHeading();
+    updateWallet();
+    closeModal();
+    if (!playing) showToast(`You are playing as ${hero.name}!`);
+  });
+  $('star-play').focus();
 }
 
 function showCorruptSaveRecovery() {
@@ -2032,7 +2061,7 @@ $('mm-restore')?.addEventListener('click', () => {
     'LAST ADVENTURE'
   );
 });
-$('mm-character')?.addEventListener('click', () => { closeMainMenu(); openCharacterSelect(); });
+$('mm-character')?.addEventListener('click', openCharacterSelect);
 $('mm-settings')?.addEventListener('click', openSettings);
 $('mm-export')?.addEventListener('click', () => $('save-export')?.click());
 function offerInstall(prompt) {

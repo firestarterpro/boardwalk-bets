@@ -159,25 +159,27 @@
     </section>
 
     <section id="main-menu" class="main-menu hidden" aria-label="Main Menu">
-      <div class="main-menu-card">
-        <img class="main-menu-banner" src="/assets/production/boardwalk-dynamite-banner.png" alt="Boardwalk Dynamite">
-        <p class="eyebrow">WELCOME ABOARD THE S.S. GOLDEN GROOVE</p>
-        <h1 class="main-menu-title">Boardwalk <b>Dynamite</b></h1>
-        <p class="main-menu-sub">The Case of the Stolen Groove — a funky 1970s casino &amp; boardwalk picture made for Mom.</p>
-        <div id="mm-status" class="mm-status"></div>
-        <div class="main-menu-actions">
-          <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’<small class="mm-plain">Continue</small></button>
+      <div class="mm-stage">
+        <h1 class="mm-logo"><img src="/assets/production/boardwalk-dynamite-banner.png" alt="Boardwalk Dynamite"></h1>
+        <button type="button" id="mm-character" class="mm-star">
+          <img id="mm-star-img" src="/assets/production/brawl-player-contender.png" alt="">
+          <span class="mm-star-tag"><strong id="mm-star-name"></strong><small>Change Star</small></span>
+        </button>
+        <div class="mm-panel">
+          <div id="mm-status" class="mm-status"></div>
+          <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’<small class="mm-plain">Continue at <span id="mm-place">the Boardwalk</span></small></button>
           <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)<small class="mm-plain">Start a new game</small></button>
-          <button type="button" id="mm-restore" class="quiet-button hidden">Bring Back My Last Adventure</button>
-          <button type="button" id="mm-character" class="quiet-button">Pick Your Star</button>
-          <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Groove Mode</button>
-          <button type="button" id="mm-export" class="quiet-button">Save / Export File</button>
-          <label class="quiet-button import-button">Import Save<input id="mm-import" type="file" accept="application/json,.json"></label>
-          <button type="button" id="mm-install" class="bonus-button hidden">📲 Install App</button>
-          <button type="button" id="mm-about" class="quiet-button">About / Credits</button>
+          <div class="mm-tiles">
+            <button type="button" id="mm-settings" class="quiet-button">Settings</button>
+            <button type="button" id="mm-export" class="quiet-button">Save to File</button>
+            <label class="quiet-button import-button">Load a File<input id="mm-import" type="file" accept="application/json,.json"></label>
+            <button type="button" id="mm-about" class="quiet-button">About</button>
+            <button type="button" id="mm-restore" class="quiet-button hidden">Last Adventure</button>
+            <button type="button" id="mm-install" class="quiet-button hidden">Install App</button>
+          </div>
+          <p id="mm-offline" class="mm-offline" aria-live="polite"></p>
+          <p id="mm-password" class="mm-offline hidden"><a href="/enter">Enter the password to get updates</a></p>
         </div>
-        <p id="mm-offline" class="mm-offline" aria-live="polite"></p>
-        <p id="mm-password" class="mm-offline hidden"><a href="/enter" style="color:#f3dfae">Enter the password to get updates</a></p>
       </div>
     </section>
 

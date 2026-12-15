@@ -291,7 +291,9 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
 
   // 22. Subtypes, Hero RPG stats, & Progressive Jackpot meters
   const heroesMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/heroes.js')).href)});
-  assert.equal(heroesMod.PLAYABLE_HEROES.length, 5);
+  assert.equal(heroesMod.PLAYABLE_HEROES.length, 16);
+  assert.deepEqual(heroesMod.PLAYABLE_HEROES.slice(0, 5).map(h => h.id), ['contender', 'tourist', 'businessman', 'soccer-mom', 'nurse'], 'old saves keep their star');
+  assert.deepEqual([...heroesMod.HERO_ORDER].sort(), heroesMod.PLAYABLE_HEROES.map(h => h.id).sort(), 'the picker shows every star once');
   for (const h of heroesMod.PLAYABLE_HEROES) {
     assert.ok(h.stats && h.stats.luck >= 1 && h.walkSheet && h.brawlCutout, 'hero ' + h.id + ' has RPG stats and assets');
   }
