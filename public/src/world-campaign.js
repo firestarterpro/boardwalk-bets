@@ -594,11 +594,10 @@ export function openLuckyLetterWheel({ save, writeSave, openModal, onUpdate, phr
   const bonusTag = document.getElementById('ll-bonus-tag');
 
   const renderPhrase = () => {
-    board.innerHTML = entry.phrase.split('').map(ch =>
-      ch === ' '
-        ? '<span class="phrase-space"></span>'
-        : `<span class="phrase-cell${revealed.has(ch) ? ' shown' : ''}">${revealed.has(ch) ? ch : ''}</span>`
-    ).join('');
+    // Each word stays in one piece, so lines only break between words.
+    board.innerHTML = entry.phrase.split(' ').map(word => `<span class="phrase-word">${word.split('').map(ch =>
+      `<span class="phrase-cell${revealed.has(ch) ? ' shown' : ''}">${revealed.has(ch) ? ch : ''}</span>`
+    ).join('')}</span>`).join('');
   };
   renderPhrase();
 

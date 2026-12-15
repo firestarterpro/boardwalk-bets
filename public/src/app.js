@@ -9,7 +9,7 @@ import {
   revealGoldenEgg,
   settleRound,
 } from './game.js';
-import { CORE_FEATURES, STORY, THEMES, VENUES, getBonusTiers } from './content.js';
+import { STORY, THEMES, VENUES, getBonusTiers } from './content.js';
 import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
 import { playSound } from './audio.js';
 import { createCabinetController } from './cabinet-ui.js';
@@ -429,6 +429,13 @@ function labelBox(text, cx, cy, size, left, right) {
   return { text, size, x1: x, y1: cy - h / 2, x2: x + w, y2: cy + h / 2 };
 }
 
+// The map can be wider than the screen. Keep the label of anything in view inside the part that shows.
+function labelEdges(rect, cx, slack = 0) {
+  const right = Math.min(rect.x + rect.w, canvas.clientWidth);
+  const left = Math.max(rect.x, 0);
+  return cx >= left - slack && cx <= right + slack ? [left, right] : [rect.x, rect.x + rect.w];
+}
+
 function drawLabel(box, fill, color, stroke = null) {
   context.save();
   context.font = `bold ${box.size}px system-ui`;
@@ -459,7 +466,7 @@ function drawWorldSigns(rect) {
     const exit = exits.find(item => item.to === sign.to);
     const open = sign.words || isExitOpen(exit);
     const text = sign.words ? sign.text : open ? `${ARROWS[exitFacing(exit)]} ${sign.text}` : `🔒 ${sign.text}`;
-    const box = labelBox(text, rect.x + sign.x * rect.unit, rect.y + sign.y * rect.unit, labelSize(rect), rect.x, rect.x + rect.w);
+    const box = labelBox(text, rect.x + sign.x * rect.unit, rect.y + sign.y * rect.unit, labelSize(rect), ...labelEdges(rect, rect.x + sign.x * rect.unit, 60));
     drawLabel(box, 'rgba(24, 16, 12, 0.9)', open ? '#ffe8a3' : '#d9cdb6', open ? '#e6c278' : '#8d7a5a');
     if (open) labelHits.push({ ...box, target: sign.words ? WORDS_BOOTH : { ...exit, kind: 'exit' } });
   }
@@ -619,7 +626,7 @@ function drawCabinetPlates(rect, target) {
     const affinity = tier === 'lucky' ? '★ ' : tier === 'advantage' ? '✓ ' : '';
     const text = `${hasBonus ? '✦ ' : ''}${affinity}${PLATE_NAMES[m.id] ?? CABINETS[m.id].title.toUpperCase()}`;
     const cy = rect.y + (cabinetBox(m).y1 - 0.1) * rect.unit;
-    const box = labelBox(text, rect.x + m.x * rect.unit, cy, Math.min(13, labelSize(rect)), rect.x, rect.x + rect.w);
+    const box = labelBox(text, rect.x + m.x * rect.unit, cy, Math.min(13, labelSize(rect)), ...labelEdges(rect, rect.x + m.x * rect.unit));
     if (!isTarget && taken.some(other => overlaps(box, other))) continue;
     taken.push(box);
     if (rank === 3) extras++;
@@ -735,7 +742,7 @@ function sceneGuidance() {
   if (world.scene === 'boardwalk') {
     if (!touch) return 'Walk north onto the gangway to board, west to Boardwalk Words, or east to Slick Velvet.';
     return save.discovered.includes('corridor')
-      ? 'Tap the ship to climb aboard, or tap the Boardwalk Words booth.'
+      ? 'Tap the ship to climb aboard, or walk left to the Boardwalk Words booth.'
       : 'Tap where you want to walk. Tap the ship to climb aboard.';
   }
   if (world.scene === 'corridor') {
@@ -845,7 +852,7 @@ function move(dx, dy, speedMult = 1) {
     world.y = nextY;
   }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-  writeSave(() => persistSave(save));
+  writeSave(() => persistSave(save), true);
 
   // Fluid walk-through doors (no Enter needed)
   const now = performance.now();
@@ -983,18 +990,18 @@ function openCabinet(id, placement, recovering = false) {
   updateWallet();
 }
 
-function writeSave(action) {
+function writeSave(action, quiet = false) {
   try {
     action();
     saveTrouble = false;
     return true;
   } catch (error) {
-    reportSaveTrouble(error);
+    reportSaveTrouble(error, quiet);
     return false;
   }
 }
 
-function reportSaveTrouble(error) {
+function reportSaveTrouble(error, quiet = false) {
   const message = error instanceof DOMException
     ? 'This device could not save your game just now. It may be out of room.'
     : error.message;
@@ -1013,7 +1020,7 @@ function reportSaveTrouble(error) {
     cabinetUI.showWinMessage(message, 'soft');
     return;
   }
-  if (saveTrouble) return; // walking saves on every step, so say it once until a save works again
+  if (quiet && saveTrouble) return; // walking saves on every step, so say it once until a save works again
   saveTrouble = true;
   openModal(
     'Your game is not saving',
@@ -1163,7 +1170,8 @@ function openJournal() {
   const discoveries = save.discovered.includes('seafarer-casino')
     ? `There are ${Object.keys(CABINETS).length} slot machines to play in the Seafarer and Promenade Casinos.`
     : 'Walk north along the gangway, through the corridor, and into Seafarer Casino.';
-  const totalTiers = Object.keys(CORE_FEATURES).reduce((total, id) => total + save.bonuses[id].tier, 0);
+  const bonusMachines = Object.keys(CABINETS).filter(id => getBonusTiers(id));
+  const totalTiers = bonusMachines.reduce((total, id) => total + (save.bonuses[id]?.tier ?? 0), 0);
   const chapter = nextStory(save);
   const left = chapter ? Math.max(1, (chapter.index + 1) * 5 - save.storyPoints) : 0;
   const objective = !chapter
@@ -1201,7 +1209,7 @@ function openJournal() {
     <div class="journal-entry"><span>✦</span><div><strong>${chapter ? `Chapter ${chapter.chapter}: ${chapter.title}` : 'Case closed!'}</strong><p>${objective}</p></div></div>
     <div class="journal-stat"><span>Story chapters</span><strong>${save.storyPath.length} / ${STORY.length}</strong></div>
     <div class="journal-stat"><span>Story points</span><strong>${save.storyPoints}</strong></div>
-    <div class="journal-stat"><span>Bonus tiers cleared</span><strong>${totalTiers} / 30</strong></div>
+    <div class="journal-stat"><span>Bonus tiers cleared</span><strong>${totalTiers} / ${bonusMachines.length * 5}</strong></div>
     <div class="journal-stat"><span>Slot machines</span><strong>${Object.keys(CABINETS).length}</strong></div>
     <div class="journal-stat"><span>Funk Brawls</span><strong>${save.brawls?.wins ?? 0} wins / ${save.brawls?.fights ?? 0} fights</strong></div>`,
     actions,
@@ -1307,7 +1315,7 @@ function openSettings() {
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
       <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
-      <label class="volume-row">Volume (<span id="vol-readout">${volPct}%</span>)
+      <label class="volume-row"><span>Volume (<span id="vol-readout">${volPct}%</span>)</span>
         <input id="volume-slider" type="range" min="0" max="100" step="5" value="${volPct}">
       </label>
       <label class="toggle-row">Portrait cabinet layout<input id="orientation-toggle" type="checkbox"></label>

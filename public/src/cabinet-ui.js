@@ -910,7 +910,7 @@ export function createCabinetController({
     const save = getSave();
     const reduced = Boolean(save.settings.reducedMotion);
     let step = reduced ? 3 : 0;
-    const states = ['Whole', 'Glowing & Cracking', 'Heavily Cracked', 'Reveal!'];
+    const states = ['Waiting', 'Glowing', 'Glowing Brighter', 'Reveal!'];
     setPhase('feature-playing');
     overlay.classList.remove('hidden');
     overlay.innerHTML = `

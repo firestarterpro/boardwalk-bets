@@ -332,7 +332,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
           const round = game.makeRound(player, id, 10, sequence);
           if (!round.progressiveHit) continue;
           assert.ok(round.baseAward > 0, 'a jackpot only lands on a winning spin');
-          assert.equal(round.progressiveHit.amount, player.progressives[round.progressiveHit.tier]);
+          assert.equal(round.progressiveHit.amount, player.progressives[round.progressiveHit.tier] + { minor: 5, major: 15, grand: 40 }[round.progressiveHit.tier]);
           hits[round.progressiveHit.tier]++;
         }
         for (const [tier, [low, high]] of Object.entries(bands)) {

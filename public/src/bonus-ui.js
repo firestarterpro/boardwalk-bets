@@ -339,7 +339,7 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
     const lit = id === 'diagonal'
       ? new Set(['0:0', '1:1', '2:2', '0:2', '2:0'])
       : id === 'zigzag'
-      ? new Set(['0:0', '1:1', '2:0', '0:2', '2:2'])
+      ? new Set(['0:0', '1:1', '2:0'])
       : new Set(['0:1', '1:1', '2:1']);
     let html = '<div class="mini-pattern-grid">';
     for (let r = 0; r < 3; r++) {
@@ -472,7 +472,7 @@ function mountRestoreLights(body, tierDef, prize, settings, finish) {
       playSound('chargeGain', settings, { charge: litCount });
       status.textContent = litCount < switches.length
         ? `${litCount} / ${switches.length} circuits restored...`
-        : 'All circuits powered! Wild Beacon & prize unlocked!';
+        : 'All circuits powered! Prize unlocked!';
       if (litCount >= switches.length) {
         const optIdx = prize.options.findIndex(o => o.effect);
         window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: 25 }), 420);

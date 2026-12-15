@@ -465,9 +465,12 @@ function winRate(cabinet, grid, profile, modifier, useTicket, options) {
   return winRates.get(key);
 }
 
+// What each spin adds to the jackpots. The spin that wins one is paid its own share too, as the meter shows.
+const JACKPOT_STEP = { minor: 5, major: 15, grand: 40 };
+
 function rollJackpot(pool, seed, rate) {
   const won = JACKPOTS.find(({ tier, oneIn }) => hash32(`${tier}:${seed}`) / 2 ** 32 < 1 / (oneIn * rate));
-  return won ? { tier: won.tier, label: won.label, amount: pool[won.tier] } : null;
+  return won ? { tier: won.tier, label: won.label, amount: pool[won.tier] + JACKPOT_STEP[won.tier] } : null;
 }
 
 // The tier the next bonus will be. Once all five are cleared, bonuses start again from Tier 1.
@@ -556,9 +559,9 @@ function applyRound(save, round) {
   bonus.streak = round.baseAward ? previousStreak + 1 : 0;
   save.progressives ??= { ...DEFAULT_PROGRESSIVES };
   if (CABINETS[round.cabinetId]?.subtype === 3) {
-    save.progressives.minor += 5;
-    save.progressives.major += 15;
-    save.progressives.grand += 40;
+    save.progressives.minor += JACKPOT_STEP.minor;
+    save.progressives.major += JACKPOT_STEP.major;
+    save.progressives.grand += JACKPOT_STEP.grand;
   }
   const tierStep = save.settings.bonusIntensity === 'quick' ? 2 : 1;
   bonus.charge = Math.min(4, bonus.charge + (previousStreak ? 2 : 1) * tierStep);
