@@ -12,11 +12,11 @@ export const SYMBOL_META = {
   '⚓': { name: 'Harbor Anchor', short: 'ANCHOR', color: '#f3d79b', bg: '#1e3547', border: '#d9b56c', svg: '<circle cx="32" cy="14" r="5" fill="none" stroke="#f3d79b" stroke-width="3.5"/><path d="M32 19v31M20 27h24M14 39c0 10 8 15 18 15s18-5 18-15" fill="none" stroke="#f3d79b" stroke-width="4" stroke-linecap="round"/><path d="M11 41l4-5 5 4M53 41l-4-5-5 4" fill="none" stroke="#f3d79b" stroke-width="3" stroke-linecap="round"/>' },
   '🗼': { name: 'Pier Lighthouse', short: 'BEACON', color: '#ffd28e', bg: '#3c2529', border: '#e59d6c', svg: '<polygon points="24,54 27,22 37,22 40,54" fill="#f2e6cf"/><rect x="25" y="15" width="14" height="7" rx="2" fill="#ffd28e"/><polygon points="23,15 32,7 41,15" fill="#c75447"/><path d="M26 30h12M25 40h14" stroke="#c75447" stroke-width="4"/><path d="M10 18l13 1M54 18l-13 1" stroke="#ffe59b" stroke-width="3" stroke-linecap="round"/>' },
   '🐚': { name: 'Boardwalk Shell', short: 'SHELL', color: '#f7c5b4', bg: '#263844', border: '#e3a592', svg: '<path d="M32 52c-14 0-22-10-20-23 2-11 10-17 20-17s18 6 20 17c2 13-6 23-20 23z" fill="#f7c5b4" stroke="#fff0e8" stroke-width="2"/><path d="M32 14v36M22 17l7 33M42 17l-7 33M15 24l12 26M49 24l-12 26" stroke="#b66b5b" stroke-width="2"/>' },
-  '⭐': { name: 'Harbor Star', short: 'STAR', color: '#ffe082', bg: '#2b2442', border: '#f4c762', svg: '<polygon points="32,8 39,23 56,25 43,37 46,54 32,46 18,54 21,37 8,25 25,23" fill="#ffe082" stroke="#fff4cc" stroke-width="2"/>' },
+  '⭐': { name: 'Lucky Star', short: 'STAR', color: '#ffe082', bg: '#2b2442', border: '#f4c762', svg: '<polygon points="32,8 39,23 56,25 43,37 46,54 32,46 18,54 21,37 8,25 25,23" fill="#ffe082" stroke="#fff4cc" stroke-width="2"/>' },
 
   // Mission Control (NASA / Space)
-  '🚀': { name: 'Artemis Rocket', short: 'ROCKET', color: '#ff9b73', bg: '#162442', border: '#7eb7ff', svg: '<path d="M32 8c9 8 12 20 10 34H22c-2-14 1-26 10-34z" fill="#eef4ff" stroke="#7eb7ff" stroke-width="2"/><circle cx="32" cy="25" r="5" fill="#3a7bd5" stroke="#bfe0ff" stroke-width="2"/><path d="M22 36l-8 10 9-2M42 36l8 10-9-2" fill="#e05a47"/><path d="M27 44l5 12 5-12z" fill="#ffb84d"/>' },
-  '🌙': { name: 'Lunar Horizon', short: 'MOON', color: '#dbe9ff', bg: '#19223b', border: '#9eb8e6', svg: '<path d="M40 12a20 20 0 1 0 11 35 16 16 0 1 1-11-35z" fill="#e6f0ff" stroke="#a6c4f0" stroke-width="2"/><circle cx="24" cy="28" r="3" fill="#b3c7e6"/><circle cx="29" cy="40" r="2.2" fill="#b3c7e6"/>' },
+  '🚀': { name: 'Rocket', short: 'ROCKET', color: '#ff9b73', bg: '#162442', border: '#7eb7ff', svg: '<path d="M32 8c9 8 12 20 10 34H22c-2-14 1-26 10-34z" fill="#eef4ff" stroke="#7eb7ff" stroke-width="2"/><circle cx="32" cy="25" r="5" fill="#3a7bd5" stroke="#bfe0ff" stroke-width="2"/><path d="M22 36l-8 10 9-2M42 36l8 10-9-2" fill="#e05a47"/><path d="M27 44l5 12 5-12z" fill="#ffb84d"/>' },
+  '🌙': { name: 'Moon', short: 'MOON', color: '#dbe9ff', bg: '#19223b', border: '#9eb8e6', svg: '<path d="M40 12a20 20 0 1 0 11 35 16 16 0 1 1-11-35z" fill="#e6f0ff" stroke="#a6c4f0" stroke-width="2"/><circle cx="24" cy="28" r="3" fill="#b3c7e6"/><circle cx="29" cy="40" r="2.2" fill="#b3c7e6"/>' },
   '🛰️': { name: 'Orbital Relay', short: 'RELAY', color: '#7ee8ff', bg: '#13283d', border: '#58c7e0', svg: '<rect x="26" y="24" width="12" height="16" rx="2" fill="#dce8f5" stroke="#7ee8ff" stroke-width="2"/><rect x="8" y="26" width="14" height="12" rx="1" fill="#2c7bb6" stroke="#7ee8ff" stroke-width="1.8"/><rect x="42" y="26" width="14" height="12" rx="1" fill="#2c7bb6" stroke="#7ee8ff" stroke-width="1.8"/><path d="M22 32h4M38 32h4M32 40v8M26 50c4-4 8-4 12 0" stroke="#7ee8ff" stroke-width="2.5" stroke-linecap="round" fill="none"/>' },
   '🪐': { name: 'Deep Space Ring', short: 'ORBIT', color: '#f5c784', bg: '#211c3b', border: '#d9a466', svg: '<circle cx="32" cy="32" r="13" fill="#e6a96b"/><ellipse cx="32" cy="32" rx="24" ry="7" transform="rotate(-22 32 32)" fill="none" stroke="#ffe1a8" stroke-width="3.5"/>' },
 
@@ -62,7 +62,7 @@ const EXTRA_SYMBOL_META = {
   '⚓': { slug: 'anchor', name: 'Harbor Anchor' },
   '🗼': { slug: 'beacon', name: 'Pier Beacon' },
   '🐚': { slug: 'shell', name: 'Boardwalk Shell' },
-  '⭐': { slug: 'star', name: 'Harbor Star' },
+  '⭐': { slug: 'star', name: 'Lucky Star' },
   '✦': { slug: 'wild', name: 'Wild' },
   '🖼️': { slug: 'frame', name: 'Portrait Frame' },
   '🖌️': { slug: 'brush', name: 'Digital Brush' },

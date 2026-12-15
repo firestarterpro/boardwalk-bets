@@ -190,6 +190,7 @@ button { color: inherit; }
   top: 14px;
   left: 50%;
   transform: translate(-50%, 0);
+  width: max-content;
   padding: 9px 16px;
   background: rgba(16, 24, 28, 0.9);
   border: 1px solid rgba(226, 193, 126, 0.55);
@@ -1580,20 +1581,6 @@ button { color: inherit; }
   border-radius: 8px;
   background: rgba(25, 14, 28, 0.7);
 }
-.storybook-planned-tray {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-.storybook-planned-label { font-size: 0.78rem; opacity: 0.85; display: block; margin-bottom: 6px; }
-.storybook-planned-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.planned-tale-pill {
-  font-size: 0.75rem;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
 @media (max-width: 720px) {
   .tt-stage-frame { max-height: 110px; }
 }
@@ -2386,7 +2373,6 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 .bonus-stage-header-actions { flex-shrink: 0; }
 .bonus-defer-btn, .bonus-default-btn { min-height: 44px; white-space: nowrap; }
 .bonus-stage-prompt { font-size: 14px; }
-.storybook-planned-tray { display: none; }
 @media (max-width: 700px), (max-height: 700px) {
   .bonus-overlay { padding: 10px; overflow-y: auto; }
   .bonus-frame-art { display: none; }
@@ -2833,3 +2819,8 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Much of the symbol art is navy: a lighter tile keeps it readable. The Wild keeps its brown tile so it stands apart. */
+.sym-token-art:not(.is-wild):not([data-symbol^="tt-"]) { background: radial-gradient(circle at 50% 42%, #8fabcd, #3a5174 80%); }
+.sym-inline { width: 1.5em; height: 1.5em; object-fit: contain; vertical-align: -0.4em; }
+.super-sym-btn .sym-inline { display: block; width: 22px; height: 22px; margin: auto; }

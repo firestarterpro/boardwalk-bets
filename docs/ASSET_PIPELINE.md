@@ -20,4 +20,4 @@ When releasing changed assets, increment the shell cache version in `public/sw.j
 - Boardwalk/ship, corridor, and casino floor images are retained as scene references.
 - The four-character portrait and directional sprite sheets are references; production sprite extraction and frame alignment remain to be done.
 - The Egyptian cabinet image is a replaceable presentation placeholder. Reel symbols, reels, and controls remain live UI.
-- Ten theme families have topper, background, and symbol slots. Production art is still absent for those slots.
+- Ten theme families have topper, background, and symbol slots. All 22 cabinets have staged symbol art (256 px PNG). The sources were resized before staging.

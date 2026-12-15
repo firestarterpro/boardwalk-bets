@@ -59,7 +59,9 @@ export function renderBonusOverlay({
   let settled = false;
 
   const finish = (choiceIndex, extra = {}) => {
-    if (settled) return;
+    // A wheel or door may still be moving when she picks Play Later, presses Back or leaves the machine.
+    // The bonus stays saved, so a late timer must not settle it or touch another machine.
+    if (settled || !card.isConnected || overlayEl.classList.contains('hidden')) return;
     settled = true;
     playSound('wheelLand', settings);
     onSettle(choiceIndex, extra);
@@ -726,7 +728,6 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
 
 function mountStorybookCollector(body, prize, settings, reduced, finish) {
   const goldenGoose = TENNESSEE_TALES.find(t => t.id === 'golden-goose') ?? TENNESSEE_TALES[0];
-  const planned = TENNESSEE_TALES.filter(t => !t.implemented);
   const pages = goldenGoose.pages ?? [];
   let collected = 0;
   let extra = 0;
@@ -752,12 +753,6 @@ function mountStorybookCollector(body, prize, settings, reduced, finish) {
       <div class="vault-meter">
         <span>Storybook Pool: <strong id="sb-total">${prize.amount}</strong> cr</span>
         <span class="vault-mult" id="sb-count">0 / ${pages.length}</span>
-      </div>
-      <div class="storybook-planned-tray">
-        <span class="storybook-planned-label">More Tales in the Storybook (Future Expansions):</span>
-        <div class="storybook-planned-pills">
-          ${planned.map(t => `<span class="planned-tale-pill" title="${t.summary}">${t.title} · <em>Coming Soon</em></span>`).join('')}
-        </div>
       </div>
     </div>
   `;

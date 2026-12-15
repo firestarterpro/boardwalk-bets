@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const publicDir = join(root, 'public');
@@ -58,7 +58,25 @@ const named = new Set(Object.values(slots).map(slot => slot.src).filter(Boolean)
 for (const path of textFiles) for (const match of read(path).matchAll(/["'(`](?:\.)?(\/assets\/[\w./-]+\.(?:png|jpe?g|svg|webp|woff2|json))/g)) named.add(match[1]);
 for (const path of named) if (!existsSync(join(publicDir, path))) problems.push(`missing file: ${path}`);
 
-// 6. Names that saved games depend on.
+// 6. Every symbol on all 22 machines has its own picture and a plain name, and Tennessee keeps its own art.
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+const load = file => import(pathToFileURL(join(publicDir, 'src', file)).href);
+const { CABINETS } = await load('game.js');
+const { SYMBOL_META, WILD_SYMBOL, getSymbolLabel, resolveThemeSymbolSrc } = await load('symbols.js');
+for (const cabinet of Object.values(CABINETS)) {
+  const seen = new Map();
+  for (const symbol of new Set([...cabinet.symbols, cabinet.wildSymbol ?? WILD_SYMBOL, cabinet.scatter, cabinet.butterflySymbol, cabinet.eggSymbol].filter(Boolean))) {
+    const src = resolveThemeSymbolSrc(symbol, cabinet.theme, slots) ?? SYMBOL_META[symbol]?.imageSrc;
+    if (!src || !existsSync(join(publicDir, src))) problems.push(`${cabinet.id}: ${symbol} has no picture`);
+    else if (symbol.startsWith('tt-') && !src.includes('/tennessee-sym-')) problems.push(`${cabinet.id}: ${symbol} lost its Tennessee art`);
+    else if (seen.has(src)) problems.push(`${cabinet.id}: ${symbol} and ${seen.get(src)} share one picture`);
+    seen.set(src, symbol);
+    if (!/^[A-Za-z0-9][A-Za-z0-9 ]+$/.test(getSymbolLabel(symbol))) problems.push(`${cabinet.id}: ${symbol} has no plain name`);
+  }
+}
+if (Object.keys(CABINETS).length !== 22) problems.push(`expected 22 machines, found ${Object.keys(CABINETS).length}`);
+
+// 7. Names that saved games depend on.
 if (!read(join(publicDir, 'src', 'storage.js')).includes("SAVE_KEY = 'boardwalk-bets-save'")) problems.push('SAVE_KEY changed: every existing save would disappear');
 if (!/CACHE = 'boardwalk-bets-shell-v\d+'/.test(worker)) problems.push('the offline cache name lost its boardwalk-bets-shell- prefix');
 

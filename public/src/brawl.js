@@ -143,6 +143,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     cancelAnimationFrame(rafId);
     window.removeEventListener('keydown', onKey, true);
 
+    let saved = retreated;
     if (!retreated) {
       const next = structuredClone(save);
       next.brawls ??= { wins: 0, fights: 0, defeated: [] };
@@ -157,7 +158,8 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
           next.brawls.defeated.push(opponent.id);
         }
       }
-      if (writeSave(() => persistSave(next, save))) {
+      saved = writeSave(() => persistSave(next, save));
+      if (saved) {
         Object.assign(save, next);
         onUpdateWallet?.();
       }
@@ -171,7 +173,9 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
 
     playSound(won ? 'brawlKo' : 'uiClick', save.settings);
     if (won && save.settings?.sound && !save.settings?.reducedMotion) navigator.vibrate?.([35, 30, 50]);
-    statusEl.textContent = won
+    statusEl.textContent = won && !saved
+      ? 'You won the round, but the prize could not be saved. Reload the game and try again.'
+      : won
       ? `JIVE TURKEY KO’D! +${winBread} Bread, +1 🎟 & 🔥 Hot Hands!${opponent.id === 'kung-fu-carl' ? ' Velvet Vault UNLOCKED!' : ''}`
       : `${opponent.name} got the best of that round—dust yourself off, no Bread lost!`;
 

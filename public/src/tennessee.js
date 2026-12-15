@@ -288,5 +288,5 @@ export const TENNESSEE_STORY_ROLE = {
     path: 'passive',
     result: 'The Stage Manager places the recovered page on the lectern, and the Promenade stage lights glow warm gold.',
   },
-  worldChange: 'Promenade Casino’s Tennessee Stage Marquee illuminates with permanent golden spotlights.',
+  worldChange: 'Golden spotlights now shine on the Tennessee stage for good.',
 };

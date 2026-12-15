@@ -116,7 +116,7 @@ let welcomeCard = null; // the christmas.js module while its card is on screen
 let menuIsHome = true; // false when the menu was opened on top of a game in progress
 
 function getWorldViewRect(width, height) {
-  if (width <= 700 && height > width) {
+  if (height > width) {
     const h = height;
     const w = h * (18 / 12);
     const desiredX = width / 2 - (avatar.x / 18) * w;
@@ -755,8 +755,8 @@ function sceneGuidance() {
   }
   if (world.scene === 'deck') return `Welcome to the Observation Deck! ${touch ? 'Tap' : 'Approach'} Lady Starlight.`;
   if (touch) return 'Tap where you want to walk. Tap a machine to play.';
-  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, Roulette Pit, or Cargo Shuffle.';
-  return 'Walk into or click any slot machine, Quick 21 / Roulette table, or NPC!';
+  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, the Lucky Wheel, or Cargo Shuffle.';
+  return 'Walk into or click any slot machine, card table, or character!';
 }
 
 function getInteractable() {
@@ -1157,15 +1157,16 @@ function closeModal() {
 
 function openJournal() {
   const discoveries = save.discovered.includes('seafarer-casino')
-    ? `Seafarer & Promenade Casinos host ${Object.keys(CABINETS).length} distinct cabinets across ${THEMES.length} themes.`
+    ? `There are ${Object.keys(CABINETS).length} slot machines to play in the Seafarer and Promenade Casinos.`
     : 'Walk north along the gangway, through the corridor, and into Seafarer Casino.';
   const totalTiers = Object.keys(CORE_FEATURES).reduce((total, id) => total + save.bonuses[id].tier, 0);
   const chapter = nextStory(save);
+  const left = chapter ? Math.max(1, (chapter.index + 1) * 5 - save.storyPoints) : 0;
   const objective = !chapter
-    ? 'The ship is back on course! Every cabinet remains replayable.'
+    ? 'The groove is back and the ship is on course! Play any machine as long as you like.'
     : chapter.ready
-      ? `Scene ready in ${VENUES[chapter.scene]?.name ?? chapter.scene}: ${chapter.active}`
-      : `Complete ${Math.max(1, (chapter.index + 1) * 5 - save.storyPoints)} more spin(s) to unlock "${chapter.title}". Free Play and misses count.`;
+      ? `Scene ready at ${chapter.place ?? VENUES[chapter.scene]?.name}. ${chapter.active}`
+      : `${left} more spin${left === 1 ? '' : 's'} on any machine to open "${chapter.title}". Free Play and misses count.`;
 
   const actions = [
     { label: 'Boardwalk Words', className: 'quiet-button', run: () => openBoardwalkWords({ save, writeSave, openModal, onUpdate: updateWallet }) },
@@ -1193,11 +1194,11 @@ function openJournal() {
   openModal(
     'Your Adventure Journal',
     `<p class="modal-lede">${discoveries}</p>
-    <div class="journal-entry"><span>✦</span><div><strong>${chapter ? `Chapter ${chapter.chapter}: ${chapter.title}` : 'The Route is Restored'}</strong><p>${objective}</p></div></div>
+    <div class="journal-entry"><span>✦</span><div><strong>${chapter ? `Chapter ${chapter.chapter}: ${chapter.title}` : 'Case closed!'}</strong><p>${objective}</p></div></div>
     <div class="journal-stat"><span>Story chapters</span><strong>${save.storyPath.length} / ${STORY.length}</strong></div>
     <div class="journal-stat"><span>Story points</span><strong>${save.storyPoints}</strong></div>
-    <div class="journal-stat"><span>Core bonus tiers cleared</span><strong>${totalTiers} / 30</strong></div>
-    <div class="journal-stat"><span>Distinct cabinets</span><strong>${Object.keys(CABINETS).length} (${THEMES.length} themes)</strong></div>
+    <div class="journal-stat"><span>Bonus tiers cleared</span><strong>${totalTiers} / 30</strong></div>
+    <div class="journal-stat"><span>Slot machines</span><strong>${Object.keys(CABINETS).length}</strong></div>
     <div class="journal-stat"><span>Funk Brawls</span><strong>${save.brawls?.wins ?? 0} wins / ${save.brawls?.fights ?? 0} fights</strong></div>`,
     actions,
     'JOURNAL & ACTIVITIES'
@@ -1499,6 +1500,8 @@ window.addEventListener('keydown', (event) => {
     }
   }
   if (!$('modal-layer').classList.contains('hidden') || event.target.closest?.('input, select, textarea')) return;
+  // The main menu keeps its own keys, so Enter presses the button that has focus.
+  if (!$('main-menu').classList.contains('hidden')) return;
   const id = cabinetUI.getActiveId();
   if (!id && (event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'e')) {
     if (!event.repeat) {

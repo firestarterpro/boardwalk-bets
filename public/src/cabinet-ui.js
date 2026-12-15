@@ -4,7 +4,7 @@ import { getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
 import { getStoryLeadProfile } from './npcs.js';
 import { DEFAULT_PROGRESSIVES } from './storage.js';
 import { playSound } from './audio.js';
-import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML } from './symbols.js';
+import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML, resolveThemeSymbolSrc } from './symbols.js';
 import { renderBonusOverlay } from './bonus-ui.js';
 import { TENNESSEE_STORY_ROLE, TENNESSEE_TALES, getTennesseeStage, pickTennesseeLine } from './tennessee.js';
 
@@ -288,7 +288,8 @@ export function createCabinetController({
     if (CABINETS[activeCabinetId]?.isTennesseeTheme) {
       const cab = save.cabinets[activeCabinetId] ?? {};
       const spins = cab.storySpins ?? 0;
-      const done = Boolean(cab.storyComplete);
+      // Both Tennessee machines share one story scene.
+      const done = ['tennessee', 'tennessee-encore'].some(id => save.cabinets[id]?.storyComplete);
       const ready = spins >= TENNESSEE_STORY_ROLE.objectiveSpins && !done;
       const pct = Math.min(100, Math.round((spins / TENNESSEE_STORY_ROLE.objectiveSpins) * 100));
       panel.innerHTML = `
@@ -296,7 +297,7 @@ export function createCabinetController({
           <span class="story-badge${done ? ' done' : ready ? ' ready' : ''}">TENNESSEE STORY · ${done ? 'MARQUEE LIT' : TENNESSEE_STORY_ROLE.guaranteedItem.toUpperCase()}</span>
           <div class="story-bar-wrap">
             <div class="story-bar-track"><div class="story-bar-fill" style="width:${pct}%"></div></div>
-            <span class="story-panel-text">${done ? 'Promenade Stage Marquee lit! Cabinet remains replayable.' : ready ? 'Storybook Page recovered! Open scene now.' : `${spins}/${TENNESSEE_STORY_ROLE.objectiveSpins} spins to recover ${TENNESSEE_STORY_ROLE.guaranteedItem}<span class="misses-note"> (misses count)</span>`}</span>
+            <span class="story-panel-text">${done ? 'The Tennessee stage is lit for good. Keep on playing!' : ready ? 'Storybook Page recovered! Open scene now.' : `${spins}/${TENNESSEE_STORY_ROLE.objectiveSpins} spins to recover ${TENNESSEE_STORY_ROLE.guaranteedItem}<span class="misses-note"> (misses count)</span>`}</span>
           </div>
           ${ready ? '<button type="button" class="bonus-button story-jump-btn">Open Story Scene</button>' : ''}
         </div>
@@ -309,8 +310,8 @@ export function createCabinetController({
     if (!chapter) {
       panel.innerHTML = `
         <div class="story-panel-inner">
-          <span class="story-badge done">★ ROUTE RESTORED</span>
-          <span class="story-panel-text">All 6 chapters complete · Every cabinet remains replayable (${save.storyPoints} Story Points)</span>
+          <span class="story-badge done">★ CASE CLOSED</span>
+          <span class="story-panel-text">All 6 chapters complete. Play as long as you like!</span>
         </div>
       `;
       return;
@@ -330,6 +331,16 @@ export function createCabinetController({
     `;
     const jump = panel.querySelector('.story-jump-btn');
     if (jump) jump.addEventListener('click', () => onOpenStory?.(chapter));
+  }
+
+  // The machine's own picture inside a line of text or a small button, instead of the phone's emoji.
+  function inlineSymbol(sym, cabinet) {
+    const src = resolveThemeSymbolSrc(sym, cabinet.theme, currentArtwork);
+    return src ? `<img class="sym-inline" src="${src}" alt="${getSymbolLabel(sym)}">` : sym;
+  }
+
+  function inlineSymbols(text, cabinet) {
+    return [...new Set([...cabinet.symbols, '✦'])].reduce((out, sym) => sym.startsWith('tt-') ? out : out.replaceAll(sym, inlineSymbol(sym, cabinet)), text);
   }
 
   function renderSuperSpinBar(save, locked) {
@@ -353,7 +364,7 @@ export function createCabinetController({
         selectedSuperSymbol = cabinet.symbols.includes(selectedSuperSymbol) ? selectedSuperSymbol : cabinet.symbols[0];
         picker.classList.remove('hidden');
         picker.innerHTML = `<span class="super-pick-label">Boost:</span>` + cabinet.symbols.map((sym) =>
-          `<button type="button" class="super-sym-btn${sym === selectedSuperSymbol ? ' active' : ''}" data-sym="${sym}" title="Boost ${getSymbolLabel(sym)}" ${locked ? 'disabled' : ''}>${sym}</button>`
+          `<button type="button" class="super-sym-btn${sym === selectedSuperSymbol ? ' active' : ''}" data-sym="${sym}" title="Boost ${getSymbolLabel(sym)}" aria-label="Boost ${getSymbolLabel(sym)}" ${locked ? 'disabled' : ''}>${inlineSymbol(sym, cabinet)}</button>`
         ).join('');
         picker.querySelectorAll('.super-sym-btn').forEach((b) => {
           b.addEventListener('click', () => {
@@ -1027,20 +1038,20 @@ export function createCabinetController({
     const stats = simulate(activeCabinetId, 4_000, 10, save.settings.matchProfile, save.settings.creditRisk, gridId);
     const tiers = getBonusTiers(activeCabinetId);
 
-    const activePatterns = ['Horizontal triples (left-to-right)'];
-    if (cabinet.diagonals) activePatterns.push('Diagonal triples (up & down)');
-    if (cabinet.vertical) activePatterns.push('Vertical triples (top-to-bottom)');
-    if (cabinet.litRow) activePatterns.push('Lit Center Row (+50% boost)');
-    if (cabinet.scatter) activePatterns.push(`Scatter anywhere: 3+ ${cabinet.scatter}`);
-    if (cabinet.fullLine) activePatterns.push('Full-Line Bonus (entire row/column)');
-    if (cabinet.cascade) activePatterns.push('Animated Cascade Refill (2× cascade wins)');
-    if (cabinet.wild || cabinet.wildMode === 'roaming') activePatterns.push('Guaranteed Roaming Wild ✦ every spin');
+    const activePatterns = ['Three in a row across'];
+    if (cabinet.diagonals) activePatterns.push('Three on a diagonal');
+    if (cabinet.vertical) activePatterns.push('Three in a column');
+    if (cabinet.litRow) activePatterns.push('The glowing middle row pays 50% more');
+    if (cabinet.scatter) activePatterns.push(`Scatter: 3 or more ${getSymbolLabel(cabinet.scatter)} anywhere`);
+    if (cabinet.fullLine) activePatterns.push('A whole matching row or column pays a bonus');
+    if (cabinet.cascade) activePatterns.push('Winning symbols drop away, and wins on the new ones count double');
+    if (cabinet.wild || cabinet.wildMode === 'roaming') activePatterns.push('One Wild lands on every spin');
 
-    const symbolCards = cabinet.symbols.map((sym, idx) => `
+    const symbolCards = cabinet.symbols.map(sym => `
       <div class="paytable-sym">
         ${renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym, theme: cabinet.theme, artwork: currentArtwork })}
         <strong>${getSymbolLabel(sym)}</strong>
-        <small>${idx === 0 ? 'Primary · Higher weight' : cabinet.scatter === sym ? 'Pays as Scatter (3+)' : 'Standard Line Symbol'}</small>
+        <small>${cabinet.scatter === sym ? 'Pays anywhere (3 or more)' : 'Pays in a line'}</small>
       </div>
     `).join('');
 
@@ -1060,24 +1071,24 @@ export function createCabinetController({
           <div class="paytable-sym-grid">${symbolCards}</div>
         </div>
         <div class="paytable-section">
-          <h3>Active Patterns & Mechanics</h3>
+          <h3>Ways to win</h3>
           <ul class="paytable-list">${activePatterns.map(p => `<li>${p}</li>`).join('')}</ul>
         </div>
         <div class="paytable-section">
-          <h3>Worked Scoring Example</h3>
-          <p class="paytable-example">${cabinet.workedExample ?? '3 matching symbols on an active line score base line units scaled by grid and profile.'}</p>
+          <h3>For example</h3>
+          <p class="paytable-example">${inlineSymbols(cabinet.workedExample ?? 'Three matching symbols in a line win a prize.', cabinet)}</p>
         </div>
         <div class="paytable-section">
-          <h3>Award Precedence & Overlap Rules</h3>
+          <h3>How wins add up</h3>
           <ul class="paytable-list">${CABINET_RULES.awardOrder.map(r => `<li>${r}</li>`).join('')}</ul>
           <p class="paytable-note">${CABINET_RULES.overlap} ${CABINET_RULES.wildRule}</p>
         </div>
         ${tierHtml}
         <div class="paytable-stats">
-          <div class="journal-stat"><span>Base hit rate (${grid.short})</span><strong>${(stats.hitRate * 100).toFixed(1)}%</strong></div>
+          <div class="journal-stat"><span>Spins that win something (${grid.short})</span><strong>${(stats.hitRate * 100).toFixed(1)}%</strong></div>
           <div class="journal-stat"><span>Base return (${save.settings.creditRisk === 'free' ? 'Free Play' : save.settings.matchProfile})</span><strong>${stats.returnRate === null ? 'Free Play' : (stats.returnRate * 100).toFixed(1) + '%'}</strong></div>
-          ${stats.scatterRate ? `<div class="journal-stat"><span>Scatter trigger rate</span><strong>${(stats.scatterRate * 100).toFixed(1)}%</strong></div>` : ''}
-          ${stats.cascadeRate ? `<div class="journal-stat"><span>Cascade hit rate</span><strong>${(stats.cascadeRate * 100).toFixed(1)}%</strong></div>` : ''}
+          ${stats.scatterRate ? `<div class="journal-stat"><span>Spins with a scatter prize</span><strong>${(stats.scatterRate * 100).toFixed(1)}%</strong></div>` : ''}
+          ${stats.cascadeRate ? `<div class="journal-stat"><span>Spins with a second-drop win</span><strong>${(stats.cascadeRate * 100).toFixed(1)}%</strong></div>` : ''}
         </div>
       `,
       [],
