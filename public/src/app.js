@@ -10,7 +10,7 @@ import {
   settleRound,
 } from './game.js';
 import { CORE_FEATURES, STORY, THEMES, VENUES, getBonusTiers } from './content.js';
-import { exportSave, importSave, loadSaveWithStatus, emptySave, persistSave, replaceSave, SAVE_KEY } from './storage.js';
+import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
 import { playSound } from './audio.js';
 import { createCabinetController } from './cabinet-ui.js';
 import {
@@ -65,14 +65,14 @@ const palette = {
 
 const PIT_TABLES = {
   casino: [
-    { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Quick 21 Blackjack', title: 'Seafarer Quick 21' },
-    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Spin Lucky Roulette Pit', title: 'Seafarer Roulette Pit' },
+    { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
+    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Spin the Lucky Wheel', title: 'Seafarer Lucky Wheel' },
   ],
   lounge: [
-    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Spin Promenade VIP Roulette', title: 'Promenade VIP Roulette' },
+    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Spin the Lucky Wheel', title: 'Promenade Lucky Wheel' },
   ],
   vip: [
-    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin The Velvet Vault High-Roller Table', title: 'Velvet Vault High-Roller' },
+    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin the Velvet Vault Wheel', title: 'Velvet Vault Lucky Wheel' },
   ],
 };
 
@@ -107,6 +107,13 @@ let playerIsMoving = false;
 const stickVec = { x: 0, y: 0, active: false, pointerId: null };
 let tapWalkTarget = null;
 let deferredInstallPrompt = null;
+// The testing panel and its hotkeys only exist when the address has ?dev=1
+const DEV = new URLSearchParams(window.location.search).get('dev') === '1';
+let saveTrouble = false;
+let toastTimer = 0;
+let offlineTimer = 0;
+let welcomeCard = null; // the christmas.js module while its card is on screen
+let menuIsHome = true; // false when the menu was opened on top of a game in progress
 
 function getWorldViewRect(width, height) {
   if (width <= 700 && height > width) {
@@ -153,8 +160,9 @@ const cabinetUI = createCabinetController({
     if (!writeSave(() => { egg = revealGoldenEgg(save, cabinetId); })) return null;
     return egg;
   },
-  onOpenTennesseeStory: () => {
+  onOpenTennesseeStory: (cabinetId = cabinetUI.getActiveId() ?? 'tennessee') => {
     openTennesseeStoryScene({
+      cabinetId,
       save,
       writeSave,
       openModal,
@@ -953,7 +961,7 @@ function openCabinet(id, placement, recovering = false) {
   }
   next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
   let hotHandsApplied = false;
-  if (next.hotHands && next.bonuses?.[id] && next.bonuses[id].charge < 2 && next.bonuses[id].tier < 5) {
+  if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
     next.bonuses[id].charge = 2;
     next.hotHands = false;
     hotHandsApplied = true;
@@ -978,12 +986,64 @@ function openCabinet(id, placement, recovering = false) {
 function writeSave(action) {
   try {
     action();
+    saveTrouble = false;
     return true;
   } catch (error) {
-    $('save-status').textContent = error.message;
-    if (cabinetUI.getActiveId()) cabinetUI.showWinMessage(error.message, 'soft');
+    reportSaveTrouble(error);
     return false;
   }
+}
+
+function reportSaveTrouble(error) {
+  const message = error instanceof DOMException
+    ? 'This device could not save your game just now. It may be out of room.'
+    : error.message;
+  $('save-status').textContent = message;
+  if (savedElsewhere()) {
+    openModal(
+      'Your game moved on without this screen',
+      '<p class="modal-lede">Another open copy of Boardwalk Dynamite saved newer progress on this device. Tap below to pick up right where it left off.</p>',
+      [{ label: 'Load My Latest Game', run: closeModal }],
+      'NEWER SAVE FOUND'
+    );
+    pendingClose = reloadGame; // every way out of this message loads the newer save
+    return;
+  }
+  if (cabinetUI.getActiveId()) {
+    cabinetUI.showWinMessage(message, 'soft');
+    return;
+  }
+  if (saveTrouble) return; // walking saves on every step, so say it once until a save works again
+  saveTrouble = true;
+  openModal(
+    'Your game is not saving',
+    `<p class="modal-lede"></p>
+     <p class="modal-lede">Download a save file to keep your progress safe, then load the game again.</p>`,
+    [
+      { label: 'Download My Save File', run: exportCurrentSave },
+      { label: 'Load the Game Again', className: 'quiet-button', run: reloadGame },
+    ],
+    'SAVE TROUBLE'
+  );
+  $('modal-content').firstElementChild.textContent = message;
+}
+
+function savedElsewhere() {
+  try {
+    return isStale(save);
+  } catch {
+    return false;
+  }
+}
+
+function reloadGame() {
+  backReady = false;
+  window.location.reload();
+}
+
+// A second copy of the game (browser tab or installed app) may have saved while this one was in the background.
+function reloadIfSavedElsewhere() {
+  if (document.visibilityState !== 'hidden' && savedElsewhere()) reloadGame();
 }
 
 function spin(useTicket = false) {
@@ -1068,7 +1128,7 @@ function resumeCabinet(id) {
   return true;
 }
 
-function openModal(title, content, actions = [], kicker = 'BOARDWALK BETS') {
+function openModal(title, content, actions = [], kicker = 'BOARDWALK DYNAMITE') {
   keys.clear();
   $('modal-title').textContent = title;
   $('modal-kicker').textContent = kicker;
@@ -1252,6 +1312,7 @@ function openSettings() {
         label: 'Save Settings',
         run: () => {
           const settings = {
+            ...save.settings,
             matchProfile: $('profile-select').value,
             bonusIntensity: $('intensity-select').value,
             creditRisk: $('risk-select').value,
@@ -1308,14 +1369,47 @@ function selectGrid(gridId) {
 }
 
 function exportCurrentSave() {
-  const url = URL.createObjectURL(exportSave(save));
+  downloadFile(exportSave(save), `boardwalk-dynamite-save-v${save.version}.json`);
+  $('save-status').textContent = 'Save file downloaded';
+  showToast('Save file downloaded. Look in your Downloads.');
+  window.setTimeout(updateWallet, 2200);
+}
+
+function downloadFile(blob, name) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `boardwalk-bets-save-v${save.version}.json`;
+  link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
-  $('save-status').textContent = 'Save file downloaded';
-  window.setTimeout(updateWallet, 2200);
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function showToast(text) {
+  let toast = $('app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.setAttribute('role', 'status');
+    toast.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:86vw;padding:12px 18px;border:1px solid #d4a94f;border-radius:12px;background:#12232a;color:#ffe8a3;font:600 16px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;';
+    document.body.append(toast);
+  }
+  toast.textContent = text;
+  toast.classList.remove('hidden');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.add('hidden'), 3600);
+}
+
+// Make a whole different save the current game. Throws if this device cannot store it.
+function adoptSave(next) {
+  replaceSave(next);
+  save = next;
+  Object.assign(world, safeWorldLocation(save.location));
+  tapWalkTarget = null;
+  showWorld();
+  closeModal();
+  refreshWorldHeading();
+  updateWallet();
+  $('cabinet-art').classList.toggle('portrait-mode', save.settings.portrait);
 }
 
 // Event wiring
@@ -1324,19 +1418,18 @@ $('save-import').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    const replacement = importSave(await file.text());
-    replaceSave(replacement);
-    save = replacement;
-    Object.assign(world, safeWorldLocation(save.location));
-    showWorld();
-    closeModal();
-    refreshWorldHeading();
-    updateWallet();
-    $('cabinet-art').classList.toggle('portrait-mode', save.settings.portrait);
+    adoptSave(importSave(await file.text()));
     if (!showPendingRoundRecovery()) showPendingBonusRecovery();
   } catch (error) {
-    openModal('Could not load that save', '<p class="modal-lede"></p>');
-    $('modal-content').firstElementChild.textContent = error.message;
+    const stillUnreadable = loadResult.corrupted && localStorage.getItem(SAVE_KEY) === loadResult.rawBackup;
+    openModal(
+      'Could not load that save',
+      '<p class="modal-lede"></p>',
+      stillUnreadable ? [{ label: 'Go Back', run: showCorruptSaveRecovery }] : []
+    );
+    $('modal-content').firstElementChild.textContent = error instanceof SyntaxError
+      ? 'That file is not a Boardwalk Dynamite save. Look for one that ends in .json.'
+      : error.message;
   }
   event.target.value = '';
 });
@@ -1390,9 +1483,10 @@ $('sound-toggle').addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (!$('brawl-overlay')?.classList.contains('hidden')) return;
+  if (welcomeCard || !$('brawl-overlay')?.classList.contains('hidden')) return;
   if (event.key === 'Escape') {
     if (!$('modal-layer').classList.contains('hidden')) {
+      event.preventDefault();
       closeModal();
       return;
     }
@@ -1449,7 +1543,7 @@ function tick(timestamp) {
       dy = tdy / dist;
     }
   }
-  const canMove = !cabinetUI.getActiveId() && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
+  const canMove = !welcomeCard && !cabinetUI.getActiveId() && $('brawl-overlay').classList.contains('hidden') && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
   if (canMove && (dx || dy)) {
     const mag = Math.hypot(dx, dy);
     const nx = mag > 1 ? dx / mag : dx;
@@ -1551,6 +1645,9 @@ canvas.addEventListener('pointerdown', (event) => {
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('online', updateWallet);
 window.addEventListener('offline', updateWallet);
+window.addEventListener('focus', reloadIfSavedElsewhere);
+window.addEventListener('pageshow', reloadIfSavedElsewhere);
+document.addEventListener('visibilitychange', reloadIfSavedElsewhere);
 
 // Expose a clean read-only debug hook for local verification scripts (never mutates rules)
 window.__BOARDWALK_STATE__ = () => ({
@@ -1561,13 +1658,167 @@ window.__BOARDWALK_STATE__ = () => ({
 });
 
 // Main Menu, Character Selection, Corrupt-Save Recovery, & Developer Testing Harness
-function openMainMenu() {
+function openMainMenu(asHome = true) {
+  menuIsHome = asHome;
   refreshWorldHeading();
+  $('mm-restore')?.classList.toggle('hidden', !adventuresSetAside().length);
+  askOfflineStatus();
   $('main-menu').classList.remove('hidden');
 }
 
 function closeMainMenu() {
   $('main-menu').classList.add('hidden');
+}
+
+// Android Back. Each open layer owns one browser history entry, so Back closes the top layer and only
+// leaves the game from the main menu. The entries are added right after the tap that opened the layer,
+// because Chrome skips entries a page adds by itself, and removed again when a layer closes another way.
+let backReady = false;
+let backTarget = null; // depth we asked the browser to go back to, until it gets there
+let backWatcher = null; // closes the very first card or message when Back is pressed before any tap
+
+const isShown = (id) => !$(id).classList.contains('hidden');
+const historyDepth = () => window.history.state?.boardwalkLayer ?? 0;
+
+function layerDepth() {
+  if (welcomeCard) return 1;
+  let depth = Number(isShown('modal-layer')) + Number(isShown('brawl-overlay'));
+  if (isShown('main-menu')) {
+    if (menuIsHome) return depth;
+    depth++;
+  }
+  depth++;
+  if (cabinetUI.getActiveId()) depth += 1 + Number(isShown('bonus-overlay'));
+  return depth;
+}
+
+function closeTopLayer() {
+  if (welcomeCard) {
+    if (welcomeCard.closeWelcome) welcomeCard.closeWelcome();
+    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  } else if (isShown('brawl-overlay')) {
+    $('brawl-retreat')?.click(); // does nothing once the last punch has landed
+  } else if (isShown('modal-layer')) {
+    closeModal();
+  } else if (isShown('main-menu')) {
+    if (!menuIsHome) closeMainMenu();
+  } else if (cabinetUI.getActiveId()) {
+    if (!cabinetUI.closeBonusOverlay?.()) returnToWorld();
+  } else {
+    openMainMenu();
+  }
+}
+
+function syncBackEntries() {
+  if (!backReady || backTarget !== null) return;
+  const want = layerDepth();
+  const at = historyDepth();
+  const untouched = navigator.userActivation?.hasBeenActive === false;
+  if (want <= at || !untouched) {
+    backWatcher?.destroy();
+    backWatcher = null;
+  }
+  if (want < at) {
+    backTarget = want;
+    window.history.go(want - at);
+    window.setTimeout(() => {
+      if (backTarget !== want) return;
+      backTarget = null; // the browser had nothing to go back to
+      window.history.replaceState({ boardwalkLayer: layerDepth() }, '');
+    }, 1500);
+  } else if (want > at && untouched) {
+    if (!backWatcher && 'CloseWatcher' in window) {
+      backWatcher = new window.CloseWatcher();
+      backWatcher.onclose = () => {
+        backWatcher = null;
+        closeTopLayer();
+        syncBackEntries();
+      };
+    }
+  } else {
+    for (let depth = at + 1; depth <= want; depth++) window.history.pushState({ boardwalkLayer: depth }, '');
+  }
+}
+
+window.history.scrollRestoration = 'manual';
+window.addEventListener('popstate', () => {
+  const asked = backTarget;
+  backTarget = null;
+  if (!backReady) return;
+  if ((asked === null || historyDepth() < asked) && historyDepth() < layerDepth()) closeTopLayer();
+  syncBackEntries();
+});
+const layerObserver = new MutationObserver(syncBackEntries);
+for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen']) {
+  layerObserver.observe($(id), { attributes: true, attributeFilter: ['class'] });
+}
+for (const type of ['pointerup', 'click', 'keyup']) window.addEventListener(type, syncBackEntries);
+// The title link only points at #world, which would add a history entry that closes nothing.
+document.querySelector('.brand')?.addEventListener('click', (event) => event.preventDefault());
+
+// Adventures set aside by New Movie. The newest is first, the second slot keeps the longest older one.
+const SET_ASIDE_KEYS = [`${SAVE_KEY}-before-new`, `${SAVE_KEY}-before-new-2`];
+
+function readStoredSave(key) {
+  try {
+    return validateSave(JSON.parse(localStorage.getItem(key)));
+  } catch {
+    return null;
+  }
+}
+
+function hasProgress(candidate) {
+  return Boolean(candidate) && (
+    candidate.storyPoints > 0
+    || candidate.tickets > 0
+    || candidate.credits !== emptySave().credits
+    || candidate.brawls.fights > 0
+    || candidate.activities.wordGamesCompleted.length > 0
+  );
+}
+
+function adventuresSetAside() {
+  return SET_ASIDE_KEYS.map(key => ({ key, adventure: readStoredSave(key) })).filter(item => hasProgress(item.adventure));
+}
+
+function setAdventureAside() {
+  if (!hasProgress(readStoredSave(SAVE_KEY))) return; // never trade a real backup for an empty game
+  const current = localStorage.getItem(SAVE_KEY);
+  const [newestKey, olderKey] = SET_ASIDE_KEYS;
+  const newest = readStoredSave(newestKey);
+  const older = readStoredSave(olderKey);
+  if (hasProgress(newest) && localStorage.getItem(newestKey) !== current && (!hasProgress(older) || newest.storyPoints >= older.storyPoints)) {
+    localStorage.setItem(olderKey, localStorage.getItem(newestKey));
+  }
+  localStorage.setItem(newestKey, current);
+}
+
+function startNewAdventure() {
+  return writeSave(() => {
+    setAdventureAside();
+    const fresh = emptySave();
+    fresh.settings.avatarIndex = save.settings?.avatarIndex ?? 0;
+    adoptSave(fresh);
+  });
+}
+
+function bringBackAdventure(key) {
+  const adventure = readStoredSave(key);
+  if (!adventure) {
+    openModal('Could not bring that one back', '<p class="modal-lede">That adventure could not be read. The game you have now is still safe.</p>');
+    return;
+  }
+  const replaced = localStorage.getItem(SAVE_KEY);
+  const keepReplaced = hasProgress(readStoredSave(SAVE_KEY));
+  if (!writeSave(() => adoptSave(adventure))) return;
+  try {
+    if (keepReplaced) localStorage.setItem(key, replaced);
+    else localStorage.removeItem(key);
+  } catch {
+    // The adventure is back either way. The old copy simply stays where it was.
+  }
+  closeMainMenu();
+  if (!showPendingRoundRecovery() && !showPendingBonusRecovery()) showToast('Welcome back! Your adventure is right where you left it.');
 }
 
 function openCharacterSelect() {
@@ -1609,25 +1860,36 @@ function openCharacterSelect() {
 }
 
 function showCorruptSaveRecovery() {
+  const backupKey = `${SAVE_KEY}-corrupt-backup`;
+  const keepCopy = () => {
+    if (localStorage.getItem(backupKey) !== loadResult.rawBackup) localStorage.setItem(backupKey, loadResult.rawBackup);
+  };
+  let copyKept = true;
+  try {
+    keepCopy();
+  } catch {
+    copyKept = false;
+  }
   openModal(
     'Your saved game could not be read',
-    `<p class="modal-lede">The saved data in this browser failed validation (${loadResult.errorMessage}). Your original data has not been overwritten yet.</p>
-     <p class="modal-lede">You can <strong>Import a Save File</strong> or <strong>Start Fresh</strong> (which keeps a backup of the unreadable save).</p>`,
+    `<p class="modal-lede">The game saved on this device got scrambled and will not open. ${copyKept ? 'A copy of it is tucked away safely, so nothing has been thrown out.' : '<strong>Please tap Download the Old Save before you go on.</strong>'}</p>
+     <p class="modal-lede">If you have a save file, tap <strong>Import Save File</strong>. Or tap <strong>Start Fresh</strong> for a brand new game.</p>`,
     [
       { label: 'Import Save File', run: () => $('save-import').click() },
       {
-        label: 'Start Fresh (Keep Backup)',
+        label: 'Start Fresh',
+        className: 'quiet-button',
+        run: () => writeSave(() => {
+          keepCopy();
+          adoptSave(emptySave());
+        }),
+      },
+      {
+        label: 'Download the Old Save',
         className: 'quiet-button',
         run: () => {
-          if (loadResult.rawBackup !== null) localStorage.setItem(`${SAVE_KEY}-corrupt-backup`, loadResult.rawBackup);
-          const fresh = emptySave();
-          fresh.settings.avatarIndex = save.settings?.avatarIndex ?? 0;
-          replaceSave(fresh);
-          save = fresh;
-          Object.assign(world, safeWorldLocation(save.location));
-          updateWallet();
-          refreshWorldHeading();
-          closeModal();
+          downloadFile(new Blob([loadResult.rawBackup], { type: 'text/plain' }), 'boardwalk-dynamite-unreadable-save.txt');
+          showToast('Old save downloaded. Look in your Downloads.');
         },
       },
     ],
@@ -1705,6 +1967,7 @@ function initDevHarness() {
     if (!backup) return;
     const restored = importSave(JSON.stringify({ application: 'boardwalk-bets', ...JSON.parse(backup) }));
     replaceSave(restored);
+    localStorage.removeItem(`${SAVE_KEY}-real-backup`);
     save = restored;
     Object.assign(world, safeWorldLocation(save.location));
     updateWallet();
@@ -1712,26 +1975,19 @@ function initDevHarness() {
   });
 }
 
-$('menu-open')?.addEventListener('click', openMainMenu);
+$('menu-open')?.addEventListener('click', () => openMainMenu(false));
 $('mm-continue')?.addEventListener('click', closeMainMenu);
 $('mm-new')?.addEventListener('click', () => {
   openModal(
     'Start a New Adventure?',
-    '<p class="modal-lede">Your current progress will be backed up in browser storage before starting fresh.</p>',
+    hasProgress(save)
+      ? '<p class="modal-lede">The game you have now gets set aside first. To get it back, open the Main Menu and tap <strong>Bring Back My Last Adventure</strong>.</p>'
+      : '<p class="modal-lede">You will start fresh on the Boardwalk with 500 Bread.</p>',
     [
       {
         label: 'Start New Adventure',
         run: () => {
-          const cur = localStorage.getItem(SAVE_KEY);
-          if (cur) localStorage.setItem(`${SAVE_KEY}-before-new`, cur);
-          const fresh = emptySave();
-          fresh.settings.avatarIndex = save.settings?.avatarIndex ?? 0;
-          replaceSave(fresh);
-          save = fresh;
-          Object.assign(world, safeWorldLocation(save.location));
-          updateWallet();
-          refreshWorldHeading();
-          closeModal();
+          if (!startNewAdventure()) return;
           closeMainMenu();
           openCharacterSelect();
         },
@@ -1741,13 +1997,35 @@ $('mm-new')?.addEventListener('click', () => {
     'NEW ADVENTURE'
   );
 });
+$('mm-restore')?.addEventListener('click', () => {
+  openModal(
+    'Bring Back Your Last Adventure?',
+    '<p class="modal-lede">Pick up right where you left off. The game you have now gets set aside, so you can switch back later.</p>',
+    [
+      ...adventuresSetAside().map(({ key, adventure }) => ({
+        label: `Bring Back ${adventure.credits.toLocaleString()} Bread, ${adventure.storyPoints.toLocaleString()} Story`,
+        run: () => bringBackAdventure(key),
+      })),
+      { label: 'Not Now', className: 'quiet-button', run: closeModal },
+    ],
+    'LAST ADVENTURE'
+  );
+});
 $('mm-character')?.addEventListener('click', () => { closeMainMenu(); openCharacterSelect(); });
 $('mm-settings')?.addEventListener('click', openSettings);
 $('mm-export')?.addEventListener('click', () => $('save-export')?.click());
+function offerInstall(prompt) {
+  deferredInstallPrompt = prompt;
+  $('mm-install')?.classList.remove('hidden');
+}
+if (window.__installPrompt) offerInstall(window.__installPrompt);
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  deferredInstallPrompt = e;
-  $('mm-install')?.classList.remove('hidden');
+  offerInstall(e);
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  $('mm-install')?.classList.add('hidden');
 });
 $('mm-install')?.addEventListener('click', async () => {
   if (!deferredInstallPrompt) return;
@@ -1762,17 +2040,18 @@ $('mm-import')?.addEventListener('change', (e) => {
   closeMainMenu();
 });
 $('mm-about')?.addEventListener('click', () => {
-  openModal('About Boardwalk Bets', '<p class="modal-lede">A private, noncommercial boardwalk &amp; cruise-ship slot adventure made for Mom. Zero real money, zero ads, cached offline play, and portable saves.</p>', [], 'ABOUT');
+  openModal('About Boardwalk Dynamite', '<p class="modal-lede">A private boardwalk &amp; cruise ship slot adventure, made for Mom. No real money, no ads, and it plays just fine without the internet.</p>', [], 'ABOUT');
 });
 
-window.addEventListener('keydown', (e) => {
+if (DEV) window.addEventListener('keydown', (e) => {
   if (e.key === 'F9') { e.preventDefault(); showCollisionDebug = !showCollisionDebug; }
   if (e.shiftKey && (e.key === 'D' || e.key === 'd') && !e.target.closest?.('input, select, textarea')) {
     $('dev-harness').classList.toggle('hidden');
   }
 });
 
-initDevHarness();
+$('dev-toggle')?.classList.toggle('hidden', !DEV);
+if (DEV) initDevHarness();
 resizeCanvas();
 updateWallet();
 refreshWorldHeading();
@@ -1782,16 +2061,63 @@ renderWorld();
 requestAnimationFrame(tick);
 loadArtwork();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {
-    $('save-status').textContent = 'Offline caching will retry next time you connect';
-  });
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', showOfflineStatus);
+  navigator.serviceWorker.addEventListener('controllerchange', askOfflineStatus);
+  navigator.serviceWorker.startMessages();
+  window.addEventListener('online', askOfflineStatus);
+  askOfflineStatus();
 }
-if (loadResult.corrupted) {
-  showCorruptSaveRecovery();
-} else if (save.pendingRound) {
-  showPendingRoundRecovery();
-} else if (!showPendingBonusRecovery()) {
-  openMainMenu();
+startGame();
+
+async function startGame() {
+  await showWelcomeCard();
+  if (loadResult.corrupted) {
+    showCorruptSaveRecovery();
+  } else if (save.pendingRound) {
+    showPendingRoundRecovery();
+  } else if (!showPendingBonusRecovery()) {
+    openMainMenu();
+  }
+  backReady = true;
+  syncBackEntries();
+}
+
+// The Christmas card is a bonus. If it is missing, slow or broken, the game carries on without it.
+async function showWelcomeCard() {
+  try {
+    const card = await Promise.race([
+      import('./christmas.js'),
+      new Promise((resolve) => { window.setTimeout(resolve, 8000); }),
+    ]);
+    if (!card) return;
+    const closed = card.maybeShowWelcome();
+    welcomeCard = card;
+    backReady = true;
+    syncBackEntries();
+    await closed;
+  } catch {
+    // carry on to the main menu
+  } finally {
+    welcomeCard = null;
+  }
+}
+
+function askOfflineStatus() {
+  if (!('serviceWorker' in navigator)) return;
+  window.clearTimeout(offlineTimer);
+  navigator.serviceWorker.ready.then((registration) => registration.active?.postMessage('offline-status')).catch(() => {});
+}
+
+function showOfflineStatus(event) {
+  const line = $('mm-offline');
+  if (event.data?.type !== 'offline-status' || !line || !(event.data.total > 0)) return;
+  const { missing } = event.data;
+  line.textContent = missing > 0
+    ? `Saving for offline play, ${missing} picture${missing === 1 ? '' : 's'} left`
+    : 'Ready to play offline';
+  window.clearTimeout(offlineTimer);
+  if (missing > 0 && navigator.onLine) offlineTimer = window.setTimeout(askOfflineStatus, 4000);
 }
 
 function openNpcProfileModal(npc) {
@@ -1839,7 +2165,7 @@ function openNpcProfileModal(npc) {
     [
       { label: 'Stay Groovy, Cat', className: 'quiet-button', run: () => { window.removeEventListener('keydown', onModalFightKey); closeModal(); } },
       {
-        label: defeated ? '🥊 Rematch! [F / Enter]' : '🥊 Throw Hands! [F / Enter]',
+        label: `${defeated ? '🥊 Rematch!' : '🥊 Throw Hands!'}${window.matchMedia('(pointer: coarse)').matches ? '' : ' [F / Enter]'}`,
         className: 'bonus-button',
         run: startFight,
       },
@@ -1851,38 +2177,85 @@ function openNpcProfileModal(npc) {
   fightBtn?.focus?.();
 }
 
+const PIT_CHIP = 'display:inline-grid;place-items:center;align-content:center;gap:4px;width:62px;border-radius:9px;background:#fffaf0;font:700 26px/1 Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.4);';
+
+function pitResultHtml(chips, headline, detail) {
+  return `<div style="display:flex;gap:12px;flex:none;text-align:center;">${chips}</div><div style="align-self:center;"><strong style="font-size:17px;">${headline}</strong><p style="font-size:15px;">${detail}</p></div>`;
+}
+
+const pitPayText = (bread, ticket) => `+${bread} Bread${ticket ? ' and a Spin Ticket 🎟' : ''}`;
+
+// Two cards from one deck. The cards decide the result, never the other way around.
+function drawLuckyDeal() {
+  const first = Math.floor(Math.random() * 52);
+  let second = Math.floor(Math.random() * 51);
+  if (second >= first) second++;
+  const [mine, house] = [first, second].map((index) => ({ rank: 2 + (index % 13), suit: Math.floor(index / 13) }));
+  const won = mine.rank >= house.rank;
+  const ticket = won && mine.rank >= 11 ? 1 : 0;
+  const bread = won ? 40 + mine.rank * 3 : 15;
+  const card = ({ rank, suit }, owner) => `<div><div style="${PIT_CHIP}height:84px;color:${suit === 1 || suit === 2 ? '#b3202c' : '#1c1c22'};"><span>${{ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[rank] ?? rank}</span><span>${'♠♥♦♣'[suit]}&#xFE0E;</span></div><small style="display:block;margin-top:4px;font-size:13px;">${owner}</small></div>`;
+  const headline = !won ? 'The House takes this one' : mine.rank === house.rank ? 'A tie goes to you!' : 'Your card wins!';
+  return { bread, ticket, html: pitResultHtml(card(mine, 'You') + card(house, 'House'), headline, won ? pitPayText(bread, ticket) : `Here is ${bread} Bread on the House.`) };
+}
+
+// One number from 1 to 36. The number decides the result.
+function spinLuckyWheel(winFrom, ticketFrom, isVip) {
+  const number = 1 + Math.floor(Math.random() * 36);
+  const won = number >= winFrom;
+  const ticket = number >= ticketFrom ? 1 : 0;
+  const bread = won ? (isVip ? 120 + number * 2 : 45 + number) : 15;
+  const chip = `<div style="${PIT_CHIP}height:62px;border-radius:50%;color:#1c1c22;">${number}</div>`;
+  return { bread, ticket, html: pitResultHtml(chip, won ? `${number} is a winner!` : `Landed on ${number}`, won ? pitPayText(bread, ticket) : `You need ${winFrom} or higher. Here is ${bread} Bread on the House.`) };
+}
+
 function openPitTableModal(table) {
   const artHtml = table.game === 'blackjack'
-    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/production/pit-blackjack-felt.jpg" alt="Blackjack Felt" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
-    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/production/pit-roulette-wheel.png" alt="Roulette Wheel" style="width:120px;height:120px;transition:transform .6s cubic-bezier(.2,.8,.2,1);"></div>`;
+    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/production/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
+    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/production/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
+  const isDeal = table.game === 'blackjack';
+  const isVip = table.game === 'vip';
+  const winFrom = isVip ? 8 : 13;
+  const ticketFrom = isVip ? 28 : 30;
+  const rules = isDeal
+    ? 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.'
+    : `The wheel lands on a number from 1 to 36. Land on ${winFrom} or higher to win. Land on ${ticketFrom} or higher and you get a Spin Ticket too.`;
+  let turned = 0;
+  let spinning = false;
   const playPit = () => {
-    const wheel = $('pit-wheel-img');
-    if (wheel) wheel.style.transform = `rotate(${360 + ((performance.now() * 3) % 360)}deg)`;
-    const roll = ((save.storyPoints + save.credits + Math.floor(performance.now())) % 100);
-    const isVip = table.game === 'vip';
-    const won = roll >= (isVip ? 20 : 35);
-    const bread = won ? (isVip ? 120 + (roll % 80) : 45 + (roll % 45)) : 15;
-    const bonusTicket = won && roll % 3 === 0 ? 1 : 0;
+    if (spinning) return;
+    const draw = isDeal ? drawLuckyDeal() : spinLuckyWheel(winFrom, ticketFrom, isVip);
     const next = structuredClone(save);
-    next.credits += bread;
-    next.tickets = (next.tickets ?? 0) + bonusTicket;
-    if (writeSave(() => persistSave(next, save))) {
-      Object.assign(save, next);
-      updateWallet();
-    }
+    next.credits += draw.bread;
+    next.tickets = (next.tickets ?? 0) + draw.ticket;
     const resultEl = $('pit-result');
-    if (resultEl) {
-      resultEl.innerHTML = won
-        ? `🎉 <strong>WINNER!</strong> +${bread} Bread${bonusTicket ? ' &amp; +1 Spin Ticket 🎟' : ''}!`
-        : `🎲 Close call! House comped you <strong>+${bread} Bread</strong> to keep rolling!`;
+    if (!writeSave(() => persistSave(next, save))) {
+      if (resultEl) resultEl.innerHTML = '<p>That round could not be saved, so it did not count.</p>';
+      return;
     }
+    Object.assign(save, next);
+    const showResult = () => {
+      spinning = false;
+      updateWallet();
+      if (resultEl) resultEl.innerHTML = draw.html;
+    };
+    const wheel = $('pit-wheel-img');
+    if (!wheel || save.settings.reducedMotion) {
+      showResult();
+      return;
+    }
+    spinning = true;
+    turned += 360 + Math.floor(Math.random() * 360);
+    wheel.style.transform = `rotate(${turned}deg)`;
+    if (resultEl) resultEl.innerHTML = '<p>Round and round she goes...</p>';
+    window.setTimeout(showResult, 650);
   };
   openModal(
     table.title,
-    `${artHtml}<p class="modal-lede">Free-play ${table.game === 'blackjack' ? 'Quick 21 Blackjack' : table.game === 'vip' ? 'Velvet Vault High-Roller Table' : 'Lucky Roulette Spin'} — zero risk, instant Bread &amp; Spin Tickets!</p>
-     <div id="pit-result" class="journal-entry"><span>🎲</span><div><strong>Ready to deal!</strong><p>Hit Deal / Spin below for an instant payout.</p></div></div>`,
+    `${artHtml}<p class="modal-lede">${rules} It is always free to play.</p>
+     <div id="pit-result" class="journal-entry" aria-live="polite"><span>🎲</span><div><strong>Ready when you are!</strong><p>Tap ${isDeal ? 'Deal the Cards' : 'Spin the Wheel'} to play.</p></div></div>`,
     [
-      { label: table.game === 'blackjack' ? '🃏 Deal Quick 21' : '🎡 Spin Table', className: 'bonus-button', run: playPit },
+      { label: isDeal ? '🃏 Deal the Cards' : '🎡 Spin the Wheel', className: 'bonus-button', run: playPit },
       { label: 'Back to Floor', className: 'quiet-button', run: closeModal },
     ],
     table.game === 'vip' ? 'THE VELVET VAULT' : 'CASINO PIT TABLE'
