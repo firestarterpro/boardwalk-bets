@@ -631,7 +631,7 @@
       ],
       "src": "/assets/production/tennessee-character-master.png",
       "status": "staged",
-      "provenance": "Gemini-generated Tennessee Talkin' master (01charactermaster.png, 1331x1996); Drive ID 1yi8rsoM-Lvvsq3q1ERasJ6NZwK94Pdij; SHA-256: 89e94894f3adb855; hair recolored blonde 2026-12-15"
+      "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
     "tennessee.character.backwoods": {
       "targetDimensions": [
@@ -640,7 +640,7 @@
       ],
       "src": "/assets/production/tennessee-character-backwoods.png",
       "status": "staged",
-      "provenance": "Gemini-generated Tennessee Talkin' master (02characterbackwoods.png, 1664x2496); Drive ID 1zUOGofGGBA5CLFwm5OcLNGrJfVy657_x; SHA-256: e7ebd5453730db08; hair recolored blonde 2026-12-15"
+      "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
     "tennessee.character.cinderella": {
       "targetDimensions": [
@@ -649,7 +649,7 @@
       ],
       "src": "/assets/production/tennessee-character-cinderella.png",
       "status": "staged",
-      "provenance": "Gemini-generated Tennessee Talkin' master (03charactercinderella.png, 1331x1996); Drive ID 1LhR-ePgNuJ4RH1Mz__IVOVsbXkFCZTwt; SHA-256: 9735a023ffdb8427; hair recolored blonde 2026-12-15"
+      "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
     "cabinet.tennessee": {
       "targetDimensions": [
@@ -963,8 +963,8 @@
         384
       ],
       "src": "/assets/production/walk-lucky-larry.png",
-      "status": "staged",
-      "provenance": "STAND-IN recolored from the Slick Velvet walking sheet; replace with docs/CHARACTER_ART_PROMPT.md output"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "walk.roulette-rita": {
       "targetDimensions": [
@@ -972,8 +972,8 @@
         384
       ],
       "src": "/assets/production/walk-roulette-rita.png",
-      "status": "staged",
-      "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "walk.dice-duke": {
       "targetDimensions": [
@@ -981,8 +981,8 @@
         384
       ],
       "src": "/assets/production/walk-dice-duke.png",
-      "status": "staged",
-      "provenance": "STAND-IN recolored from the Slick Velvet walking sheet; replace with docs/CHARACTER_ART_PROMPT.md output"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "walk.velvet-vanessa": {
       "targetDimensions": [
@@ -990,8 +990,8 @@
         384
       ],
       "src": "/assets/production/walk-velvet-vanessa.png",
-      "status": "staged",
-      "provenance": "STAND-IN recolored from the Foxy Circuit walking sheet; replace with docs/CHARACTER_ART_PROMPT.md output"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "walk.coin-charlie": {
       "targetDimensions": [
@@ -999,8 +999,8 @@
         384
       ],
       "src": "/assets/production/walk-coin-charlie.png",
-      "status": "staged",
-      "provenance": "STAND-IN recolored from the Businessman walking sheet; replace with docs/CHARACTER_ART_PROMPT.md output"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "walk.sailor-sam": {
       "targetDimensions": [
@@ -1008,8 +1008,8 @@
         384
       ],
       "src": "/assets/production/walk-sailor-sam.png",
-      "status": "staged",
-      "provenance": "STAND-IN recolored from the Captain Thunder walking sheet; replace with docs/CHARACTER_ART_PROMPT.md output"
+      "status": "production",
+      "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
     "brawl.cutout.player-contender": {
       "targetDimensions": [
