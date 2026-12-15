@@ -44,12 +44,12 @@ export const WORLD_ZONES = {
     walkable: [
       { x1: 2.9, y1: 2.9, x2: 15.1, y2: 9.9 },  // Main Seafarer Casino floor
       { x1: 8.1, y1: 9.8, x2: 9.9, y2: 11.2 },  // South corridor doorway
-      { x1: 1.2, y1: 4.9, x2: 3.1, y2: 5.5 },   // Left-top alcove front
-      { x1: 1.2, y1: 7.0, x2: 3.1, y2: 7.6 },   // Left-mid alcove front
-      { x1: 1.2, y1: 9.1, x2: 3.1, y2: 9.7 },   // Left-bot alcove front
-      { x1: 14.9, y1: 4.9, x2: 16.8, y2: 5.5 }, // Right-top alcove front
-      { x1: 14.9, y1: 7.0, x2: 16.8, y2: 7.6 }, // Right-mid alcove front
-      { x1: 14.9, y1: 9.1, x2: 16.8, y2: 9.7 }, // Right-bot alcove front
+      { x1: 0.6, y1: 5.4, x2: 3.1, y2: 6.0 },   // Left-top alcove front
+      { x1: 0.6, y1: 7.3, x2: 3.1, y2: 7.9 },   // Left-mid alcove front
+      { x1: 0.6, y1: 9.3, x2: 3.1, y2: 9.95 },  // Left-bot alcove front
+      { x1: 14.9, y1: 5.4, x2: 17.4, y2: 6.0 }, // Right-top alcove front
+      { x1: 14.9, y1: 7.3, x2: 17.4, y2: 7.9 }, // Right-mid alcove front
+      { x1: 14.9, y1: 9.3, x2: 17.4, y2: 9.95 }, // Right-bot alcove front
     ],
     obstacles: [
       { x1: 4.9, y1: 4.2, x2: 7.9, y2: 8.7 },    // Left blackjack tables + brass railing
@@ -127,46 +127,162 @@ export function hasLineOfAccess(scene, x1, y1, x2, y2) {
   return true;
 }
 
-// 20 Physical Cabinet Bays:
-// 12 in Seafarer Casino (6 left wall bays + 6 right wall bays matching world-casino.png)
-// 8 in Promenade Casino (matching the painted slot banks in world-lounge.png)
+// 22 Physical Cabinet Bays: 12 wall bays plus the Tennessee showcase in Seafarer Casino,
+// 8 wall bays plus the Encore showcase in Promenade Casino. x/y is the middle of the machine
+// as drawn (see cabinetBox); the approach point is the mat in front of it.
 export const PHYSICAL_BAYS = {
   casino: [
     // Left wall 2-wide alcove pairs (approach from front, facing up)
-    { id: 'harbor', placementId: 'seafarer-harbor', x: 1.55, y: 4.45, approachX: 1.55, approachY: 5.15, requiredFacing: 'up' },
-    { id: 'mission', placementId: 'seafarer-mission', x: 2.48, y: 4.45, approachX: 2.48, approachY: 5.15, requiredFacing: 'up' },
-    { id: 'signal', placementId: 'seafarer-signal', x: 1.55, y: 6.55, approachX: 1.55, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'starboard', placementId: 'seafarer-starboard', x: 2.48, y: 6.55, approachX: 2.48, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'internet', placementId: 'seafarer-internet', x: 1.55, y: 8.65, approachX: 1.55, approachY: 9.35, requiredFacing: 'up' },
-    { id: 'entertainment', placementId: 'seafarer-entertainment', x: 2.48, y: 8.65, approachX: 2.48, approachY: 9.35, requiredFacing: 'up' },
+    { id: 'harbor', placementId: 'seafarer-harbor', x: 0.93, y: 4.81, approachX: 0.93, approachY: 5.74, requiredFacing: 'up' },
+    { id: 'mission', placementId: 'seafarer-mission', x: 1.92, y: 4.81, approachX: 1.92, approachY: 5.74, requiredFacing: 'up' },
+    { id: 'signal', placementId: 'seafarer-signal', x: 0.93, y: 6.69, approachX: 0.93, approachY: 7.62, requiredFacing: 'up' },
+    { id: 'starboard', placementId: 'seafarer-starboard', x: 1.92, y: 6.69, approachX: 1.92, approachY: 7.62, requiredFacing: 'up' },
+    { id: 'internet', placementId: 'seafarer-internet', x: 0.93, y: 8.72, approachX: 0.93, approachY: 9.74, requiredFacing: 'up' },
+    { id: 'entertainment', placementId: 'seafarer-entertainment', x: 1.92, y: 8.72, approachX: 1.92, approachY: 9.74, requiredFacing: 'up' },
 
     // Right wall 2-wide alcove pairs (approach from front, facing up)
-    { id: 'sunday', placementId: 'seafarer-sunday', x: 15.52, y: 4.45, approachX: 15.52, approachY: 5.15, requiredFacing: 'up' },
-    { id: 'starlight', placementId: 'seafarer-starlight', x: 16.45, y: 4.45, approachX: 16.45, approachY: 5.15, requiredFacing: 'up' },
-    { id: 'tallships', placementId: 'seafarer-tallships', x: 15.52, y: 6.55, approachX: 15.52, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'moon', placementId: 'seafarer-moon', x: 16.45, y: 6.55, approachX: 16.45, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'synth', placementId: 'seafarer-synth', x: 15.52, y: 8.65, approachX: 15.52, approachY: 9.35, requiredFacing: 'up' },
-    { id: 'track', placementId: 'seafarer-track', x: 16.45, y: 8.65, approachX: 16.45, approachY: 9.35, requiredFacing: 'up' },
+    { id: 'sunday', placementId: 'seafarer-sunday', x: 16.07, y: 4.81, approachX: 16.07, approachY: 5.74, requiredFacing: 'up' },
+    { id: 'starlight', placementId: 'seafarer-starlight', x: 17.06, y: 4.81, approachX: 17.06, approachY: 5.74, requiredFacing: 'up' },
+    { id: 'tallships', placementId: 'seafarer-tallships', x: 16.07, y: 6.69, approachX: 16.07, approachY: 7.62, requiredFacing: 'up' },
+    { id: 'moon', placementId: 'seafarer-moon', x: 17.06, y: 6.69, approachX: 17.06, approachY: 7.62, requiredFacing: 'up' },
+    { id: 'synth', placementId: 'seafarer-synth', x: 16.07, y: 8.72, approachX: 16.07, approachY: 9.74, requiredFacing: 'up' },
+    { id: 'track', placementId: 'seafarer-track', x: 17.06, y: 8.72, approachX: 17.06, approachY: 9.74, requiredFacing: 'up' },
     // Centerpiece showcase
-    { id: 'tennessee', placementId: 'seafarer-tennessee', x: 9.0, y: 5.85, approachX: 9.0, approachY: 6.75, requiredFacing: 'up', featured: true },
+    { id: 'tennessee', placementId: 'seafarer-tennessee', x: 9.0, y: 5.43, approachX: 9.0, approachY: 6.75, requiredFacing: 'up', featured: true },
   ],
   lounge: [
     // Left-upper bank (4 spacious bays)
-    { id: 'rivalry', placementId: 'promenade-rivalry', x: 0.85, y: 5.75, approachX: 0.85, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'radio', placementId: 'promenade-radio', x: 1.75, y: 5.75, approachX: 1.75, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'keepsakes', placementId: 'promenade-keepsakes', x: 2.65, y: 5.75, approachX: 2.65, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'arcade', placementId: 'promenade-arcade', x: 3.55, y: 5.75, approachX: 3.55, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'rivalry', placementId: 'promenade-rivalry', x: 0.98, y: 5.8, approachX: 0.98, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'radio', placementId: 'promenade-radio', x: 1.83, y: 5.8, approachX: 1.83, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'keepsakes', placementId: 'promenade-keepsakes', x: 2.68, y: 5.8, approachX: 2.68, approachY: 7.25, requiredFacing: 'up' },
+    { id: 'arcade', placementId: 'promenade-arcade', x: 3.54, y: 5.8, approachX: 3.54, approachY: 7.25, requiredFacing: 'up' },
     // Left-lower bank (2 spacious bays)
-    { id: 'garden', placementId: 'promenade-garden', x: 1.25, y: 8.95, approachX: 1.25, approachY: 10.15, requiredFacing: 'up' },
-    { id: 'butterfly', placementId: 'promenade-butterfly', x: 2.85, y: 8.95, approachX: 2.85, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'garden', placementId: 'promenade-garden', x: 1.25, y: 8.75, approachX: 1.25, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'butterfly', placementId: 'promenade-butterfly', x: 2.75, y: 8.75, approachX: 2.75, approachY: 10.15, requiredFacing: 'up' },
     // Right-lower bank (2 spacious bays)
-    { id: 'roadtrip', placementId: 'promenade-roadtrip', x: 15.15, y: 8.95, approachX: 15.15, approachY: 10.15, requiredFacing: 'up' },
-    { id: 'motel', placementId: 'promenade-motel', x: 16.75, y: 8.95, approachX: 16.75, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'roadtrip', placementId: 'promenade-roadtrip', x: 15.3, y: 8.75, approachX: 15.3, approachY: 10.15, requiredFacing: 'up' },
+    { id: 'motel', placementId: 'promenade-motel', x: 16.7, y: 8.75, approachX: 16.7, approachY: 10.15, requiredFacing: 'up' },
     // Stage-front Grand Encore showcase
-    { id: 'tennessee-encore', placementId: 'promenade-tennessee-encore', x: 9.0, y: 2.75, approachX: 9.0, approachY: 3.95, requiredFacing: 'up', featured: true },
+    { id: 'tennessee-encore', placementId: 'promenade-tennessee-encore', x: 9.0, y: 2.33, approachX: 9.0, approachY: 3.95, requiredFacing: 'up', featured: true },
   ],
   vip: [],
 };
+
+// Drawn size of a machine in tiles, feet to topper. Used for drawing and for taps.
+export function cabinetBox(bay) {
+  const h = bay.featured ? 1.8 : 1.66;
+  const w = bay.featured ? 1.2 : 0.8;
+  return { x1: bay.x - w / 2, y1: bay.y - h / 2, x2: bay.x + w / 2, y2: bay.y + h / 2, w, h };
+}
+
+// The two casino paintings have slot machines of their own where ours stand. These copy clean
+// wall and carpet from the same painting over them, so only the playable machines are left.
+// [from x, y, w, h, to x, y, w, h] in pixels of the 960x640 painting.
+const CARPET_TOP = 222;
+const CARPET_REPEAT = 39;
+function carpetRows(srcX, dstX, w, y1, y2, phase) {
+  const rows = [];
+  for (let y = phase; y < y2; y += CARPET_REPEAT) {
+    const from = Math.max(y, y1);
+    const to = Math.min(y + CARPET_REPEAT, y2);
+    if (to > from) rows.push([srcX, CARPET_TOP + (from - y), w, to - from, dstX, from, w, to - from]);
+  }
+  return rows;
+}
+const BACKDROP_PATCHES = {
+  casino: [
+    [76, 208, 1, 293, 28, 208, 97, 293],
+    [889, 208, 1, 293, 840, 208, 98, 293],
+    [70, 501, 8, 8, 78, 501, 8, 8],
+    [882, 501, 8, 8, 873, 501, 9, 8],
+  ],
+  lounge: [
+    ...carpetRows(33, 33, 163, 262, 367, 261),
+    ...carpetRows(33, 33, 36, 419, 423, 392),
+    ...carpetRows(33, 33, 163, 423, 527, 392),
+    ...carpetRows(98, 772, 105, 425, 527, 392),
+    ...carpetRows(81, 877, 50, 425, 527, 392),
+  ],
+};
+
+const cleanedBackdrops = new WeakMap();
+export function cleanBackdrop(scene, image) {
+  const patches = BACKDROP_PATCHES[scene];
+  if (!patches) return image;
+  if (!cleanedBackdrops.has(image)) {
+    const copy = document.createElement('canvas');
+    copy.width = image.naturalWidth;
+    copy.height = image.naturalHeight;
+    const ctx = copy.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const scale = image.naturalWidth / 960;
+    for (const patch of patches) ctx.drawImage(image, ...patch.map(n => n * scale));
+    cleanedBackdrops.set(image, copy);
+  }
+  return cleanedBackdrops.get(image);
+}
+
+// Which way an exit leads on screen, from where it sits in the room
+export function exitFacing(exit) {
+  if (exit.x < 3) return 'left';
+  if (exit.x > 15) return 'right';
+  return exit.y > 6 ? 'down' : 'up';
+}
+
+// Painted things people will tap that sit away from the spot the hero stands on
+const PAINTED_TARGETS = {
+  'prop-route-chart': { x1: 3.7, y1: 2.4, x2: 5.3, y2: 3.5 },
+  'prop-harbor-beacon': { x1: 6.65, y1: 0.5, x2: 8.1, y2: 3.3 },
+  'prop-elena-helm': { x1: 8.3, y1: 3.5, x2: 9.7, y2: 4.8 },
+  words: { x1: 3.4, y1: 5.2, x2: 4.95, y2: 7.0 },
+  'boardwalk>corridor': { x1: 3.2, y1: 0.8, x2: 14.8, y2: 4.7 },
+  'corridor>casino': { x1: 8.0, y1: 1.1, x2: 10.0, y2: 3.6 },
+};
+
+function inRect(r, x, y) {
+  return Boolean(r) && x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2;
+}
+
+// What a tap at tile (gx, gy) is meant for. Props, tables and machines come first and the best
+// fit wins, then open doors, then people, so nobody strolling past can steal a tap.
+// Returns one of the given objects, or null for a tap on plain floor.
+export function pickTapTarget(scene, gx, gy, { props = [], tables = [], words = null, machines = [], exits = [], npcs = [] }) {
+  let best = null;
+  let bestScore = 1;
+  const offer = (target, score) => {
+    if (score < bestScore) {
+      best = target;
+      bestScore = score;
+    }
+  };
+  for (const prop of props) {
+    offer(prop, Math.hypot(gx - prop.x, gy - prop.y) / 0.8);
+    if (inRect(PAINTED_TARGETS[prop.id], gx, gy)) offer(prop, 0.9);
+    if (Math.abs(gx - prop.x) < 1.2 && gy > prop.y + 0.3 && gy < prop.y + 0.75) offer(prop, 0.95); // its name tag
+  }
+  for (const table of tables) offer(table, Math.hypot(gx - table.x, gy - table.y) / 1.35);
+  if (words) {
+    offer(words, Math.hypot(gx - words.x, gy - words.y) / 0.8);
+    if (inRect(PAINTED_TARGETS.words, gx, gy)) offer(words, 0.9);
+  }
+  for (const bay of machines) {
+    const box = cabinetBox(bay);
+    offer(bay, Math.max(Math.abs(gx - bay.x) / (box.w / 2 + 0.1), Math.abs(gy - bay.y) / (box.h / 2)));
+  }
+  if (best) return best;
+  for (const bay of machines) offer(bay, Math.hypot((gx - bay.approachX) / 0.5, (gy - bay.approachY) / 0.35));
+  if (best) return best;
+
+  const nearest = (list, reach, distance) => list
+    .map(item => ({ item, d: distance(item) }))
+    .filter(entry => entry.d < reach)
+    .sort((a, b) => a.d - b.d)[0]?.item ?? null;
+  const door = nearest(exits, 1.2, exit => (
+    inRect(PAINTED_TARGETS[`${scene}>${exit.to}`], gx, gy) ? 0 : Math.hypot(gx - exit.x, gy - exit.y)
+  ));
+  if (door) return door;
+  return nearest(npcs, 0.6, npc => Math.hypot(gx - npc.x, gy - (npc.y - 0.55)));
+}
 
 // Warm carpet/brass footpaths guiding players between doors, slot banks, and story landmarks
 export const WORLD_FOOTPATHS = {
