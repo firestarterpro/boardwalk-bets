@@ -2015,3 +2015,164 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 @media (max-width: 760px) {
   .hud-controls-pill { display: none; }
 }
+
+/* Phone Handheld Mode (1A + 2A + 3A + 4A) — Desktop (>700px) unaffected */
+.world-frame,
+#world-canvas,
+.mobile-control-deck,
+.virtual-stick,
+.interact-button,
+.brawl-card,
+.brawl-controls button,
+.spin-button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#world-canvas,
+.mobile-control-deck,
+.virtual-stick {
+  touch-action: none;
+}
+.mobile-control-deck {
+  display: none;
+}
+@media (max-width: 700px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .game-shell {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .topbar {
+    height: 46px;
+    min-height: 46px;
+    flex-wrap: nowrap;
+    padding: 4px 0;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .brand span:last-child { display: none; }
+  .menu-prominent-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+  .wallet {
+    order: 0;
+    width: auto;
+    border-top: none;
+    padding-top: 0;
+    font-size: 10px;
+    gap: 5px;
+    flex: 1;
+    justify-content: center;
+  }
+  .top-actions #save-export,
+  .top-actions .import-button,
+  .top-actions #dev-toggle {
+    display: none;
+  }
+  .world-screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .world-frame {
+    flex: 1;
+    min-height: 0;
+  }
+  .world-frame #interact-button,
+  .world-footer {
+    display: none;
+  }
+  .mobile-control-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(20, 28, 36, 0.96), rgba(11, 16, 22, 0.98));
+    border: 1px solid rgba(255, 224, 130, 0.24);
+    flex-shrink: 0;
+  }
+  .virtual-stick {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 130, 0.12), rgba(10, 14, 20, 0.85));
+    border: 2px solid rgba(255, 224, 130, 0.42);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .virtual-stick-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 224, 130, 0.28);
+    pointer-events: none;
+  }
+  .virtual-stick-knob {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe082, #b87c2a);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    transform: translate(0px, 0px);
+  }
+  .mobile-deck-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mobile-action-btn {
+    min-height: 48px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid #ffe082;
+    background: linear-gradient(180deg, #c78b34, #7c4d14);
+    color: #fff7df;
+    font-weight: 800;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+  .mobile-action-btn:disabled {
+    opacity: 0.52;
+    background: rgba(24, 32, 42, 0.85);
+    border-color: rgba(255, 224, 130, 0.2);
+    color: #b7c2cc;
+  }
+  .cabinet-screen {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .brawl-card {
+    max-height: 94dvh;
+    padding: 12px;
+    gap: 8px;
+  }
+  .brawl-controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .brawl-btn-punch {
+    grid-column: 1 / -1;
+    min-height: 50px;
+  }
+}

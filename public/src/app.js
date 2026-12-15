@@ -74,6 +74,20 @@ const PIT_TABLES = {
 
 let playerWalkClock = 0;
 let playerIsMoving = false;
+const stickVec = { x: 0, y: 0, active: false, pointerId: null };
+let tapWalkTarget = null;
+let deferredInstallPrompt = null;
+
+function getWorldViewRect(width, height) {
+  if (width <= 700 && height > width) {
+    const h = height;
+    const w = h * (18 / 12);
+    const desiredX = width / 2 - (avatar.x / 18) * w;
+    const x = Math.min(0, Math.max(width - w, desiredX));
+    return { x, y: 0, w, h, unit: w / 18 };
+  }
+  return fitWorldRect(width, height);
+}
 
 const worldArt = {};
 const cabinetSprites = {};
@@ -260,7 +274,7 @@ function renderWorld(timestamp = 0) {
   context.fillStyle = '#0e171d';
   context.fillRect(0, 0, width, height);
 
-  const rect = fitWorldRect(width, height);
+  const rect = getWorldViewRect(width, height);
   const sceneArt = worldArt[world.scene];
 
   if (sceneArt?.complete && sceneArt.naturalWidth) {
@@ -296,6 +310,15 @@ function renderWorld(timestamp = 0) {
       ? `Play ${CABINETS[target.id].title} ↵`
       : `${target.prompt} ↵`
     : 'Move near a machine, clue, or door';
+  const mobBtn = $('mobile-interact-btn');
+  if (mobBtn) {
+    mobBtn.disabled = !target;
+    mobBtn.textContent = target
+      ? target.kind === 'machine'
+        ? `Play ${CABINETS[target.id].title}`
+        : target.prompt
+      : 'Tap map or use stick';
+  }
 }
 
 function drawFootpaths(rect) {
@@ -800,6 +823,7 @@ function travel(destination) {
   Object.assign(save, next);
   Object.assign(world, location);
   keys.clear();
+  tapWalkTarget = null;
   refreshWorldHeading();
   closeModal();
 }
@@ -1304,40 +1328,94 @@ let lastTickTs = 0;
 function tick(timestamp) {
   const dt = lastTickTs ? Math.min(50, Math.max(0, timestamp - lastTickTs)) : 16;
   lastTickTs = timestamp;
-  const dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
-  const dy = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
+  let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
+  let dy = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
+  if (dx || dy || stickVec.active) {
+    tapWalkTarget = null;
+  }
+  if (!dx && !dy && stickVec.active && Math.hypot(stickVec.x, stickVec.y) > 0.14) {
+    dx = stickVec.x;
+    dy = stickVec.y;
+  } else if (!dx && !dy && tapWalkTarget) {
+    const tdx = tapWalkTarget.x - world.x;
+    const tdy = tapWalkTarget.y - world.y;
+    const dist = Math.hypot(tdx, tdy);
+    if (dist < 0.25) {
+      tapWalkTarget = null;
+    } else {
+      dx = tdx / dist;
+      dy = tdy / dist;
+    }
+  }
   const canMove = !cabinetUI.getActiveId() && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
   if (canMove && (dx || dy)) {
-    const diagonal = dx && dy ? Math.SQRT1_2 : 1;
+    const mag = Math.hypot(dx, dy);
+    const nx = mag > 1 ? dx / mag : dx;
+    const ny = mag > 1 ? dy / mag : dy;
+    const prevX = world.x;
+    const prevY = world.y;
     playerIsMoving = true;
     playerWalkClock += dt;
-    move(dx * diagonal, dy * diagonal, (dt / 1000) * 9.5);
+    move(nx, ny, (dt / 1000) * 9.5);
+    if (tapWalkTarget && Math.hypot(world.x - prevX, world.y - prevY) < 0.005) {
+      tapWalkTarget = null;
+    }
   } else {
     playerIsMoving = false;
   }
   requestAnimationFrame(tick);
 }
 
-document.querySelectorAll('[data-move]').forEach((button) => {
-  const down = (event) => {
-    event.preventDefault();
-    const direction = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[button.dataset.move];
-    move(...direction);
-    moveCooldown = window.setInterval(() => move(...direction), 200);
+const stickEl = $('virtual-stick');
+const stickKnob = $('virtual-stick-knob');
+if (stickEl && stickKnob) {
+  const maxR = 30;
+  const updateStick = (clientX, clientY) => {
+    const r = stickEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let vx = clientX - cx;
+    let vy = clientY - cy;
+    const d = Math.hypot(vx, vy);
+    if (d > maxR) {
+      vx = (vx / d) * maxR;
+      vy = (vy / d) * maxR;
+    }
+    stickVec.x = vx / maxR;
+    stickVec.y = vy / maxR;
+    stickKnob.style.transform = `translate(${vx.toFixed(1)}px, ${vy.toFixed(1)}px)`;
   };
-  const up = () => {
-    clearInterval(moveCooldown);
-    moveCooldown = 0;
+  const resetStick = () => {
+    stickVec.active = false;
+    stickVec.pointerId = null;
+    stickVec.x = 0;
+    stickVec.y = 0;
+    stickKnob.style.transform = 'translate(0px, 0px)';
   };
-  button.addEventListener('pointerdown', down);
-  button.addEventListener('pointerup', up);
-  button.addEventListener('pointerleave', up);
-  button.addEventListener('pointercancel', up);
-});
+  stickEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    stickVec.active = true;
+    stickVec.pointerId = e.pointerId;
+    stickEl.setPointerCapture?.(e.pointerId);
+    updateStick(e.clientX, e.clientY);
+  });
+  stickEl.addEventListener('pointermove', (e) => {
+    if (!stickVec.active || e.pointerId !== stickVec.pointerId) return;
+    e.preventDefault();
+    updateStick(e.clientX, e.clientY);
+  });
+  stickEl.addEventListener('pointerup', resetStick);
+  stickEl.addEventListener('pointercancel', resetStick);
+  stickEl.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+$('mobile-interact-btn')?.addEventListener('click', () => { interact(); $('mobile-interact-btn').blur(); });
+$('mobile-journal-btn')?.addEventListener('click', openJournal);
+$('mobile-control-deck')?.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 canvas.addEventListener('pointerdown', (event) => {
   const bounds = canvas.getBoundingClientRect();
-  const rect = fitWorldRect(bounds.width, bounds.height);
+  const rect = getWorldViewRect(bounds.width, bounds.height);
   const gx = ((event.clientX - bounds.left - rect.x) / rect.w) * 18;
   const gy = ((event.clientY - bounds.top - rect.y) / rect.h) * 12;
 
@@ -1395,8 +1473,11 @@ canvas.addEventListener('pointerdown', (event) => {
 
   const dx = event.clientX - (bounds.left + bounds.width / 2);
   const dy = event.clientY - (bounds.top + bounds.height / 2);
-  if (Math.hypot(dx, dy) < 32) interact();
-  else move(Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0);
+  if (Math.hypot(dx, dy) < 28 && getInteractable()) {
+    interact();
+  } else if (gx >= 0.5 && gx <= 17.5 && gy >= 0.5 && gy <= 11.5) {
+    tapWalkTarget = { x: gx, y: gy };
+  }
 });
 
 window.addEventListener('resize', resizeCanvas);
@@ -1594,6 +1675,19 @@ $('mm-new')?.addEventListener('click', () => {
 });
 $('mm-character')?.addEventListener('click', () => { closeMainMenu(); openCharacterSelect(); });
 $('mm-settings')?.addEventListener('click', openSettings);
+$('mm-export')?.addEventListener('click', () => $('save-export')?.click());
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $('mm-install')?.classList.remove('hidden');
+});
+$('mm-install')?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice.catch(() => {});
+  deferredInstallPrompt = null;
+  $('mm-install')?.classList.add('hidden');
+});
 $('mm-import')?.addEventListener('change', (e) => {
   $('save-import').files = e.target.files;
   $('save-import').dispatchEvent(new Event('change'));

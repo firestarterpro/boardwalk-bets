@@ -167,6 +167,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     }
 
     playSound(won ? 'brawlKo' : 'uiClick', save.settings);
+    if (won && save.settings?.sound && !save.settings?.reducedMotion) navigator.vibrate?.([35, 30, 50]);
     statusEl.textContent = won
       ? `JIVE TURKEY KO’D! +${winBread} Bread, +1 🎟 & 🔥 Hot Hands!${opponent.id === 'kung-fu-carl' ? ' Velvet Vault UNLOCKED!' : ''}`
       : `${opponent.name} got the best of that round—dust yourself off, no Bread lost!`;
@@ -202,6 +203,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       const shout = isCounter ? `COUNTER ×2! -${dmg}` : `${FUNK_HITS[combo % FUNK_HITS.length]} -${dmg}`;
       spawnFloat(shout, isCounter ? 'counter' : 'hit');
       playSound('brawlPunch', save.settings);
+      if (save.settings?.sound && !save.settings?.reducedMotion) navigator.vibrate?.(16);
     }
 
     playerBox.classList.add('lunging');

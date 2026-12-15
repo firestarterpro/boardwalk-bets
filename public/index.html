@@ -39,15 +39,17 @@
         <div class="hud-controls-pill" aria-hidden="true">
           <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Enter</kbd> / <kbd>E</kbd> Interact
         </div>
-        <div class="touch-pad" aria-label="Touch movement">
-          <button type="button" data-move="up" aria-label="Move up">⌃</button>
-          <div>
-            <button type="button" data-move="left" aria-label="Move left">‹</button>
-            <button type="button" data-move="down" aria-label="Move down">⌄</button>
-            <button type="button" data-move="right" aria-label="Move right">›</button>
-          </div>
-        </div>
         <button type="button" id="interact-button" class="interact-button hidden">Talk It Up <kbd>↵</kbd></button>
+      </div>
+      <div class="mobile-control-deck" id="mobile-control-deck" aria-label="Touch controls">
+        <div class="virtual-stick" id="virtual-stick" role="application" aria-label="Virtual movement thumbstick">
+          <div class="virtual-stick-ring"></div>
+          <div class="virtual-stick-knob" id="virtual-stick-knob"></div>
+        </div>
+        <div class="mobile-deck-right">
+          <button type="button" id="mobile-interact-btn" class="mobile-action-btn" disabled>Walk near target</button>
+          <button type="button" id="mobile-journal-btn" class="quiet-button">Case File &amp; Map ↗</button>
+        </div>
       </div>
       <footer class="world-footer">
         <span class="status-dot"></span>
@@ -165,7 +167,9 @@
           <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)</button>
           <button type="button" id="mm-character" class="quiet-button">Pick Your Star</button>
           <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Groove Mode</button>
+          <button type="button" id="mm-export" class="quiet-button">Save / Export File</button>
           <label class="quiet-button import-button">Import Save<input id="mm-import" type="file" accept="application/json,.json"></label>
+          <button type="button" id="mm-install" class="bonus-button hidden">📲 Install Fullscreen App</button>
           <button type="button" id="mm-about" class="quiet-button">About / Credits</button>
         </div>
       </div>
