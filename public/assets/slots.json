@@ -80,9 +80,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-americana-sym-anchor.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 Americana 10-symbol pack"
     },
     "theme.space.topper": {
       "targetDimensions": [
@@ -1235,6 +1235,96 @@
       "src": "/assets/production/soul-funk-side-banner.jpg",
       "status": "production",
       "provenance": "Meta Soul-Funk Banner 2cd310b41ed2ac11"
+    },
+    "theme.americana.sym.anchor": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-anchor.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-anchor.png"
+    },
+    "theme.americana.sym.beacon": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-beacon.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-beacon.png"
+    },
+    "theme.americana.sym.shell": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-shell.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-shell.png"
+    },
+    "theme.americana.sym.star": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-star.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-star.png"
+    },
+    "theme.americana.sym.flag": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-flag.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-flag.png"
+    },
+    "theme.americana.sym.boat": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-boat.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-boat.png"
+    },
+    "theme.americana.sym.compass": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-compass.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-compass.png"
+    },
+    "theme.americana.sym.waves": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-waves.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-waves.png"
+    },
+    "theme.americana.sym.knot": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-knot.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-knot.png"
+    },
+    "theme.americana.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-americana-sym-wild.png",
+      "status": "production",
+      "provenance": "Meta Batch 2 theme-americana-sym-wild.png"
     }
   }
 }
