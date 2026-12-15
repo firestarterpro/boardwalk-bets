@@ -111,7 +111,8 @@ export function createCabinetController({
     art.style.setProperty('--machine-frame', p.frame);
 
     const theme = cabinet.theme ?? cabinet.id;
-    const topperSrc = artwork?.[`theme.${theme}.topper`]?.src?.startsWith('/assets/')
+    // The country sign says 'Tennessee Talkin’', so only the two Tennessee machines wear it.
+    const topperSrc = (theme !== 'country' || cabinet.isTennesseeTheme) && artwork?.[`theme.${theme}.topper`]?.src?.startsWith('/assets/')
       ? artwork[`theme.${theme}.topper`].src
       : null;
     const topperImg = $('cabinet-topper');

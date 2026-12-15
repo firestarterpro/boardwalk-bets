@@ -213,7 +213,10 @@ export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
     ctx.textAlign = 'center';
     const textW = ctx.measureText(prop.label).width + 10;
     const pillH = fontPx + 6;
-    const labelX = Math.min(rx + width - textW / 2 - 2, Math.max(rx + textW / 2 + 2, px));
+    // The map can be wider than a phone screen, so keep the tag inside the part that shows.
+    const left = Math.max(rx, 0);
+    const right = Math.min(rx + width, ctx.canvas.clientWidth || rx + width);
+    const labelX = px > left && px < right ? Math.min(right - textW / 2 - 2, Math.max(left + textW / 2 + 2, px)) : px;
     let labelY = py + Math.max(16, unit * 0.34);
     // On small screens two neighbours can collide: drop the second label one line.
     if (labels.some(l => Math.abs(l.x - labelX) < (l.w + textW) / 2 && Math.abs(l.y - labelY) < pillH)) labelY += pillH + 2;
