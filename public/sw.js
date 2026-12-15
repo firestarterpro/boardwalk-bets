@@ -1,7 +1,7 @@
-const CACHE = 'boardwalk-bets-shell-v34';
-const APP_SHELL = [
+// Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
+const CACHE = 'boardwalk-bets-shell-v35';
+const SHELL = [
   './',
-  './index.html',
   './styles.css',
   './manifest.webmanifest',
   './src/startup.js',
@@ -19,44 +19,95 @@ const APP_SHELL = [
   './src/cabinet-ui.js',
   './src/world-campaign.js',
   './src/world-maps.js',
-  './assets/manifest.json',
-  './assets/placeholder-atlas.svg',
-  './assets/reference/7492c587-7f0e-47c7-9120-213d48706831.jpg',
-  './assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg',
-  './assets/reference/egypt-slot-placeholder.png',
+  './src/christmas.js',
+  './assets/slots.json',
+  './assets/fonts/dm-sans-latin-400-normal.woff2',
+  './assets/fonts/dm-sans-latin-500-normal.woff2',
+  './assets/fonts/dm-sans-latin-600-normal.woff2',
+  './assets/fonts/dm-sans-latin-700-normal.woff2',
+  './assets/fonts/playfair-display-latin-600-normal.woff2',
+  './assets/fonts/playfair-display-latin-700-normal.woff2',
+  './assets/fonts/playfair-display-latin-800-normal.woff2',
 ];
+// Art that code or CSS names directly instead of through slots.json.
+const EXTRA_ART = [
+  '/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+  '/assets/icons/icon-maskable-512.png',
+  '/assets/icons/apple-touch-icon.png',
+  '/assets/icons/favicon-32.png',
+];
+// The update check, and the password page for a device whose password has changed.
+const NETWORK_ONLY = new Set(['/sw.js', '/enter']);
+const abs = path => new URL(path, self.location.href).href;
+// A redirected or login response must never be stored as the game.
+const storable = response => response.ok && !response.redirected && response.type === 'basic';
 
-self.addEventListener('install', event => event.waitUntil(installShell()));
-
-async function installShell() {
+self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
-  await cache.addAll([...APP_SHELL, './assets/slots.json'].map(path => new Request(new URL(path, self.location.href), { cache: 'reload' })));
-  const manifest = await cache.match(new URL('./assets/slots.json', self.location.href));
-  const { slots } = await manifest.json();
-  const sources = new Set(Object.values(slots).map(slot => slot.src).filter(src => src?.startsWith('/assets/')));
-  await cache.addAll([...sources].filter(src => !APP_SHELL.includes(`.${src}`)).map(src => new Request(new URL(src, self.location.origin), { cache: 'reload' })));
+  await Promise.all(SHELL.map(async path => {
+    const response = await fetch(abs(path), { cache: 'no-cache' });
+    if (!storable(response)) throw new Error(`${path} ${response.status}`);
+    await cache.put(abs(path), response);
+  }));
+  // One missing picture must not cancel offline play; the page asks again later for any that failed.
+  await fillArt();
   await self.skipWaiting();
+})()));
+
+let filling = null;
+function fillArt() {
+  filling ??= collectArt().finally(() => { filling = null; });
+  return filling;
 }
 
-self.addEventListener('activate', event =>
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('boardwalk-bets-shell-') && key !== CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  )
-);
+async function collectArt() {
+  const cache = await caches.open(CACHE);
+  const { slots } = await (await cache.match(abs('./assets/slots.json'))).json();
+  const sources = Object.values(slots).map(slot => slot.src).filter(src => src?.startsWith('/assets/'));
+  const queue = [...new Set([...EXTRA_ART, ...sources].map(abs))];
+  const total = queue.length;
+  let missing = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      if (await cache.match(url)) continue;
+      try {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!storable(response)) throw new Error(String(response.status));
+        await cache.put(url, response);
+      } catch {
+        missing++;
+      }
+    }
+  }));
+  return { total, missing };
+}
 
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (key.startsWith('boardwalk-bets-shell-') && key !== CACHE) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
+
+self.addEventListener('message', event => {
+  if (event.data !== 'offline-status') return;
+  event.waitUntil(fillArt().then(status => event.source?.postMessage({ type: 'offline-status', ...status })));
+});
+
+// Saved copy first, so weak or dead Wi-Fi never leaves the game waiting. New versions arrive through a new CACHE name.
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || NETWORK_ONLY.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const key = event.request.mode === 'navigate' ? new URL('./index.html', self.location.href) : event.request;
-    try {
-      const fresh = await fetch(event.request);
-      if (fresh && fresh.ok) cache.put(key, fresh.clone());
-      return fresh;
-    } catch {
-      return await cache.match(key);
-    }
+    const key = event.request.mode === 'navigate' ? abs('./') : event.request;
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const fresh = await fetch(event.request);
+    if (storable(fresh)) event.waitUntil(cache.put(key, fresh.clone()));
+    return fresh;
   })());
 });

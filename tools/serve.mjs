@@ -4,11 +4,17 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    // Cloudflare redirects this address, and offline play once broke because this server did not.
+    if (pathname === '/index.html') {
+      response.writeHead(307, { Location: '/' });
+      response.end();
+      return;
+    }
     const relative = normalize(pathname === '/' ? 'index.html' : pathname.slice(1));
     const filename = join(root, relative);
     if (!filename.startsWith(root) || !(await stat(filename)).isFile()) throw new Error('not found');
@@ -28,6 +34,6 @@ server.once('error', error => {
 });
 server.on('listening', () => {
   const address = server.address();
-  console.log(`Boardwalk Bets at http://${host}:${address.port}/`);
+  console.log(`Boardwalk Dynamite at http://${host}:${address.port}/`);
 });
 server.listen(preferredPort, host);

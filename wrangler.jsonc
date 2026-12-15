@@ -1,0 +1,13 @@
+{
+  // Boardwalk Dynamite: the static game in ./public behind a one-password front door (worker/index.js).
+  // The Worker name and address keep the original "boardwalk-bets" spelling so existing saves stay reachable.
+  "name": "boardwalk-bets",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-12",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [{ "pattern": "boardwalkbets.templararchives.org", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Ten password tries a minute from one connection.
+  "ratelimits": [{ "name": "DOOR_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
+}

@@ -1,5 +1,16 @@
 # Decision log
 
+## 2026-12-14: release audit answers (owner interview, round 1)
+
+- **Scope before December 25:** all audit blockers, the main should-fix items, the missing cabinet symbols and the story pictures. Host poses and extra effects stay out.
+- **Christmas card:** shown once per device before the main menu, with no names. The words live at the top of `public/src/christmas.js` and the owner edits them there. Opening `/?card=1` previews the card and leaves it waiting for the next normal launch.
+- **Access:** one shared password page, hidden from search engines. This replaces the earlier Cloudflare Access plan, because an expired Access login breaks pictures and app installation. `worker/index.js` checks the password on the server and remembers each device for 400 days. The password is the Cloudflare secret `SITE_PASSWORD` and is never written in this repository. With no secret set, nobody gets in.
+- **GitHub repository:** stays public, so the password protects the website, not the source. Nothing private, no password and no personal names go in this repository.
+- **Bonuses:** after Tier 5 a cabinet starts again at Tier 1. `bonus.tier` stays at 5 as the highest tier cleared, and the optional `bonus.laps` counts the rounds after that.
+- **Display title:** Boardwalk Dynamite. The `boardwalk-bets` spelling stays in the save key, export tag, offline cache prefix, Worker name and address, because existing saves depend on it.
+- **Cast:** The Case of the Stolen Groove cast in `public/src/npcs.js` is the only one.
+- **Assumptions the owner can change:** GRAND jackpot about 1 in 400 spins, MAJOR about 1 in 80, MINOR about 1 in 25; the developer panel opens only with `?dev=1`.
+
 ## 2026-12-12: actual website stack, expansion alignment, and hosting (Audit C.9 & C.16)
 
 - **Actual Website Stack:** The website build uses dependency-free native ES-module JavaScript, HTML5 Canvas, CSS, Web Audio, and a Service Worker (`public/sw.js`). This supersedes the earlier Phaser lead in `docs/HYBRID_EXECUTION_PLAN.md` for the website phase; Android packaging remains a separate later evaluation.
