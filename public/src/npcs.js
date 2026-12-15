@@ -100,7 +100,7 @@ export const SHIP_NPCS = [
     bio: 'Keeps every Seafarer cabinet gleaming and tunes the Tennessee Talkin’ centerpiece.',
     line: 'Solid! I just buffed the glass on Tennessee Talkin’—step right up and spin, sugar!',
     route: [
-      { scene: 'casino', x: 9.0, y: 7.0, pauseMs: 28000, task: 'Polishing Tennessee Talkin’' },
+      { scene: 'casino', x: 8.1, y: 7.6, pauseMs: 28000, task: 'Polishing Tennessee Talkin’' },
       { scene: 'casino', x: 3.35, y: 5.15, pauseMs: 22000, task: 'Checking Harbor Lights' },
       { scene: 'casino', x: 3.35, y: 9.35, pauseMs: 22000, task: 'Tuning Marquee Memories' },
       { scene: 'casino', x: 14.65, y: 5.15, pauseMs: 22000, task: 'Checking Starlight & Song' },
@@ -167,7 +167,7 @@ export const SHIP_NPCS = [
     bio: 'Headlines the Promenade Music Stage and warms up beside Cinderella Encore.',
     line: 'Dyn-o-mite! That Cinderella Encore machine’s got a 5×5 groove you can’t beat!',
     route: [
-      { scene: 'lounge', x: 9.0, y: 4.3, pauseMs: 35000, task: 'Singing at Promenade Stage' },
+      { scene: 'lounge', x: 7.5, y: 4.4, pauseMs: 35000, task: 'Singing at Promenade Stage' },
       { scene: 'lounge', x: 4.5, y: 4.8, pauseMs: 24000, task: 'Visiting Radio Studio' },
       { scene: 'lounge', x: 4.5, y: 9.5, pauseMs: 24000, task: 'Greeting Lounge Guests' },
       { scene: 'lounge', x: 13.4, y: 8.2, pauseMs: 24000, task: 'Checking Roadtrip Island' },
@@ -216,11 +216,11 @@ export const SHIP_NPCS = [
       { scene: 'corridor', x: 9.0, y: 5.8, pauseMs: 30000, task: 'Reading Corridor Signs' },
       { scene: 'corridor', x: 9.0, y: 4.9, pauseMs: 5000, task: 'Checking Seafarer Door' },
       { scene: 'casino', x: 9.0, y: 8.9, pauseMs: 4000, task: 'Entering Seafarer Casino' },
-      { scene: 'casino', x: 9.0, y: 7.5, pauseMs: 45000, task: 'Admiring Tennessee Talkin’' },
+      { scene: 'casino', x: 9.9, y: 7.6, pauseMs: 45000, task: 'Admiring Tennessee Talkin’' },
       { scene: 'casino', x: 9.0, y: 9.2, pauseMs: 5000, task: 'Heading to Corridor' },
       { scene: 'corridor', x: 14.5, y: 5.8, pauseMs: 5000, task: 'Heading to Promenade' },
       { scene: 'lounge', x: 9.0, y: 9.2, pauseMs: 4000, task: 'Entering Promenade' },
-      { scene: 'lounge', x: 9.0, y: 4.2, pauseMs: 40000, task: 'Touring Promenade' },
+      { scene: 'lounge', x: 10.4, y: 4.4, pauseMs: 40000, task: 'Touring Promenade' },
       { scene: 'lounge', x: 9.0, y: 9.2, pauseMs: 5000, task: 'Heading Back to Pier' },
     ],
   },
@@ -285,7 +285,7 @@ export const SHIP_NPCS = [
     bio: 'Tours every single deck on the S.S. Golden Groove, never taking off her amber shades.',
     line: 'Outta sight! This floating casino’s got more groove than a Saturday night soul train.',
     route: [
-      { scene: 'boardwalk', x: 9.0, y: 9.5, pauseMs: 45000, task: 'Enjoying Sea Breeze' },
+      { scene: 'boardwalk', x: 13.0, y: 9.8, pauseMs: 45000, task: 'Enjoying Sea Breeze' },
       { scene: 'boardwalk', x: 7.6, y: 5.2, pauseMs: 5000, task: 'Heading to Gangway' },
       { scene: 'corridor', x: 11.5, y: 5.8, pauseMs: 35000, task: 'Browsing Corridor' },
       { scene: 'corridor', x: 14.5, y: 5.8, pauseMs: 5000, task: 'Heading to Promenade' },
@@ -437,8 +437,9 @@ export const SHIP_NPCS = [
     bio: 'Shares tall tales of the Atlantic from the Boardwalk pier to the Observation Deck.',
     line: 'Ahoy, cool cat! Keep your eyes on the horizon and your hands ready!',
     route: [
-      { scene: 'boardwalk', x: 7.5, y: 9.8, pauseMs: 35000, task: 'Sharing Seafarer Tales' },
-      { scene: 'boardwalk', x: 10.5, y: 7.1, pauseMs: 25000, task: 'Watching the Gangway' },
+      // Kept well away from (9, 9), where a new player starts
+      { scene: 'boardwalk', x: 5.0, y: 9.6, pauseMs: 35000, task: 'Sharing Seafarer Tales' },
+      { scene: 'boardwalk', x: 7.0, y: 6.0, pauseMs: 25000, task: 'Watching the Gangway' },
     ],
   },
 ];

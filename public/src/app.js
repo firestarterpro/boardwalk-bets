@@ -15,10 +15,14 @@ import { playSound } from './audio.js';
 import { createCabinetController } from './cabinet-ui.js';
 import {
   WORLD_FOOTPATHS,
+  cabinetBox,
   canStandAt,
+  cleanBackdrop,
   drawCollisionDebug,
+  exitFacing,
   fitWorldRect,
   hasLineOfAccess,
+  pickTapTarget,
 } from './world-maps.js';
 import { getActiveSceneNpcs, stepSceneNpcs } from './npcs.js';
 import { openLiveBrawl } from './brawl.js';
@@ -71,6 +75,32 @@ const PIT_TABLES = {
     { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin The Velvet Vault High-Roller Table', title: 'Velvet Vault High-Roller' },
   ],
 };
+
+const WORDS_BOOTH = { kind: 'words', x: 4.2, y: 7.1, prompt: 'Visit the Boardwalk Words booth' };
+
+// Door and booth signs by room, keyed by where the door leads
+const WORLD_SIGNS = {
+  boardwalk: [
+    { to: 'corridor', x: 9, y: 2.75, text: 'CASINO SHIP' },
+    { words: true, x: 4.2, y: 5.1, text: 'BOARDWALK WORDS' },
+  ],
+  corridor: [
+    { to: 'casino', x: 9, y: 2.35, text: `SEAFARER CASINO · ${BOARDS.casino.machines.length} SLOTS` },
+    { to: 'lounge', x: 14.3, y: 4.15, text: `PROMENADE CASINO · ${BOARDS.lounge.machines.length} SLOTS` },
+    { to: 'boardwalk', x: 9, y: 10.65, text: 'ATLANTIC BOARDWALK' },
+    { to: 'vip', x: 2, y: 4.15, text: 'VELVET VAULT' },
+  ],
+  casino: [
+    { to: 'corridor', x: 9, y: 10.35, text: 'SHIP CORRIDOR' },
+    { to: 'deck', x: 9, y: 2.3, text: 'OBSERVATION DECK' },
+  ],
+  lounge: [{ to: 'corridor', x: 9, y: 10.6, text: 'SHIP CORRIDOR' }],
+  deck: [{ to: 'casino', x: 9, y: 11, text: 'SEAFARER CASINO' }],
+  vip: [{ to: 'corridor', x: 15.6, y: 4.3, text: 'SHIP CORRIDOR' }],
+};
+const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
+const touchScreen = window.matchMedia('(pointer: coarse)');
+let labelHits = []; // where the signs and name plates were last drawn, so a tap on one counts
 
 let playerWalkClock = 0;
 let playerIsMoving = false;
@@ -278,7 +308,7 @@ function renderWorld(timestamp = 0) {
   const sceneArt = worldArt[world.scene];
 
   if (sceneArt?.complete && sceneArt.naturalWidth) {
-    context.drawImage(sceneArt, rect.x, rect.y, rect.w, rect.h);
+    context.drawImage(cleanBackdrop(world.scene, sceneArt), rect.x, rect.y, rect.w, rect.h);
   } else {
     renderProceduralWorld(rect, board, base);
   }
@@ -290,25 +320,30 @@ function renderWorld(timestamp = 0) {
   const target = getInteractable();
   drawFootpaths(rect);
   drawDoorIndicators(rect);
-  drawCorridorSigns(rect);
-  drawWorldCabinets(rect, target, timestamp);
-  drawBayHighlight(rect, target);
+  drawCabinetMats(rect, target, timestamp);
   drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
-  drawAmbientNpcs(rect, timestamp);
-  drawPlayer(rect);
+  drawStandingThings(rect, target);
+  drawWorldSigns(rect);
+  drawCabinetPlates(rect, target);
+  drawNpcTags(rect, timestamp);
   if (showCollisionDebug) {
     drawCollisionDebug(context, rect, world.scene, world, target);
   }
   updateDevTelemetry(target);
 
-  $('world-prompt').textContent = target ? `${target.prompt} · Press Enter or tap Interact` : sceneGuidance();
+  // Until she has boarded once, the way to the ship matters more than a chat
+  const touch = touchScreen.matches;
+  const showTarget = target && (target.kind !== 'npc' || save.discovered.includes('corridor'));
+  $('world-prompt').textContent = showTarget
+    ? `${target.prompt} · ${touch ? 'Tap the button below' : 'Press Enter'}`
+    : sceneGuidance();
   $('world-prompt').classList.toggle('visible', true);
   $('interact-button').disabled = !target;
   $('interact-button').classList.remove('hidden');
   $('interact-button').textContent = target
     ? target.kind === 'machine'
-      ? `Play ${CABINETS[target.id].title} ↵`
-      : `${target.prompt} ↵`
+      ? `Play ${CABINETS[target.id].title}${touch ? '' : ' ↵'}`
+      : `${target.prompt}${touch ? '' : ' ↵'}`
     : 'Move near a machine, clue, or door';
   const mobBtn = $('mobile-interact-btn');
   if (mobBtn) {
@@ -317,7 +352,7 @@ function renderWorld(timestamp = 0) {
       ? target.kind === 'machine'
         ? `Play ${CABINETS[target.id].title}`
         : target.prompt
-      : 'Tap map or use stick';
+      : 'Tap the floor to walk';
   }
 }
 
@@ -348,6 +383,11 @@ function drawFootpaths(rect) {
   context.restore();
 }
 
+// The Observation Deck opens after Chapter 5; the Velvet Vault after Kung-Fu Carl or a Tier 3 bonus
+function isExitOpen(exit) {
+  return (!exit.finale || save.storyPath.length >= 5) && (!exit.vipGate || save.vipUnlocked);
+}
+
 function drawDoorIndicators(rect) {
   const board = BOARDS[world.scene];
   if (!board?.exits?.length) return;
@@ -355,7 +395,7 @@ function drawDoorIndicators(rect) {
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   for (const exit of board.exits) {
-    if (exit.finale && save.storyPath.length < 5) continue;
+    if (!isExitOpen(exit)) continue;
     const ex = rect.x + (exit.x / 18) * rect.w;
     const ey = rect.y + (exit.y / 12) * rect.h;
     context.fillStyle = 'rgba(255, 224, 130, 0.22)';
@@ -367,140 +407,222 @@ function drawDoorIndicators(rect) {
     context.stroke();
     context.fillStyle = '#fff1c2';
     context.font = `bold ${Math.max(11, Math.round(rect.unit * 0.24))}px system-ui`;
-    const arrow = exit.to === 'boardwalk' ? '↓' : exit.to === 'lounge' && world.scene === 'corridor' ? '→' : '↑';
-    context.fillText(arrow, ex, ey + 1);
+    context.fillText(ARROWS[exitFacing(exit)], ex, ey + 1);
   }
   context.restore();
 }
 
-function drawCorridorSigns(rect) {
-  if (world.scene !== 'corridor') return;
-  const seafarerCount = BOARDS.casino.machines.length;
-  const promenadeCount = BOARDS.lounge.machines.length;
-  const signs = [
-    { gx: 9.0, gy: 2.35, text: `↑ SEAFARER CASINO · ${seafarerCount} SLOTS` },
-    { gx: 14.3, gy: 4.15, text: `→ PROMENADE CASINO · ${promenadeCount} SLOTS` },
-    { gx: 9.0, gy: 10.65, text: '↓ ATLANTIC BOARDWALK' },
-  ];
+// Where a rounded label centred on (cx, cy) goes, kept between two edges
+function labelBox(text, cx, cy, size, left, right) {
+  context.font = `bold ${size}px system-ui`;
+  const w = context.measureText(text).width + 12;
+  const h = size + 8;
+  const x = Math.max(left + 3, Math.min(cx - w / 2, right - w - 3));
+  return { text, size, x1: x, y1: cy - h / 2, x2: x + w, y2: cy + h / 2 };
+}
+
+function drawLabel(box, fill, color, stroke = null) {
   context.save();
+  context.font = `bold ${box.size}px system-ui`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.font = `bold ${Math.max(9, Math.round(rect.unit * 0.16))}px system-ui`;
-  for (const s of signs) {
-    const sx = rect.x + (s.gx / 18) * rect.w;
-    const sy = rect.y + (s.gy / 12) * rect.h;
-    const tw = context.measureText(s.text).width + 14;
-    context.fillStyle = 'rgba(24, 16, 12, 0.9)';
-    context.strokeStyle = '#e6c278';
+  context.fillStyle = fill;
+  context.beginPath();
+  context.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1, 6);
+  context.fill();
+  if (stroke) {
+    context.strokeStyle = stroke;
     context.lineWidth = 1.5;
-    context.beginPath();
-    context.roundRect(sx - tw / 2, sy - 11, tw, 22, 6);
-    context.fill();
     context.stroke();
-    context.fillStyle = '#ffe8a3';
-    context.fillText(s.text, sx, sy + 0.5);
   }
+  context.fillStyle = color;
+  context.fillText(box.text, (box.x1 + box.x2) / 2, (box.y1 + box.y2) / 2 + 0.5);
   context.restore();
 }
 
-function drawWorldCabinets(rect, target, timestamp) {
+function labelSize(rect) {
+  return Math.max(12, Math.min(15, Math.round(rect.unit * 0.2)));
+}
+
+function drawWorldSigns(rect) {
+  labelHits = [];
+  const exits = BOARDS[world.scene]?.exits ?? [];
+  for (const sign of WORLD_SIGNS[world.scene] ?? []) {
+    const exit = exits.find(item => item.to === sign.to);
+    const open = sign.words || isExitOpen(exit);
+    const text = sign.words ? sign.text : open ? `${ARROWS[exitFacing(exit)]} ${sign.text}` : `🔒 ${sign.text}`;
+    const box = labelBox(text, rect.x + sign.x * rect.unit, rect.y + sign.y * rect.unit, labelSize(rect), rect.x, rect.x + rect.w);
+    drawLabel(box, 'rgba(24, 16, 12, 0.9)', open ? '#ffe8a3' : '#d9cdb6', open ? '#e6c278' : '#8d7a5a');
+    if (open) labelHits.push({ ...box, target: sign.words ? WORDS_BOOTH : { ...exit, kind: 'exit' } });
+  }
+}
+
+function drawCabinetMats(rect, target, timestamp) {
   const machines = BOARDS[world.scene]?.machines;
   if (!machines?.length) return;
   context.save();
-  context.textAlign = 'center';
   for (const m of machines) {
-    const bx = rect.x + (m.x / 18) * rect.w;
-    const by = rect.y + (m.y / 12) * rect.h;
-    const ax = rect.x + ((m.approachX ?? m.x) / 18) * rect.w;
-    const ay = rect.y + ((m.approachY ?? m.y) / 12) * rect.h;
+    const ax = rect.x + m.approachX * rect.unit;
+    const ay = rect.y + m.approachY * rect.unit;
     const isTarget = target?.kind === 'machine' && target.id === m.id;
-    const hasBonus = Boolean(save.bonuses[m.id]?.pendingPrize);
-
-    // Front entry mat
     context.fillStyle = isTarget ? 'rgba(255, 224, 130, 0.34)' : 'rgba(255, 224, 130, 0.14)';
     context.strokeStyle = isTarget ? '#ffe082' : 'rgba(255, 224, 130, 0.35)';
     context.lineWidth = 1.2;
     context.beginPath();
-    context.roundRect(ax - rect.unit * 0.26, ay - rect.unit * 0.16, rect.unit * 0.52, rect.unit * 0.32, 4);
+    context.roundRect(ax - rect.unit * 0.29, ay - rect.unit * 0.17, rect.unit * 0.58, rect.unit * 0.34, 4);
     context.fill();
     context.stroke();
 
     // Featured centerpiece spotlight aura
     if (m.featured) {
+      const bx = rect.x + m.x * rect.unit;
+      const by = rect.y + m.y * rect.unit;
       const pulse = save.settings.reducedMotion ? 0.32 : 0.24 + 0.12 * Math.sin(timestamp / 360);
-      const grad = context.createRadialGradient(bx, by, 4, bx, by, rect.unit * 0.95);
+      const grad = context.createRadialGradient(bx, by, 4, bx, by, rect.unit * 1.2);
       grad.addColorStop(0, `rgba(255, 224, 130, ${pulse.toFixed(2)})`);
       grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
       context.fillStyle = grad;
       context.beginPath();
-      context.arc(bx, by, rect.unit * 0.95, 0, Math.PI * 2);
+      context.arc(bx, by, rect.unit * 1.2, 0, Math.PI * 2);
       context.fill();
-    }
-
-    // Real cabinet sprite
-    const sprite = cabinetSprites[m.id];
-    const sw = rect.unit * (m.featured ? 0.88 : 0.62);
-    const sh = sw * 1.45;
-    if (sprite?.complete && sprite.naturalWidth) {
-      context.drawImage(sprite, bx - sw / 2, by - sh * 0.62, sw, sh);
-    }
-
-    // Compact nameplate + bonus beacon
-    const cab = CABINETS[m.id];
-    if (cab) {
-      const shortMap = {
-        tennessee: 'TENNESSEE TALKIN’',
-        'tennessee-encore': 'CINDERELLA ENCORE',
-        harbor: 'HARBOR',
-        mission: 'MISSION',
-        signal: 'SIGNAL',
-        starboard: 'STARBOARD',
-        internet: 'GOOD NEWS',
-        entertainment: 'MARQUEE',
-        sunday: 'SUNDAY',
-        starlight: 'STARLIGHT',
-        tallships: 'TALL SHIPS',
-        moon: 'MOON',
-        synth: 'PORTRAIT',
-        track: 'FINISH LINE',
-        rivalry: 'RIVALRY',
-        radio: 'RADIO',
-        keepsakes: 'KEEPSAKES',
-        arcade: 'ARCADE',
-        garden: 'GARDEN',
-        butterfly: 'BUTTERFLY',
-        roadtrip: 'ROADTRIP',
-        motel: 'NEON INN',
-      };
-      const shortName = shortMap[m.id] ?? cab.title.toUpperCase();
-      const aff = getHeroCabinetAffinity(save.settings.avatarIndex, m.id);
-      const affPrefix = aff.tier === 'lucky' ? '★ ' : aff.tier === 'advantage' ? '✓ ' : '';
-      context.font = `bold ${Math.max(7.5, Math.round(rect.unit * 0.115))}px system-ui`;
-      const label = `${hasBonus ? '✦ ' : ''}${affPrefix}${shortName}`;
-      const tw = context.measureText(label).width + 8;
-      const ly = by + sh * 0.32;
-      context.fillStyle = hasBonus ? 'rgba(130, 74, 22, 0.94)' : m.featured ? 'rgba(54, 22, 48, 0.92)' : 'rgba(14, 18, 24, 0.84)';
-      context.beginPath();
-      context.roundRect(bx - tw / 2, ly, tw, 13, 4);
-      context.fill();
-      context.fillStyle = hasBonus || m.featured ? '#ffe8a3' : '#ece4d4';
-      context.fillText(label, bx, ly + 9.5);
     }
   }
   context.restore();
 }
 
-function drawBayHighlight(rect, target) {
-  if (!target || target.kind !== 'machine') return;
-  const bx = rect.x + (target.x / 18) * rect.w;
-  const by = rect.y + (target.y / 12) * rect.h;
+// The part of a sprite that is not see-through, measured once so every machine stands the same height
+const spriteBounds = new WeakMap();
+function opaqueBounds(sprite) {
+  if (!spriteBounds.has(sprite)) {
+    const w = sprite.naturalWidth;
+    const h = sprite.naturalHeight;
+    const copy = document.createElement('canvas');
+    copy.width = w;
+    copy.height = h;
+    const ctx = copy.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(sprite, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    let top = h;
+    let bottom = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 40) continue;
+      const row = Math.floor(i / 4 / w);
+      if (row < top) top = row;
+      if (row > bottom) bottom = row;
+    }
+    spriteBounds.set(sprite, bottom > top ? { top, bottom: bottom + 1 } : { top: 0, bottom: h });
+  }
+  return spriteBounds.get(sprite);
+}
+
+function drawCabinet(rect, m, isTarget) {
+  const box = cabinetBox(m);
+  const x = rect.x + box.x1 * rect.unit;
+  const y = rect.y + box.y1 * rect.unit;
+  const w = box.w * rect.unit;
+  const h = box.h * rect.unit;
   context.save();
-  context.strokeStyle = '#ffe082';
-  context.lineWidth = 3;
-  context.shadowColor = '#ffe082';
-  context.shadowBlur = 12;
-  context.strokeRect(bx - rect.unit * 0.42, by - rect.unit * 0.45, rect.unit * 0.84, rect.unit * 0.9);
+  if (isTarget) {
+    context.strokeStyle = '#ffe082';
+    context.lineWidth = 3;
+    context.shadowColor = '#ffe082';
+    context.shadowBlur = 12;
+    context.strokeRect(x, y, w, h);
+    context.shadowBlur = 0;
+  }
+  const sprite = cabinetSprites[m.id];
+  if (sprite?.complete && sprite.naturalWidth) {
+    const { top, bottom } = opaqueBounds(sprite);
+    const scale = h / (bottom - top);
+    const sw = sprite.naturalWidth * scale;
+    context.drawImage(sprite, x + w / 2 - sw / 2, y - top * scale, sw, sprite.naturalHeight * scale);
+  } else {
+    context.fillStyle = '#4a2430';
+    context.strokeStyle = '#e6c278';
+    context.lineWidth = 2;
+    context.fillRect(x + w * 0.08, y, w * 0.84, h);
+    context.strokeRect(x + w * 0.08, y, w * 0.84, h);
+  }
   context.restore();
+}
+
+// Machines, guests and the hero, back to front, so whoever is nearer the bottom is in front
+function drawStandingThings(rect, target) {
+  const things = (BOARDS[world.scene]?.machines ?? []).map(m => ({
+    y: cabinetBox(m).y2 - 0.3,
+    draw: () => drawCabinet(rect, m, target?.kind === 'machine' && target.id === m.id),
+  }));
+  for (const npc of sceneNpcs()) {
+    const step = npc.isMoving ? (npc.walkStep ?? 0) : 0;
+    things.push({ y: npc.y, draw: () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step) });
+  }
+  things.push({ y: avatar.y + 0.01, draw: () => drawPlayer(rect) });
+  things.sort((a, b) => a.y - b.y);
+  for (const thing of things) thing.draw();
+}
+
+const PLATE_NAMES = {
+  tennessee: 'TENNESSEE TALKIN’',
+  'tennessee-encore': 'CINDERELLA ENCORE',
+  harbor: 'HARBOR',
+  mission: 'MISSION',
+  signal: 'SIGNAL',
+  starboard: 'STARBOARD',
+  internet: 'GOOD NEWS',
+  entertainment: 'MARQUEE',
+  sunday: 'SUNDAY',
+  starlight: 'STARLIGHT',
+  tallships: 'TALL SHIPS',
+  moon: 'MOON',
+  synth: 'PORTRAIT',
+  track: 'FINISH LINE',
+  rivalry: 'RIVALRY',
+  radio: 'RADIO',
+  keepsakes: 'KEEPSAKES',
+  arcade: 'ARCADE',
+  garden: 'GARDEN',
+  butterfly: 'BUTTERFLY',
+  roadtrip: 'ROADTRIP',
+  motel: 'NEON INN',
+};
+
+// Name plates big enough to read: the machine in front of her, any with a bonus waiting,
+// the showpieces, and the closest few that fit without covering each other or the hero
+function drawCabinetPlates(rect, target) {
+  const overlaps = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  const hx = rect.x + avatar.x * rect.unit;
+  const hy = rect.y + avatar.y * rect.unit;
+  const taken = [{ x1: hx - rect.unit * 0.4, y1: hy - rect.unit * 1.1, x2: hx + rect.unit * 0.4, y2: hy + rect.unit * 0.2 }];
+  for (const prop of getWorldStoryProps(world.scene, save)) {
+    const cx = rect.x + prop.x * rect.unit;
+    const cy = rect.y + prop.y * rect.unit;
+    taken.push({ x1: cx - rect.unit * 1.7, y1: cy, x2: cx + rect.unit * 1.7, y2: cy + Math.max(16, rect.unit * 0.34) + 20 });
+  }
+  const plates = (BOARDS[world.scene]?.machines ?? []).map((m) => {
+    const isTarget = target?.kind === 'machine' && target.id === m.id;
+    const hasBonus = Boolean(save.bonuses[m.id]?.pendingPrize);
+    const far = Math.hypot(world.x - m.approachX, world.y - m.approachY);
+    return { m, isTarget, hasBonus, far, rank: isTarget ? 0 : hasBonus ? 1 : m.featured ? 2 : 3 };
+  }).sort((a, b) => a.rank - b.rank || a.far - b.far);
+  let extras = 0;
+  for (const { m, isTarget, hasBonus, far, rank } of plates) {
+    if (rank === 3 && (far > 4.5 || extras >= 4)) continue;
+    const tier = getHeroCabinetAffinity(save.settings.avatarIndex, m.id).tier;
+    const affinity = tier === 'lucky' ? '★ ' : tier === 'advantage' ? '✓ ' : '';
+    const text = `${hasBonus ? '✦ ' : ''}${affinity}${PLATE_NAMES[m.id] ?? CABINETS[m.id].title.toUpperCase()}`;
+    const cy = rect.y + (cabinetBox(m).y1 - 0.1) * rect.unit;
+    const box = labelBox(text, rect.x + m.x * rect.unit, cy, Math.min(13, labelSize(rect)), rect.x, rect.x + rect.w);
+    if (!isTarget && taken.some(other => overlaps(box, other))) continue;
+    taken.push(box);
+    if (rank === 3) extras++;
+    labelHits.push({ ...box, target: { ...m, kind: 'machine' } });
+    drawLabel(
+      box,
+      hasBonus ? 'rgba(130, 74, 22, 0.94)' : m.featured ? 'rgba(54, 22, 48, 0.92)' : 'rgba(14, 18, 24, 0.88)',
+      isTarget || hasBonus || m.featured ? '#ffe8a3' : '#ece4d4',
+      isTarget ? '#ffe082' : null
+    );
+  }
 }
 
 function drawSpriteAt(rect, gx, gy, facing, avatarIdx, customSheetKey = null, isPlayer = false, frameStep = 0) {
@@ -538,34 +660,29 @@ function drawSpriteAt(rect, gx, gy, facing, avatarIdx, customSheetKey = null, is
   }
 }
 
-function drawAmbientNpcs(rect, timestamp) {
-  const npcs = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, timestamp, world);
+function sceneNpcs() {
+  return activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
+}
+
+function drawNpcTags(rect, timestamp) {
   const defeated = save.brawls?.defeated ?? [];
-  for (const npc of npcs) {
-    const npcFrame = npc.isMoving ? (npc.walkStep ?? 0) : 0;
-    drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, npcFrame);
+  const screenWidth = canvas.getBoundingClientRect().width;
+  for (const npc of sceneNpcs()) {
     const px = rect.x + (npc.x / 18) * rect.w;
     const py = rect.y + (npc.y / 12) * rect.h;
-    context.save();
-    context.textAlign = 'center';
-    const dizzyUntil = dizzyNpcs.get(npc.id) ?? 0;
-    if (timestamp < dizzyUntil) {
+    if (timestamp < (dizzyNpcs.get(npc.id) ?? 0)) {
+      context.save();
+      context.textAlign = 'center';
       context.font = `${Math.max(12, Math.round(rect.unit * 0.24))}px system-ui`;
       context.fillText('💫⭐', px, py - rect.unit * 1.38);
+      context.restore();
     }
     if (npc.nearPlayer) {
-      context.font = `bold ${Math.max(8, Math.round(rect.unit * 0.13))}px system-ui`;
       const isKOd = defeated.includes(npc.id);
       const tag = isKOd ? `${npc.name} · 🥊 KO'D (Rematch!)` : `${npc.name} · ${npc.task}`;
-      const tw = context.measureText(tag).width + 10;
-      context.fillStyle = isKOd ? 'rgba(64, 24, 34, 0.92)' : 'rgba(20, 12, 24, 0.88)';
-      context.beginPath();
-      context.roundRect(px - tw / 2, py - rect.unit * 1.56, tw, 15, 5);
-      context.fill();
-      context.fillStyle = '#ffe8a3';
-      context.fillText(tag, px, py - rect.unit * 1.56 + 10.5);
+      const box = labelBox(tag, px, py - rect.unit * 1.42, Math.min(13, labelSize(rect)), 0, screenWidth);
+      drawLabel(box, isKOd ? 'rgba(64, 24, 34, 0.92)' : 'rgba(20, 12, 24, 0.88)', '#ffe8a3');
     }
-    context.restore();
   }
 }
 
@@ -596,67 +713,43 @@ function renderProceduralWorld(rect, board, base) {
   }
 }
 
-function unitSize(width, height) {
-  return Math.min(width / BOARDS[world.scene].width, height / BOARDS[world.scene].height);
-}
-
 function sceneGuidance() {
+  const touch = touchScreen.matches;
   const chapter = nextStory(save);
-  if (chapter?.ready && chapter.scene === world.scene) {
-    return `Story Clue Ready! Approach "${chapter.propLabel}" and press Enter.`;
+  if (chapter?.ready) {
+    if (chapter.scene === world.scene) {
+      const label = getWorldStoryProps(world.scene, save).find(p => p.chapterIndex === chapter.index)?.label ?? chapter.propLabel;
+      return `Story clue ready! ${touch ? 'Tap' : 'Walk up to'} “${label}”.`;
+    }
+    const place = chapter.scene === 'corridor' ? 'in the ship’s corridors' : `at the ${VENUES[chapter.scene].name}`;
+    return `Story waiting: “${chapter.title.split(' · ').pop()}”, ${place}.`;
   }
-  if (world.scene === 'boardwalk') return 'Walk north onto the gangway to board, west to Boardwalk Words, or east to Slick Velvet.';
-  if (world.scene === 'corridor') return save.vipUnlocked
-    ? 'Walk north to Seafarer, east to Promenade, or west into The Velvet Vault!'
-    : 'Walk north to Seafarer, east to Promenade, or beat Kung-Fu Carl to unlock the West VIP Vault.';
-  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, Roulette Pit, or Cargo Shuffle.';
-  if (world.scene === 'vip') return 'Welcome to The Velvet Vault! Spin the High-Roller Table or return east.';
-  if (world.scene === 'deck') return 'Welcome to the Observation Deck! Approach Lady Starlight.';
-  return 'Walk into or click any slot machine, Quick 21 / Roulette table, or NPC!';
-}
-
-function drawSceneHotspots(width, height, unit) {
-  context.save();
-  context.textAlign = 'center';
   if (world.scene === 'boardwalk') {
-    context.fillStyle = 'rgba(18,22,26,.82)';
-    context.font = `bold ${Math.max(11, unit * 0.24)}px system-ui`;
-    context.fillText('CASINO SHIP GANGWAY ↑', width * 0.5, height * 0.28);
-    context.fillText('BOARDWALK WORDS BOOTH', (5 / 18) * width, (8 / 11) * height);
-  }
-  if (world.scene === 'casino') {
-    context.font = `bold ${Math.max(9, unit * 0.15)}px system-ui`;
-    for (const machine of BOARDS.casino.machines) {
-      const mx = (machine.x / 18) * width;
-      const my = (machine.y / 11) * height;
-      const hasBonus = Boolean(save.bonuses[machine.id]?.pendingPrize);
-      context.fillStyle = hasBonus ? 'rgba(130, 82, 24, 0.92)' : 'rgba(16, 20, 24, 0.82)';
-      const text = `${hasBonus ? '✦ ' : ''}${CABINETS[machine.id].title.toUpperCase()}`;
-      const tw = context.measureText(text).width + 10;
-      context.beginPath();
-      context.roundRect(mx - tw / 2, my - 11, tw, 18, 5);
-      context.fill();
-      context.fillStyle = hasBonus ? '#ffe8a3' : '#f2e8d4';
-      context.fillText(text, mx, my + 2);
-    }
-    if (save.storyPath.length >= 5) {
-      context.fillStyle = '#ffe8a3';
-      context.font = `bold ${Math.max(10, unit * 0.19)}px system-ui`;
-      context.fillText('★ OBSERVATION DECK UNSEALED ↑', width * 0.5, height * 0.11);
-    }
+    if (!touch) return 'Walk north onto the gangway to board, west to Boardwalk Words, or east to Slick Velvet.';
+    return save.discovered.includes('corridor')
+      ? 'Tap the ship to climb aboard, or tap the Boardwalk Words booth.'
+      : 'Tap where you want to walk. Tap the ship to climb aboard.';
   }
   if (world.scene === 'corridor') {
-    context.fillStyle = 'rgba(16,20,24,.84)';
-    context.font = `bold ${Math.max(10, unit * 0.19)}px system-ui`;
-    context.fillText('SEAFARER CASINO ↑', width * 0.5, height * 0.14);
-    context.fillText('PROMENADE CASINO →', (14.7 / 18) * width, (4.8 / 11) * height);
-    context.fillStyle = save.vipUnlocked ? '#ffe082' : '#ff9ec7';
-    context.fillText(save.vipUnlocked ? '← VELVET VAULT (VIP)' : '← 🔒 VELVET VAULT', (3.1 / 18) * width, (4.8 / 11) * height);
+    if (touch) {
+      return save.vipUnlocked
+        ? 'Tap a door to go in. The Velvet Vault is open for you!'
+        : 'Tap a door to go in. Beat Kung-Fu Carl to open the Velvet Vault.';
+    }
+    return save.vipUnlocked
+      ? 'Walk north to Seafarer, east to Promenade, or west into The Velvet Vault!'
+      : 'Walk north to Seafarer, east to Promenade, or beat Kung-Fu Carl to unlock the West VIP Vault.';
   }
-  context.restore();
+  if (world.scene === 'vip') {
+    return touch
+      ? 'Welcome to The Velvet Vault! Tap the big table to play.'
+      : 'Welcome to The Velvet Vault! Spin the High-Roller Table or return east.';
+  }
+  if (world.scene === 'deck') return `Welcome to the Observation Deck! ${touch ? 'Tap' : 'Approach'} Lady Starlight.`;
+  if (touch) return 'Tap where you want to walk. Tap a machine to play.';
+  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, Roulette Pit, or Cargo Shuffle.';
+  return 'Walk into or click any slot machine, Quick 21 / Roulette table, or NPC!';
 }
-
-
 
 function getInteractable() {
   const board = BOARDS[world.scene];
@@ -668,30 +761,32 @@ function getInteractable() {
   const prop = storyProps.find(p => nearAndClear(p.x, p.y, 1.9));
   if (prop) return prop;
 
-  // Living ship NPCs (single source of truth from activeSceneNpcs, no line-of-access block)
-  const npcs = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
-  const npc = npcs
-    .filter(n => Math.hypot(world.x - n.x, world.y - n.y) < 1.95)
-    .sort((a, b) => Math.hypot(world.x - a.x, world.y - a.y) - Math.hypot(world.x - b.x, world.y - b.y))[0];
-  if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
-
-  // Exits (Observation Deck opens after Chapter 5; Velvet Vault opens via Kung-Fu Carl KO or Tier 3+ Bonus)
-  const exit = board.exits.find(item => (!item.finale || save.storyPath.length >= 5) && (!item.vipGate || save.vipUnlocked) && nearAndClear(item.x, item.y, 1.7));
+  // Doors, tables and machines come before people, so a passer-by never takes over the button.
+  // The door range stops short of where each door drops her off, so she isn't offered the way back.
+  const exit = board.exits.find(item => isExitOpen(item) && nearAndClear(item.x, item.y, 1.35));
   if (exit) return { ...exit, kind: 'exit' };
 
   const pit = (PIT_TABLES[world.scene] ?? []).find(t => Math.hypot(world.x - t.x, world.y - t.y) < 1.95);
   if (pit) return pit;
 
-  if (world.scene === 'boardwalk' && nearAndClear(4.2, 7.1, 1.8)) {
-    return { kind: 'words', prompt: 'Visit the Boardwalk Words booth' };
-  }
+  if (world.scene === 'boardwalk' && nearAndClear(WORDS_BOOTH.x, WORDS_BOOTH.y, 1.8)) return WORDS_BOOTH;
 
-  const machine = board.machines
-    .filter(item => nearAndClear(item.approachX ?? item.x, item.approachY ?? item.y, 1.25))
-    .sort((a, b) => Math.hypot(world.x - (a.approachX ?? a.x), world.y - (a.approachY ?? a.y)) - Math.hypot(world.x - (b.approachX ?? b.x), world.y - (b.approachY ?? b.y)))[0];
+  const machine = nearestMachine(item => nearAndClear(item.approachX, item.approachY, 1.25));
   if (machine) return { ...machine, kind: 'machine', prompt: `Play ${CABINETS[machine.id].title}` };
 
+  // Living ship NPCs (single source of truth from activeSceneNpcs, no line-of-access block)
+  const npc = sceneNpcs()
+    .filter(n => Math.hypot(world.x - n.x, world.y - n.y) < 1.95)
+    .sort((a, b) => Math.hypot(world.x - a.x, world.y - a.y) - Math.hypot(world.x - b.x, world.y - b.y))[0];
+  if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
+
   return null;
+}
+
+// The machine whose front mat is closest to the hero, out of those that pass the test
+function nearestMachine(test) {
+  const reach = m => Math.hypot(world.x - m.approachX, world.y - m.approachY);
+  return BOARDS[world.scene].machines.filter(test).sort((a, b) => reach(a) - reach(b))[0] ?? null;
 }
 
 function safeWorldLocation(location) {
@@ -748,7 +843,7 @@ function move(dx, dy, speedMult = 1) {
   const now = performance.now();
   if (now - lastDoorTransitionAt > 450) {
     const exit = BOARDS[world.scene]?.exits?.find(
-      item => (!item.finale || save.storyPath.length >= 5) && (!item.vipGate || save.vipUnlocked) && Math.hypot(world.x - item.x, world.y - item.y) < 1.05
+      item => isExitOpen(item) && Math.hypot(world.x - item.x, world.y - item.y) < 1.05
     );
     if (exit) {
       lastDoorTransitionAt = now;
@@ -758,10 +853,11 @@ function move(dx, dy, speedMult = 1) {
     }
   }
 
-  // Bump-to-enter slot cabinet when walking onto its front mat while facing it
-  if (now - lastCabinetExitAt > 700) {
-    const bay = BOARDS[world.scene]?.machines?.find(
-      m => Math.hypot(world.x - (m.approachX ?? m.x), world.y - (m.approachY ?? m.y)) < 0.72 && world.facing === m.requiredFacing
+  // Bump-to-enter slot cabinet when walking onto its front mat while facing it. Not while walking
+  // to a tapped spot: she tapped the floor beyond it, not the machine.
+  if (!tapWalkTarget && now - lastCabinetExitAt > 700) {
+    const bay = nearestMachine(
+      m => Math.hypot(world.x - m.approachX, world.y - m.approachY) < 0.72 && world.facing === m.requiredFacing
     );
     if (bay) {
       playSound('uiClick', save.settings);
@@ -773,7 +869,12 @@ function move(dx, dy, speedMult = 1) {
 function interact() {
   if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
   const target = getInteractable();
-  if (!target) return;
+  if (target) activateTarget(target);
+}
+
+// Opens or enters whatever was tapped or walked up to
+function activateTarget(target) {
+  tapWalkTarget = null;
   playSound('uiClick', save.settings);
   if (target.kind === 'machine') {
     openCabinet(target.id, target);
@@ -812,7 +913,8 @@ function interact() {
     });
     return;
   }
-  travel({ scene: target.to, x: target.tx, y: target.ty, facing: 'up' });
+  lastDoorTransitionAt = performance.now();
+  travel({ scene: target.to, x: target.tx, y: target.ty, facing: exitFacing(target) });
 }
 
 function travel(destination) {
@@ -1406,6 +1508,7 @@ if (stickEl && stickKnob) {
   });
   stickEl.addEventListener('pointerup', resetStick);
   stickEl.addEventListener('pointercancel', resetStick);
+  stickEl.addEventListener('lostpointercapture', resetStick);
   stickEl.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 $('mobile-interact-btn')?.addEventListener('click', () => { interact(); $('mobile-interact-btn').blur(); });
@@ -1416,65 +1519,30 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (event) => {
   const bounds = canvas.getBoundingClientRect();
   const rect = getWorldViewRect(bounds.width, bounds.height);
-  const gx = ((event.clientX - bounds.left - rect.x) / rect.w) * 18;
-  const gy = ((event.clientY - bounds.top - rect.y) / rect.h) * 12;
+  const px = event.clientX - bounds.left;
+  const py = event.clientY - bounds.top;
+  const gx = ((px - rect.x) / rect.w) * 18;
+  const gy = ((py - rect.y) / rect.h) * 12;
 
-  // Direct click/tap on any visible NPC (full-body hitbox) opens their profile & brawl option
-  const npcsNow = activeSceneNpcs.length ? activeSceneNpcs : getActiveSceneNpcs(world.scene, performance.now(), world);
-  const clickedNpc = npcsNow.find(n => Math.hypot(gx - n.x, gy - (n.y - 0.55)) < 1.25);
-  if (clickedNpc) {
-    playSound('uiClick', save.settings);
-    openNpcProfileModal(clickedNpc);
-    return;
-  }
-
-  // Direct click/tap on any story prop or activity opens it
-  const clickedProp = getWorldStoryProps(world.scene, save).find(p => Math.hypot(gx - p.x, gy - p.y) < 1.15);
-  if (clickedProp) {
-    playSound('uiClick', save.settings);
-    if (clickedProp.kind === 'activity-cargo') {
-      openCargoShuffle({ save, writeSave, openModal, onUpdate: updateWallet });
-    } else {
-      const ch = STORY[clickedProp.chapterIndex];
-      const current = nextStory(save);
-      const chapterObj = current && current.index === clickedProp.chapterIndex
-        ? current
-        : { ...ch, index: clickedProp.chapterIndex, ready: false };
-      openStagedStoryScene({ chapter: chapterObj, save, writeSave, openModal, closeModal, artwork, onComplete: () => updateWallet() });
+  const board = BOARDS[world.scene];
+  const label = labelHits.find(s => px >= s.x1 && px <= s.x2 && py >= s.y1 && py <= s.y2);
+  const target = label?.target ?? pickTapTarget(world.scene, gx, gy, {
+    props: getWorldStoryProps(world.scene, save),
+    tables: PIT_TABLES[world.scene],
+    words: world.scene === 'boardwalk' ? WORDS_BOOTH : null,
+    machines: board.machines.map(m => ({ ...m, kind: 'machine' })),
+    exits: board.exits.filter(isExitOpen).map(exit => ({ ...exit, kind: 'exit' })),
+    npcs: sceneNpcs().map(npc => ({ kind: 'npc', ...npc })),
+  });
+  if (target) {
+    if (target.kind === 'machine') {
+      world.x = target.approachX;
+      world.y = target.approachY;
+      world.facing = target.requiredFacing;
     }
-    return;
-  }
-
-  if (world.scene === 'boardwalk' && Math.hypot(gx - 4.2, gy - 7.1) < 1.25) {
-    playSound('uiClick', save.settings);
-    openBoardwalkWords({ save, writeSave, openModal, onUpdate: updateWallet });
-    return;
-  }
-
-  const clickedPit = (PIT_TABLES[world.scene] ?? []).find(t => Math.hypot(gx - t.x, gy - t.y) < 1.35);
-  if (clickedPit) {
-    playSound('uiClick', save.settings);
-    openPitTableModal(clickedPit);
-    return;
-  }
-
-  // Direct click/tap on any cabinet opens it
-  const clickedBay = BOARDS[world.scene]?.machines?.find(
-    m => Math.hypot(gx - m.x, gy - m.y) < 0.9 || Math.hypot(gx - (m.approachX ?? m.x), gy - (m.approachY ?? m.y)) < 0.75
-  );
-  if (clickedBay) {
-    world.x = clickedBay.approachX ?? clickedBay.x;
-    world.y = clickedBay.approachY ?? clickedBay.y;
-    world.facing = clickedBay.requiredFacing ?? 'up';
-    playSound('uiClick', save.settings);
-    openCabinet(clickedBay.id, clickedBay);
-    return;
-  }
-
-  const dx = event.clientX - (bounds.left + bounds.width / 2);
-  const dy = event.clientY - (bounds.top + bounds.height / 2);
-  if (Math.hypot(dx, dy) < 28 && getInteractable()) {
-    interact();
+    activateTarget(target);
+  } else if (Math.hypot(gx - world.x, gy - (world.y - 0.5)) < 0.6 && getInteractable()) {
+    interact(); // a tap on the hero uses whatever is in front of him
   } else if (gx >= 0.5 && gx <= 17.5 && gy >= 0.5 && gy <= 11.5) {
     tapWalkTarget = { x: gx, y: gy };
   }
