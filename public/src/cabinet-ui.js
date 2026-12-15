@@ -1133,7 +1133,10 @@ export function createCabinetController({
       const ov = $('bonus-overlay');
       if (!ov || ov.classList.contains('hidden')) return false;
       ov.classList.add('hidden');
-      if (phase === 'feature-playing') setPhase('feature-pending');
+      const waiting = getSave();
+      const egg = waiting.cabinets[activeCabinetId]?.pendingEgg;
+      if (phase === 'feature-playing') setPhase(waiting.bonuses[activeCabinetId]?.pendingPrize ? 'feature-pending' : 'idle');
+      if (egg) showWinMessage('Your Golden Egg is waiting. Press Spin to open it.', 'feature');
       renderBonusTrack(getSave());
       return true;
     },
@@ -1157,6 +1160,7 @@ export function createCabinetController({
     renderModeAndStake,
     renderStoryPanel,
     openBonusFeature,
+    openGoldenEggOverlay,
     openPaytableModal,
     applyCabinetTheme,
     showWinMessage,

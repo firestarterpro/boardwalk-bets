@@ -1057,6 +1057,10 @@ function spin(useTicket = false) {
     cabinetUI.animateRound(save.pendingRound, true);
     return;
   }
+  if (save.cabinets[id]?.pendingEgg) {
+    cabinetUI.openGoldenEggOverlay(save.cabinets[id].pendingEgg);
+    return;
+  }
   if (save.bonuses[id]?.pendingPrize) {
     cabinetUI.openBonusFeature();
     return;
@@ -1494,6 +1498,10 @@ window.addEventListener('keydown', (event) => {
     const activeId = cabinetUI.getActiveId();
     if (activeId) {
       event.preventDefault();
+      if (isShown('main-menu')) {
+        if (!menuIsHome) closeMainMenu();
+        return;
+      }
       if (cabinetUI.closeBonusOverlay?.()) return;
       returnToWorld();
       return;
@@ -1503,6 +1511,7 @@ window.addEventListener('keydown', (event) => {
   // The main menu keeps its own keys, so Enter presses the button that has focus.
   if (!$('main-menu').classList.contains('hidden')) return;
   const id = cabinetUI.getActiveId();
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a')) return;
   if (!id && (event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'e')) {
     if (!event.repeat) {
       event.preventDefault();
@@ -1511,11 +1520,11 @@ window.addEventListener('keydown', (event) => {
     }
     return;
   }
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
   keys.add(event.key.toLowerCase());
   if (event.repeat) return;
   if ((event.key === 'Enter' || event.key === ' ') && id) {
+    if (cabinetUI.getPhase() === 'feature-playing') return;
     if (save.bonuses[id]?.pendingPrize && !save.pendingRound) cabinetUI.openBonusFeature();
     else spin(false);
   }
@@ -1613,7 +1622,8 @@ $('mobile-journal-btn')?.addEventListener('click', openJournal);
 $('mobile-control-deck')?.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-canvas.addEventListener('pointerdown', (event) => {
+// 'click', not 'pointerdown': on a touch screen the rest of the tap would press whatever just opened.
+canvas.addEventListener('click', (event) => {
   const bounds = canvas.getBoundingClientRect();
   const rect = getWorldViewRect(bounds.width, bounds.height);
   const px = event.clientX - bounds.left;
@@ -2069,6 +2079,8 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', askOfflineStatus);
   navigator.serviceWorker.startMessages();
   window.addEventListener('online', askOfflineStatus);
+  window.addEventListener('online', checkUpdatePass);
+  checkUpdatePass();
   askOfflineStatus();
 }
 startGame();
@@ -2104,6 +2116,14 @@ async function showWelcomeCard() {
   } finally {
     welcomeCard = null;
   }
+}
+
+// An installed game keeps playing without the password, but it needs the current one to fetch updates.
+async function checkUpdatePass() {
+  try {
+    const response = await fetch('/sw.js', { method: 'HEAD', cache: 'no-store' });
+    $('mm-password').classList.toggle('hidden', response.status !== 401);
+  } catch { /* offline */ }
 }
 
 function askOfflineStatus() {
@@ -2148,7 +2168,7 @@ function openNpcProfileModal(npc) {
     });
   };
   const onModalFightKey = (e) => {
-    if ($('modal-layer').classList.contains('hidden')) {
+    if ($('modal-layer').classList.contains('hidden') || !fightBtn?.isConnected) {
       window.removeEventListener('keydown', onModalFightKey);
       return;
     }

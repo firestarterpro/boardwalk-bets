@@ -415,6 +415,13 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
   };
 }
 
+// A bonus on the same spin would use up a 'double' or 'charge' egg, so that egg holds a Spin Ticket instead.
+function eggForRound(egg, feature) {
+  if (!egg || !feature || !['double', 'charge'].includes(egg.rewardType)) return egg;
+  const reward = TENNESSEE_EGG_REWARDS.find(r => r.type === 'ticket');
+  return { ...egg, rewardType: reward.type, amount: reward.amount, label: reward.label };
+}
+
 function distributeAwards(rawDetails, totalPool, litRow) {
   if (!rawDetails.length) return [];
   const weights = rawDetails.map(d => (litRow !== null && d.kind === 'horizontal' && d.cells.every(([, r]) => r === litRow) ? 1.5 : 1));
@@ -511,6 +518,7 @@ export function makeRound(save, cabinetId, bet, sequence, useTicket = false, sup
     streakBefore: bonus.streak,
     streakAfter: result.baseAward ? bonus.streak + 1 : 0,
     ...result,
+    goldenEgg: eggForRound(result.goldenEgg, feature),
     baseAward: result.baseAward + heroBonusAward,
     heroAffinity,
     heroBonusAward,

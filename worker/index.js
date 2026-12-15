@@ -55,6 +55,11 @@ ${message ? `<p class="note" id="note" role="alert" style="margin:12px 0 0">${me
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // The cookie only works over https. CF-Visitor is set by Cloudflare, so local testing is unaffected.
+    if ((request.headers.get('CF-Visitor') ?? '').includes('"http"')) {
+      url.protocol = 'https:';
+      return Response.redirect(url.href, 308);
+    }
     if (OPEN.test(url.pathname)) return withPrivacy(await env.ASSETS.fetch(request));
     // No password set means nobody gets in, so a forgotten secret can never expose the game.
     if (!tidy(env.SITE_PASSWORD)) return withPrivacy(door(503));
@@ -62,7 +67,7 @@ export default {
 
     if (url.pathname === '/enter') {
       // The service worker always lets this address through, so it also works after a password change.
-      if (request.method !== 'POST') return withPrivacy(door(200));
+      if (request.method !== 'POST') return withPrivacy(door(401)); // 401 so the old v34 worker never saves this page
       const allowed = await env.DOOR_LIMIT?.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
       if (allowed && !allowed.success) return withPrivacy(door(429, 'Too many tries. Wait a minute, then try again.'));
       let typed = '';
