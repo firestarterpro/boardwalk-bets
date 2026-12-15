@@ -85,6 +85,20 @@ export function createCabinetController({
   function applyCabinetTheme(cabinet, artwork) {
     currentArtwork = artwork ?? currentArtwork;
     const art = $('cabinet-art');
+    if (art && !art.querySelector('.compass-corner')) {
+      ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+        const c = document.createElement('span');
+        c.className = `compass-corner ${pos}`;
+        c.setAttribute('aria-hidden', 'true');
+        art.prepend(c);
+      });
+    }
+    const rw = $('reel-window');
+    if (rw) {
+      const frameSrc = artwork?.['cabinet.reel-frame']?.src;
+      if (frameSrc) rw.style.setProperty('--reel-frame-img', `url("${frameSrc}")`);
+      rw.classList.add('has-uniform-frame');
+    }
     const p = cabinet.palette ?? { accent: '#d7b778', accent2: '#63849a', bg1: '#2e2736', bg2: '#181c24', frame: '#d0aa64' };
     art.style.setProperty('--machine-accent', p.accent);
     art.style.setProperty('--machine-accent2', p.accent2);
@@ -137,6 +151,12 @@ export function createCabinetController({
         <span class="meta-pill meta-diff" title="Difficulty ${diff}/5">${'★'.repeat(diff)}${'☆'.repeat(5 - diff)}</span>
         <span class="meta-pill meta-aff aff-${aff.tier}">${aff.label}</span>
       `;
+      if (!topperCenter.querySelector('.sunburst-line')) {
+        const sb = document.createElement('div');
+        sb.className = 'sunburst-line';
+        sb.setAttribute('aria-hidden', 'true');
+        topperCenter.append(sb);
+      }
     }
 
     const reelStage = $('reel-window')?.parentElement;
@@ -418,6 +438,18 @@ export function createCabinetController({
     renderStoryPanel(save);
   }
 
+  function syncReelTileMetrics(rw, cols, rows) {
+    const isMobile = window.innerWidth <= 700;
+    const boxW = isMobile ? Math.min(window.innerWidth - 36, 420) : 640;
+    const boxH = isMobile ? 250 : 340;
+    const gap = isMobile ? 6 : 10;
+    const tile = Math.max(40, Math.floor(Math.min((boxW - gap * (cols - 1)) / cols, (boxH - gap * (rows - 1)) / rows)));
+    rw.style.setProperty('--columns', cols);
+    rw.style.setProperty('--rows', rows);
+    rw.style.setProperty('--tile-size', `${tile}px`);
+    rw.style.setProperty('--tile-gap', `${gap}px`);
+  }
+
   function renderBoard(reels, options = {}) {
     const rw = $('reel-window');
     if (!rw) return;
@@ -430,8 +462,7 @@ export function createCabinetController({
     const clearedCells = new Set((options.clearedCells ?? []).map(c => c.join(':')));
     const dropping = Boolean(options.dropping);
 
-    rw.style.setProperty('--columns', cols);
-    rw.style.setProperty('--rows', rows);
+    syncReelTileMetrics(rw, cols, rows);
     rw.dataset.stoppedCols = String(cols);
 
     const existingOverlay = $('pattern-overlay');
@@ -556,8 +587,7 @@ export function createCabinetController({
     const rows = round.reels[0].length;
     const litRow = round.litRow ?? null;
 
-    rw.style.setProperty('--columns', cols);
-    rw.style.setProperty('--rows', rows);
+    syncReelTileMetrics(rw, cols, rows);
     rw.dataset.stoppedCols = '0';
 
     const colEls = round.reels.map((finalCol, c) => {

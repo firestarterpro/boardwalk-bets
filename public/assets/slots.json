@@ -1208,6 +1208,33 @@
       "src": "/assets/production/pit-roulette-wheel.png",
       "status": "production",
       "provenance": "Batch 9 pit_roulette_wheel.png; Drive ID 1q3ndxbobOtHXa9E8zAQN-g1cMmggNwTw"
+    },
+    "cabinet.reel-frame": {
+      "targetDimensions": [
+        720,
+        720
+      ],
+      "src": "/assets/production/shared-reel-frame.jpg",
+      "status": "production",
+      "provenance": "Meta Uniform Frame 9dbdac52e6ba62a7"
+    },
+    "cabinet.bonus-backdrop": {
+      "targetDimensions": [
+        800,
+        800
+      ],
+      "src": "/assets/production/bonus-egg-backdrop.jpg",
+      "status": "production",
+      "provenance": "Meta Golden Egg Bonus cfc71cae95b0d19d"
+    },
+    "cabinet.side-banner": {
+      "targetDimensions": [
+        360,
+        1080
+      ],
+      "src": "/assets/production/soul-funk-side-banner.jpg",
+      "status": "production",
+      "provenance": "Meta Soul-Funk Banner 2cd310b41ed2ac11"
     }
   }
 }

@@ -2176,3 +2176,89 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
     min-height: 50px;
   }
 }
+
+/* Uniform Cabinet Frame + Dynamic calcTile Across All 22 Slots */
+#cabinet-art {
+  position: relative;
+}
+.compass-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: #d7b778;
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.compass-corner.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.compass-corner.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.compass-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.compass-corner.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+.sunburst-line {
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background:
+    radial-gradient(circle at 50% 50%, #e3a82b 0 3px, transparent 4px),
+    repeating-linear-gradient(90deg, #c9a227 0 18px, transparent 18px 34px, rgba(227, 168, 43, 0.55) 34px 36px, transparent 36px 52px);
+  opacity: 0.85;
+}
+#reel-window.has-uniform-frame {
+  height: 360px !important;
+  width: min(100%, 680px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tile-gap, 10px);
+  background-image: linear-gradient(180deg, rgba(10, 18, 34, 0.72), rgba(10, 18, 34, 0.86)), var(--reel-frame-img);
+  background-size: cover;
+  background-position: center;
+  border: 2px solid rgba(215, 183, 120, 0.55);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+}
+#reel-window.has-uniform-frame .reel-column {
+  flex: 0 0 var(--tile-size, 74px);
+  width: var(--tile-size, 74px);
+  height: calc(var(--rows, 3) * var(--tile-size, 74px) + (var(--rows, 3) - 1) * var(--tile-gap, 10px));
+}
+#reel-window.has-uniform-frame .reel-strip {
+  gap: var(--tile-gap, 10px);
+}
+#reel-window.has-uniform-frame .reel-cell {
+  width: var(--tile-size, 74px);
+  height: var(--tile-size, 74px);
+  flex: 0 0 var(--tile-size, 74px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bonus-overlay {
+  background-image: linear-gradient(180deg, rgba(16, 14, 24, 0.84), rgba(14, 12, 20, 0.92)), url('/assets/production/bonus-egg-backdrop.jpg');
+  background-size: cover;
+  background-position: center;
+}
+@media (max-width: 700px) {
+  #reel-window.has-uniform-frame {
+    height: 268px !important;
+    width: 100%;
+    padding: 8px;
+  }
+  .cabinet-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    background: rgba(14, 20, 28, 0.95);
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 224, 130, 0.28);
+  }
+  .cabinet-controls button,
+  .grid-pills button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
