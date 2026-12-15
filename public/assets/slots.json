@@ -134,9 +134,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-technology-sym-spark.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 Technology symbol pack"
     },
     "theme.sports.topper": {
       "targetDimensions": [
@@ -1325,6 +1325,96 @@
       "src": "/assets/production/theme-americana-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-wild.png"
+    },
+    "theme.technology.sym.spark": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-spark.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-spark.png"
+    },
+    "theme.technology.sym.dish": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-dish.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-dish.png"
+    },
+    "theme.technology.sym.star": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-star.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-star.png"
+    },
+    "theme.technology.sym.frame": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-frame.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-frame.png"
+    },
+    "theme.technology.sym.brush": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-brush.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-brush.png"
+    },
+    "theme.technology.sym.bot": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-bot.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-bot.png"
+    },
+    "theme.technology.sym.controls": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-controls.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-controls.png"
+    },
+    "theme.technology.sym.camera": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-camera.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-camera.png"
+    },
+    "theme.technology.sym.monitor": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-monitor.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-monitor.png"
+    },
+    "theme.technology.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-wild.png",
+      "status": "production",
+      "provenance": "Meta Batch 3 theme-technology-sym-wild.png"
     }
   }
 }

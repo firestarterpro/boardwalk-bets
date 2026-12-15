@@ -64,6 +64,12 @@ const EXTRA_SYMBOL_META = {
   '🐚': { slug: 'shell', name: 'Boardwalk Shell' },
   '⭐': { slug: 'star', name: 'Harbor Star' },
   '✦': { slug: 'wild', name: 'Wild' },
+  '🖼️': { slug: 'frame', name: 'Portrait Frame' },
+  '🖌️': { slug: 'brush', name: 'Digital Brush' },
+  '🤖': { slug: 'bot', name: 'Studio Bot' },
+  '🎛️': { slug: 'controls', name: 'Control Deck' },
+  '📷': { slug: 'camera', name: 'Snapshot Camera' },
+  '🖥️': { slug: 'monitor', name: 'Studio Monitor' },
 };
 
 function resolveThemeSymbolSrc(symbol, theme, artwork) {
