@@ -1,5 +1,5 @@
 import { BONUS_EFFECTS, getBonusTiers } from './content.js';
-import { GRIDS, hash32 } from './game.js';
+import { GRIDS, getStreakOnTop, hash32 } from './game.js';
 import { playSound } from './audio.js';
 import { TENNESSEE_TALES } from './tennessee.js';
 
@@ -129,6 +129,8 @@ export function renderBonusOverlay({
   }
 }
 
+const streakNote = prize => (getStreakOnTop(prize) ? ` + ${getStreakOnTop(prize)} streak` : '');
+
 function mountPortholes(body, tierDef, prize, settings, reduced, finish) {
   const items = tierDef?.items ?? ['Port A', 'Port B', 'Port C', 'Port D'];
   const theme = tierDef?.objectTheme ?? 'porthole';
@@ -144,7 +146,7 @@ function mountPortholes(body, tierDef, prize, settings, reduced, finish) {
     btn.dataset.objectIndex = String(idx);
     btn.innerHTML = `
       <span class="object-frame">
-        <span class="object-shutter">${theme === 'porthole' ? '�a' : theme === 'crate' ? '�x�' : theme === 'signal' ? '�x�' : '�x}�'}</span>
+        <span class="object-shutter">${theme === 'porthole' ? '⚓' : theme === 'crate' ? '📦' : theme === 'signal' ? '📻' : '🎵'}</span>
         <span class="object-reveal hidden">
           <strong>+${option.amount}</strong>
           <small>${option.effect ? BONUS_EFFECTS[option.effect] : 'Bonus Credits'}</small>
@@ -175,16 +177,31 @@ function mountPortholes(body, tierDef, prize, settings, reduced, finish) {
   body.append(grid);
 }
 
+const WEDGE_EFFECTS = { ticket: 'Ticket', wild: 'Wild', stretched_wild: 'Wild', section_wild: 'Wild', diagonal: 'Diag', zigzag: 'V-Wave', double: 'Double' };
+
+// Every wedge shows the saved option it pays, so the wheel can never land on one prize and credit another.
+export function getWheelLayout(tierDef, prize) {
+  const slots = tierDef?.wedges ?? prize.options;
+  const wedges = slots.map((slot, i) => {
+    const optionIndex = i % prize.options.length;
+    const { amount, effect, label } = prize.options[optionIndex];
+    return {
+      label: slots.length === prize.options.length ? label : `+${amount} ${effect ? `· ${WEDGE_EFFECTS[effect]}` : 'Credits'}`,
+      amount,
+      effect,
+      optionIndex,
+      color: slot.color ?? (i % 2 ? '#2c5364' : '#7d4c32'),
+    };
+  });
+  return { wedges, targetIndex: (prize.seed ?? hash32(prize.id)) % wedges.length };
+}
+
 function mountWheel(body, tierDef, prize, settings, reduced, finish) {
-  const wedges = tierDef?.wedges ?? prize.options.map((o, i) => ({
-    label: o.label,
-    amount: o.amount,
-    effect: o.effect,
-    color: i % 2 ? '#2c5364' : '#7d4c32',
-  }));
+  const { wedges, targetIndex } = getWheelLayout(tierDef, prize);
+  const landed = wedges[targetIndex];
+  const landedText = `Landed on ${landed.label}!${getStreakOnTop(prize) ? ` Plus ${getStreakOnTop(prize)} for your streak.` : ''}`;
   const count = wedges.length;
   const sliceDeg = 360 / count;
-  const targetIndex = (prize.seed ?? hash32(prize.id)) % count;
 
   const paths = wedges.map((w, i) => {
     const startAngle = (i * sliceDeg - 90) * (Math.PI / 180);
@@ -205,7 +222,7 @@ function mountWheel(body, tierDef, prize, settings, reduced, finish) {
 
   body.innerHTML = `
     <div class="wheel-arena">
-      <div class="wheel-pointer" aria-hidden="true">��</div>
+      <div class="wheel-pointer" aria-hidden="true">▼</div>
       <div class="wheel-disc-wrap">
         <svg class="wheel-svg" id="bonus-wheel-svg" viewBox="0 0 240 240" aria-label="Prize wheel">
           <circle cx="120" cy="120" r="116" fill="#182026" stroke="#f0cf84" stroke-width="4"/>
@@ -234,9 +251,8 @@ function mountWheel(body, tierDef, prize, settings, reduced, finish) {
 
     if (reduced) {
       wheelSvg.style.transform = `rotate(${finalAngle}deg)`;
-      const landed = wedges[targetIndex];
-      status.textContent = `Landed on ${landed.label}!`;
-      window.setTimeout(() => finish(targetIndex % prize.options.length, {}), 180);
+      status.textContent = landedText;
+      window.setTimeout(() => finish(landed.optionIndex, {}), 180);
       return;
     }
 
@@ -252,9 +268,8 @@ function mountWheel(body, tierDef, prize, settings, reduced, finish) {
 
     window.setTimeout(() => {
       clearInterval(tickTimer);
-      const landed = wedges[targetIndex];
-      status.textContent = `Landed on ${landed.label}!`;
-      window.setTimeout(() => finish(targetIndex % prize.options.length, {}), 650);
+      status.textContent = landedText;
+      window.setTimeout(() => finish(landed.optionIndex, {}), 650);
     }, 2250);
   });
 }
@@ -277,12 +292,12 @@ function mountDropSide(body, tierDef, prize, settings, reduced, finish) {
               <span>${s.detail}</span>
             </button>
             <div class="drop-track">
-              <div class="drop-peg-row"><span>��</span><span>��</span><span>��</span></div>
-              <div class="drop-peg-row"><span>��</span><span>��</span></div>
-              <div class="drop-peg-row"><span>��</span><span>��</span><span>��</span></div>
-              <div class="drop-token hidden">�S�</div>
+              <div class="drop-peg-row"><span>●</span><span>●</span><span>●</span></div>
+              <div class="drop-peg-row"><span>●</span><span>●</span></div>
+              <div class="drop-peg-row"><span>●</span><span>●</span><span>●</span></div>
+              <div class="drop-token hidden">✦</div>
             </div>
-            <div class="drop-pocket">+${s.amount} cr${s.effect ? ` · ${BONUS_EFFECTS[s.effect]}` : ''}</div>
+            <div class="drop-pocket">+${s.amount} cr${streakNote(prize)}${s.effect ? ` · ${BONUS_EFFECTS[s.effect]}` : ''}</div>
           </div>
         `).join('')}
       </div>
@@ -315,7 +330,7 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
   const patterns = tierDef?.patterns ?? [
     { id: 'diagonal', label: 'Diagonal Relay', detail: 'Activates diagonal lines', amount: prize.amount, effect: 'diagonal' },
     { id: 'zigzag', label: 'V-Orbit Wave', detail: 'Activates V-wave pattern', amount: prize.amount + 15, effect: 'zigzag' },
-    { id: 'double', label: 'High-Gain 2�', detail: 'Doubles next spin line wins', amount: prize.amount, effect: 'double' },
+    { id: 'double', label: 'High-Gain 2×', detail: 'Doubles next spin line wins', amount: prize.amount, effect: 'double' },
   ];
 
   const miniGrid = (id) => {
@@ -343,7 +358,7 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
       ${miniGrid(p.id)}
       <strong>${p.label}</strong>
       <small>${p.detail}</small>
-      <span class="pattern-reward">+${p.amount} cr</span>
+      <span class="pattern-reward">+${p.amount} cr${streakNote(prize)}</span>
     `;
     card.addEventListener('click', () => {
       playSound('objectReveal', settings);
@@ -351,6 +366,79 @@ function mountPatternSelect(body, tierDef, prize, settings, finish) {
       finish(idx % prize.options.length, { fallbackEffect: p.effect });
     });
     wrap.append(card);
+  });
+  body.append(wrap);
+}
+
+function mountWildPlace(body, tierDef, prize, gridId, settings, finish) {
+  const grid = GRIDS[prize.grid ?? gridId] ?? GRIDS.classic;
+  const cols = grid.columns;
+  const rows = grid.rows;
+  const style = tierDef?.wildStyle ?? 'stretched';
+  // A section wild covers the middle row and its neighbours; a stretched wild covers the whole reel.
+  const covered = row => style === 'stretched' || Math.abs(row - Math.floor(rows / 2)) <= 1;
+
+  body.innerHTML = `
+    <div class="wild-place-stage">
+      <p class="wild-place-hint">Tap any reel column below to lock a <strong>${style === 'stretched' ? 'Vertically Stretched Wild' : 'Section Wild Booster'}</strong> for your next spin!</p>
+      <div class="wild-place-grid" style="--wp-cols:${cols}">
+        ${Array.from({ length: cols }, (_, c) => `
+          <button type="button" class="wild-col-btn" data-col="${c}">
+            <span class="wild-col-label">Reel&nbsp;${c + 1}</span>
+            <span class="wild-col-cells">
+              ${Array.from({ length: rows }, (_, r) => (covered(r) ? '<i class="wild-preview-cell">✦</i>' : '<i class="wild-preview-cell" style="opacity:0.25"></i>')).join('')}
+            </span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  body.querySelectorAll('.wild-col-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = Number(btn.dataset.col);
+      body.querySelectorAll('.wild-col-btn').forEach(b => (b.disabled = true));
+      btn.classList.add('selected');
+      playSound('objectReveal', settings);
+      const effect = style === 'stretched' ? 'stretched_wild' : 'section_wild';
+      const optIdx = prize.options.findIndex(o => o.effect);
+      window.setTimeout(() => {
+        finish(optIdx >= 0 ? optIdx : 0, { placedWildCol: col, fallbackEffect: effect });
+      }, 360);
+    });
+  });
+}
+
+function mountRouteChoice(body, tierDef, prize, settings, reduced, finish) {
+  const routes = tierDef?.routes ?? prize.options.map((o, i) => ({
+    label: o.label,
+    detail: o.effect ? BONUS_EFFECTS[o.effect] : 'Credit route',
+    nodes: ['Start', 'Relay', 'Target'],
+    amount: o.amount,
+    effect: o.effect,
+  }));
+
+  const wrap = document.createElement('div');
+  wrap.className = 'route-choice-list';
+  routes.forEach((route, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'route-card';
+    btn.innerHTML = `
+      <div class="route-nodes">
+        ${route.nodes.map((n, ni) => `<span class="route-node">${n}</span>${ni < route.nodes.length - 1 ? '<span class="route-edge">━━▶</span>' : ''}`).join('')}
+      </div>
+      <strong>${route.label}</strong>
+      <small>${route.detail}</small>
+      <span class="route-payout">+${route.amount} credits${streakNote(prize)}</span>
+    `;
+    btn.addEventListener('click', () => {
+      wrap.querySelectorAll('.route-card').forEach(c => (c.disabled = true));
+      btn.classList.add('traced');
+      playSound('objectReveal', settings);
+      window.setTimeout(() => finish(idx % prize.options.length, {}), reduced ? 120 : 600);
+    });
+    wrap.append(btn);
   });
   body.append(wrap);
 }
@@ -410,7 +498,7 @@ function mountPatternVsWild(body, tierDef, prize, settings, finish) {
       <span class="split-badge">${c.preview.includes('wild') ? '✦ WILD BOOST' : '⚡ PATTERN BOOST'}</span>
       <strong>${c.label}</strong>
       <p>${c.detail}</p>
-      <span class="split-amount">+${c.amount} cr</span>
+      <span class="split-amount">+${c.amount} cr${streakNote(prize)}</span>
     `;
     btn.addEventListener('click', () => {
       wrap.querySelectorAll('button').forEach(b => (b.disabled = true));
@@ -490,7 +578,7 @@ function mountLaunchSequence(body, tierDef, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${stages.map((s, i) => `<button type="button" class="vault-chamber-btn" data-stage="${i}" ${i !== 0 ? 'disabled' : ''}>
-          <span class="vault-door-icon">${i === 2 ? '�xa�' : '�x:�️'}</span>
+          <span class="vault-door-icon">${i === 2 ? '🚀' : '🛰️'}</span>
           <strong>${s}</strong>
           <small>${i === 0 ? 'Engage Stage 1' : 'Standby'}</small>
         </button>`).join('')}
@@ -545,7 +633,7 @@ function mountMatrixFinale(body, prize, settings, reduced, finish) {
       picks++;
       const gain = 45 + ((idx % 3) * 20);
       extra += gain;
-      btn.querySelector('small').textContent = `+${gain} cr �S�`;
+      btn.querySelector('small').textContent = `+${gain} cr ✦`;
       body.querySelector('#matrix-total').textContent = (prize.amount + extra).toLocaleString();
       body.querySelector('#matrix-count').textContent = `${picks} / 4`;
       playSound(picks === 4 ? 'winBig' : 'objectReveal', settings);
@@ -566,7 +654,7 @@ function mountDropFinale(body, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${chutes.map((c, i) => `<button type="button" class="vault-chamber-btn" data-chute="${i}">
-          <span class="vault-door-icon">�x}</span>
+          <span class="vault-door-icon">💎</span>
           <strong>${c}</strong>
           <small>Drop Token</small>
         </button>`).join('')}
@@ -605,7 +693,7 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
     <div class="vault-cascade-stage">
       <div class="vault-chambers">
         ${acts.map((a, i) => `<button type="button" class="vault-chamber-btn" data-act="${i}">
-          <span class="vault-door-icon">�x}x️</span>
+          <span class="vault-door-icon">🎟️</span>
           <strong>${a}</strong>
           <small>Open Envelope</small>
         </button>`).join('')}
@@ -623,7 +711,7 @@ function mountEncorePick(body, prize, settings, reduced, finish) {
       btn.disabled = true;
       opened++;
       extra += gains[idx];
-      btn.querySelector('.vault-door-icon').textContent = '�xRx';
+      btn.querySelector('.vault-door-icon').textContent = '🌟';
       btn.querySelector('small').textContent = `+${gains[idx]} cr Encore!`;
       body.querySelector('#encore-total').textContent = (prize.amount + extra).toLocaleString();
       body.querySelector('#encore-count').textContent = `${opened} / 3`;
@@ -688,7 +776,7 @@ function mountStorybookCollector(body, prize, settings, reduced, finish) {
       playSound(collected === pages.length ? 'winBig' : 'objectReveal', settings);
       if (collected >= pages.length) {
         const optIdx = prize.options.findIndex(o => o.effect);
-        window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: Math.min(300, extra) }), reduced ? 140 : 650);
+        window.setTimeout(() => finish(optIdx >= 0 ? optIdx : 0, { bonusCredits: extra }), reduced ? 140 : 650);
       }
     });
   });

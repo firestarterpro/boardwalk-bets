@@ -4,7 +4,7 @@ export const SAVE_KEY = 'boardwalk-bets-save';
 export const SAVE_VERSION = 2;
 export const DEFAULT_PROGRESSIVES = Object.freeze({ minor: 500, major: 2500, grand: 10000 });
 const CABINET_IDS = [...Object.keys(CORE_CABINETS), ...Object.keys(EXPANSION_CABINETS)];
-const emptyBonus = () => ({ charge: 0, tier: 0, streak: 0, pendingPrize: null });
+const emptyBonus = () => ({ charge: 0, tier: 0, laps: 0, streak: 0, pendingPrize: null });
 const snapshots = new WeakMap();
 const legacyPrizes = [50, 100, 150, 250, 500];
 const grids = Object.fromEntries(CABINET_RULES.grids.map(grid => [grid.id, grid]));
@@ -103,9 +103,13 @@ export function validateSave(candidate) {
     if (!isRecord(bonus) || !isCount(bonus.charge) || bonus.charge > 4 || !isCount(bonus.tier) || bonus.tier > 5 || !isCount(bonus.streak)) {
       throw new Error(`Bonus progress for ${id} is invalid.`);
     }
+    // Bonuses finished after Tier 5. Older saves do not have it.
+    if (!isCount(bonus.laps)) bonus.laps = 0;
     const prize = bonus.pendingPrize;
     if (prize != null) {
-      if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || prize.tier !== bonus.tier + 1 || prize.tier > 5 || prize.phase !== 'committed') {
+      // After Tier 5 the ladder starts again, so any tier can be waiting.
+      const tierFits = bonus.tier === 5 ? isCount(prize.tier) && prize.tier >= 1 && prize.tier <= 5 : prize.tier === bonus.tier + 1;
+      if (!isRecord(prize) || typeof prize.id !== 'string' || !prize.id.startsWith(`feature-round-${id}-`) || !tierFits || prize.phase !== 'committed') {
         throw new Error(`Pending bonus for ${id} is invalid.`);
       }
       prize.amount ??= legacyPrizes[prize.tier - 1];
@@ -179,6 +183,12 @@ export function loadSaveWithStatus() {
   } catch (error) {
     const save = emptySave();
     snapshots.set(save, serialized);
+    if (serialized !== null) {
+      // Keep the unreadable save before anything can write over it.
+      try {
+        localStorage.setItem(`${SAVE_KEY}-corrupt-backup`, serialized);
+      } catch {}
+    }
     return {
       save,
       corrupted: serialized !== null,
@@ -190,6 +200,15 @@ export function loadSaveWithStatus() {
 
 export function loadSave() {
   return loadSaveWithStatus().save;
+}
+
+// True when another tab or the installed app has saved since this page last read or wrote this save.
+export function isStale(save) {
+  try {
+    return snapshots.has(save) && snapshots.get(save) !== localStorage.getItem(SAVE_KEY);
+  } catch {
+    return false;
+  }
 }
 
 export function persistSave(save, previous = save) {
@@ -214,7 +233,7 @@ export function exportSave(save) {
 
 export function importSave(text) {
   const data = JSON.parse(text);
-  if (data?.application !== 'boardwalk-bets') throw new Error('This file is not a Boardwalk Bets save.');
+  if (data?.application !== 'boardwalk-bets') throw new Error('This file is not a Boardwalk Dynamite save.');
   delete data.application;
   return validateSave(data);
 }

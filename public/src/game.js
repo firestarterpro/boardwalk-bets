@@ -14,6 +14,7 @@ import {
 } from './content.js';
 import {
   TENNESSEE_EGG_REWARDS,
+  TENNESSEE_EGGS_NEEDED,
   TENNESSEE_SPECIAL_EXCLUDED,
   TENNESSEE_UPGRADE_MAP,
 } from './tennessee.js';
@@ -332,7 +333,7 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
         if (reels[c][r] === cabinet.eggSymbol) eggCells.push([c, r]);
       }
     }
-    if (eggCells.length > 0) {
+    if (eggCells.length >= TENNESSEE_EGGS_NEEDED[grid.id]) {
       const reward = TENNESSEE_EGG_REWARDS[hash32(`egg:${seed}`) % TENNESSEE_EGG_REWARDS.length];
       goldenEgg = {
         cells: eggCells,
@@ -434,6 +435,39 @@ function distributeAwards(rawDetails, totalPool, litRow) {
   });
 }
 
+// How often each jackpot lands on a progressive cabinet, as one in this many spins.
+const JACKPOTS = [
+  { tier: 'grand', label: 'GRAND PROGRESSIVE', oneIn: 400 },
+  { tier: 'major', label: 'MAJOR PROGRESSIVE', oneIn: 80 },
+  { tier: 'minor', label: 'MINOR PROGRESSIVE', oneIn: 25 },
+];
+const WIN_RATE_SAMPLE = 1000;
+const winRates = new Map();
+
+// Share of spins with any win for this exact setup. Only winning spins can roll a jackpot, so the roll
+// is scaled by this to keep the odds the same on every grid. Sampled once per setup, always the same result.
+function winRate(cabinet, grid, profile, modifier, useTicket, options) {
+  const key = [cabinet.id, grid.id, profile, modifier, useTicket, options.superVariant, options.chosenSymbol, options.placedWildCol].join('|');
+  if (!winRates.has(key)) {
+    let wins = 0;
+    for (let spin = 0; spin < WIN_RATE_SAMPLE; spin++) {
+      if (outcome(cabinet, grid, hash32(`${cabinet.id}:${spin}:odds`), 10, profile, modifier, useTicket, options).baseAward > 0) wins++;
+    }
+    winRates.set(key, Math.max(1, wins) / WIN_RATE_SAMPLE);
+  }
+  return winRates.get(key);
+}
+
+function rollJackpot(pool, seed, rate) {
+  const won = JACKPOTS.find(({ tier, oneIn }) => hash32(`${tier}:${seed}`) / 2 ** 32 < 1 / (oneIn * rate));
+  return won ? { tier: won.tier, label: won.label, amount: pool[won.tier] } : null;
+}
+
+// The tier the next bonus will be. Once all five are cleared, bonuses start again from Tier 1.
+export function nextBonusTier(bonus) {
+  return bonus.tier < 5 ? bonus.tier + 1 : ((bonus.laps ?? 0) % 5) + 1;
+}
+
 export function makeRound(save, cabinetId, bet, sequence, useTicket = false, superOptions = {}) {
   const cabinet = CABINETS[cabinetId];
   if (!cabinet) throw new Error('Unknown cabinet.');
@@ -448,30 +482,22 @@ export function makeRound(save, cabinetId, bet, sequence, useTicket = false, sup
   const grid = GRIDS[save.cabinets[cabinetId]?.grid ?? cabinet.defaultGrid ?? 'classic'];
   const modifier = save.cabinets[cabinetId]?.modifier;
   const placedWildCol = save.cabinets[cabinetId]?.placedWildCol;
-  const result = outcome(cabinet, grid, seed, stake || 10, save.settings.matchProfile, modifier, useTicket, {
-    ...superOptions,
-    placedWildCol,
-  });
+  const options = { ...superOptions, placedWildCol };
+  const result = outcome(cabinet, grid, seed, stake || 10, save.settings.matchProfile, modifier, useTicket, options);
   const heroAffinity = getHeroCabinetAffinity(save.settings?.avatarIndex ?? 0, cabinetId);
   const heroBonusAward = result.baseAward > 0 && heroAffinity.bonusPct > 0
     ? Math.max(1, Math.round(result.baseAward * (heroAffinity.mult - 1)))
     : 0;
   let progressiveHit = null;
-  if (cabinet.subtype === 3) {
-    const pool = save.progressives ?? DEFAULT_PROGRESSIVES;
-    if (result.winningLines.length >= 8 || (result.scatterCells?.length ?? 0) >= 5) {
-      progressiveHit = { tier: 'grand', label: 'GRAND PROGRESSIVE', amount: pool.grand };
-    } else if (result.winningLines.length >= 5 || (result.fullLineDetails?.length ?? 0) >= 1) {
-      progressiveHit = { tier: 'major', label: 'MAJOR PROGRESSIVE', amount: pool.major };
-    } else if (result.winningLines.length >= 3 && hash32(`prog:${seed}`) % 6 === 0) {
-      progressiveHit = { tier: 'minor', label: 'MINOR PROGRESSIVE', amount: pool.minor };
-    }
+  if (cabinet.subtype === 3 && result.baseAward > 0) {
+    const rate = winRate(cabinet, grid, save.settings.matchProfile, modifier, useTicket, options);
+    progressiveHit = rollJackpot(save.progressives ?? DEFAULT_PROGRESSIVES, seed, rate);
   }
   const tierStep = save.settings.bonusIntensity === 'quick' ? 2 : 1;
   const chargeGain = (bonus.streak > 0 ? 2 : 1) * tierStep;
   const chargeAfter = Math.min(4, bonus.charge + chargeGain);
   const bonusTiers = getBonusTiers(cabinetId);
-  const feature = Boolean(bonusTiers && !bonus.pendingPrize && bonus.tier < 5 && chargeAfter >= 4);
+  const feature = Boolean(bonusTiers && !bonus.pendingPrize && chargeAfter >= 4);
   return {
     id: `round-${cabinetId}-${sequence}`,
     cabinetId,
@@ -545,24 +571,26 @@ function applyRound(save, round) {
       };
     }
   }
-  if (round.feature && bonus.tier < 5) {
-    const tierDef = getBonusTiers(round.cabinetId)?.[bonus.tier];
-    const title = tierDef?.title ?? CORE_FEATURES[round.cabinetId][bonus.tier][0];
-    const first = tierDef?.first ?? CORE_FEATURES[round.cabinetId][bonus.tier][1];
-    const second = tierDef?.second ?? CORE_FEATURES[round.cabinetId][bonus.tier][2];
-    const effect = tierDef?.effect ?? CORE_FEATURES[round.cabinetId][bonus.tier][3];
-    const baseAmount = PRIZE_LADDER[bonus.tier].prize;
+  if (round.feature) {
+    const tierIndex = nextBonusTier(bonus) - 1;
+    const tierDef = getBonusTiers(round.cabinetId)?.[tierIndex];
+    const title = tierDef?.title ?? CORE_FEATURES[round.cabinetId][tierIndex][0];
+    const first = tierDef?.first ?? CORE_FEATURES[round.cabinetId][tierIndex][1];
+    const second = tierDef?.second ?? CORE_FEATURES[round.cabinetId][tierIndex][2];
+    const effect = tierDef?.effect ?? CORE_FEATURES[round.cabinetId][tierIndex][3];
+    const baseAmount = PRIZE_LADDER[tierIndex].prize;
     const streakBonus = Math.min(bonus.streak, 4) * 15;
     const amount = baseAmount + streakBonus;
-    const options = buildBonusOptions(tierDef, first, second, effect, amount, bonus.tier, round.id);
+    const options = buildBonusOptions(tierDef, first, second, effect, amount, tierIndex, round.id);
     bonus.pendingPrize = {
       id: `feature-${round.id}`,
-      tier: bonus.tier + 1,
+      tier: tierIndex + 1,
       title,
       mechanic: tierDef?.mechanic ?? 'portholes',
       seed: hash32(`bonus:${round.id}`),
       amount,
       streakBonus,
+      grid: round.grid,
       options,
       phase: 'committed',
     };
@@ -571,7 +599,7 @@ function applyRound(save, round) {
 }
 
 function buildBonusOptions(tierDef, first, second, effect, amount, tierIndex, roundId) {
-  if (tierDef?.mechanic === 'wheel' && Array.isArray(tierDef.wedges)) {
+  if ((tierDef?.mechanic === 'wheel' || tierDef?.mechanic === 'grand_wheel') && Array.isArray(tierDef.wedges)) {
     return tierDef.wedges.map(w => ({ label: w.label, amount: w.amount, effect: w.effect ?? undefined }));
   }
   if (tierDef?.mechanic === 'pattern_select' && Array.isArray(tierDef.patterns)) {
@@ -613,6 +641,17 @@ export function settleRound(save, roundId = save.pendingRound?.id) {
   return Object.assign(save, next);
 }
 
+// These bonuses print a fixed amount on each choice, so the streak boost is paid on top of it.
+// Every other bonus already has the streak inside its amounts.
+const FIXED_AMOUNT_MECHANICS = ['wheel', 'grand_wheel', 'pattern_select', 'drop_side', 'route_choice', 'pattern_vs_wild'];
+
+export function getStreakOnTop(prize) {
+  if (!FIXED_AMOUNT_MECHANICS.includes(prize.mechanic)) return 0;
+  // Grand wheels saved by older versions hold two options that already include the streak.
+  if (prize.mechanic === 'grand_wheel' && prize.options?.length === 2) return 0;
+  return prize.streakBonus ?? 0;
+}
+
 export function revealBonus(save, cabinetId, choice = null, extra = {}) {
   if (save.pendingRound?.cabinetId === cabinetId) return null;
   const next = structuredClone(save);
@@ -622,10 +661,13 @@ export function revealBonus(save, cabinetId, choice = null, extra = {}) {
   const awardId = `award-${prize.id}`;
   if (choice !== null && (!Number.isInteger(choice) || !prize.options?.[choice])) return null;
   const selected = choice !== null ? prize.options?.[choice] : null;
-  let amount = selected?.amount ?? prize.amount;
-  const effect = selected?.effect ?? (extra.fallbackEffect ?? null);
+  // Playing a bonus never pays less than the guaranteed base shown on its card.
+  let amount = selected ? Math.max(prize.amount, selected.amount + getStreakOnTop(prize)) : prize.amount;
+  let effect = selected?.effect ?? (extra.fallbackEffect ?? null);
+  // Older saves stored a plain wild here, which ignores the reel the player tapped.
+  if (effect === 'wild' && Number.isInteger(extra.placedWildCol)) effect = 'section_wild';
   if (Number.isSafeInteger(extra.bonusCredits) && extra.bonusCredits > 0) {
-    amount += Math.min(extra.bonusCredits, 300);
+    amount += Math.min(extra.bonusCredits, 500);
   }
   if (!next.settledAwards.includes(awardId)) {
     next.credits += amount;
@@ -639,7 +681,8 @@ export function revealBonus(save, cabinetId, choice = null, extra = {}) {
     }
     next.settledAwards.push(awardId);
   }
-  bonus.tier = Math.max(bonus.tier, prize.tier);
+  if (bonus.tier >= 5) bonus.laps = (bonus.laps ?? 0) + 1;
+  else bonus.tier = Math.max(bonus.tier, prize.tier);
   if (bonus.tier >= 3) next.vipUnlocked = true;
   bonus.charge = 0;
   bonus.pendingPrize = null;
@@ -651,7 +694,7 @@ export function revealBonus(save, cabinetId, choice = null, extra = {}) {
   next.discovered = [...new Set([...next.discovered, `tier-${prize.tier}`])];
   persistSave(next, save);
   Object.assign(save, next);
-  return { tier: prize.tier, amount, cabinetId, effect, title: prize.title };
+  return { tier: prize.tier, amount, cabinetId, effect, title: prize.title, streakBonus: prize.streakBonus ?? 0 };
 }
 
 export function revealGoldenEgg(save, cabinetId = 'tennessee') {

@@ -335,7 +335,7 @@ export const CORE_BONUS_TIERS = {
       wildStyle: 'section',
       first: 'Sort by topic',
       second: 'Sort by date',
-      effect: 'wild',
+      effect: 'section_wild',
     },
     {
       title: 'Restore the Index',
@@ -411,7 +411,7 @@ export const CORE_BONUS_TIERS = {
       prompt: 'Choose your Championship Booth boost for the next play.',
       cards: [
         { label: 'Double Scoreboard', detail: '2x line prizes next spin + 260 credits', preview: 'double', amount: 260, effect: 'double' },
-        { label: 'Stretched Trophy Wild', detail: 'Full-column stretched wild + 240 credits', preview: 'stretched_wild', amount: 240, effect: 'stretched_wild' },
+        { label: 'Stretched Trophy Wild', detail: 'Full-column stretched wild + 250 credits', preview: 'stretched_wild', amount: 250, effect: 'stretched_wild' },
       ],
       first: 'Trace the north cable',
       second: 'Trace the south cable',
@@ -953,7 +953,7 @@ export const EXPANSION_CABINETS = {
     butterflySymbol: 'tt-butterfly',
     eggSymbol: 'tt-egg',
     superSpinMode: 'expanded-wild',
-    workedExample: 'Rhinestone Wild substitutes for standard symbols (excluding Storybook, Butterfly, and Golden Egg). Butterfly upgrades eligible symbols upward before scoring; Golden Egg commits a mystery reward.',
+    workedExample: 'Rhinestone Wild substitutes for standard symbols (excluding Storybook, Butterfly, and Golden Egg). Butterfly upgrades eligible symbols upward before scoring. Golden Eggs open a mystery prize when enough show together: 2 on 3×3, 3 on 3×5, 4 on 5×5.',
   },
   'tennessee-encore': {
     id: 'tennessee-encore',
@@ -979,7 +979,7 @@ export const EXPANSION_CABINETS = {
     butterflySymbol: 'tt-butterfly',
     eggSymbol: 'tt-egg',
     superSpinMode: 'expanded-wild',
-    workedExample: 'Defaults to 5×5 Grand Tower with Lit Center Row (+50%). Rhinestone Wild substitutes for standard symbols; Butterfly upgrades symbols before scoring; Golden Egg commits a mystery reward.',
+    workedExample: 'Defaults to 5×5 Grand Tower with Lit Center Row (+50%). Rhinestone Wild substitutes for standard symbols; Butterfly upgrades symbols before scoring. Golden Eggs open a mystery prize when enough show together: 2 on 3×3, 3 on 3×5, 4 on 5×5.',
   },
 };
 
