@@ -72,10 +72,63 @@ const EXTRA_SYMBOL_META = {
   '🖥️': { slug: 'monitor', name: 'Studio Monitor' },
   '🔭': { slug: 'telescope', name: 'Space Telescope' },
   '🌌': { slug: 'galaxy', name: 'Cosmic Spiral' },
+  // Good News Travels & Keepsake Feed
+  '💌': { slug: 'letter', name: 'Love Letter' },
+  '📣': { slug: 'megaphone', name: 'Megaphone' },
+  '🌈': { slug: 'rainbow', name: 'Rainbow' },
+  '💬': { slug: 'chat', name: 'Kind Words' },
+  '💾': { slug: 'floppy', name: 'Floppy Disk' },
+  '📼': { slug: 'vhs', name: 'Home Video' },
+  '📱': { slug: 'phone', name: 'Phone' },
+  '📚': { slug: 'books', name: 'Story Books' },
+  '📸': { slug: 'flashcam', name: 'Flash Camera' },
+  // Marquee Memories & High Score Arcade
+  '🎬': { slug: 'filmreel', name: 'Film Reel' },
+  '🎙️': { slug: 'studio', name: 'Studio Mic' },
+  '📺': { slug: 'tv', name: 'Retro TV' },
+  '🎮': { slug: 'controller', name: 'Game Pad' },
+  '🎟️': { slug: 'ticket', name: 'Movie Ticket' },
+  '🕹️': { slug: 'joystick', name: 'Joystick' },
+  '👾': { slug: 'alien', name: 'Space Invader' },
+  '🧩': { slug: 'puzzle', name: 'Puzzle Piece' },
+  '💎': { slug: 'gem', name: 'Diamond' },
+  // Seaside Garden & Butterfly Conservatory
+  '🌻': { slug: 'sunflower', name: 'Sunflower' },
+  '🦋': { slug: 'butterfly', name: 'Butterfly' },
+  '🌷': { slug: 'tulip', name: 'Tulip' },
+  '🐝': { slug: 'bee', name: 'Honeybee' },
+  '🌿': { slug: 'herb', name: 'Garden Herbs' },
+  '🌼': { slug: 'blossom', name: 'Blossom' },
+  '🍃': { slug: 'leaves', name: 'Leaves' },
+  '🌺': { slug: 'hibiscus', name: 'Rose' },
+  // Road Trip & Neon Motor Inn
+  '🚙': { slug: 'car', name: 'Road Car' },
+  '🚘': { slug: 'car', name: 'Road Car' },
+  '🗺️': { slug: 'map', name: 'Road Map' },
+  '⛽': { slug: 'gaspump', name: 'Gas Pump' },
+  '🏞️': { slug: 'mountain', name: 'Mountain View' },
+  '📍': { slug: 'roadsign', name: 'Route 66 Sign' },
+  '🌵': { slug: 'cactus', name: 'Cactus' },
+  '🏨': { slug: 'hotel', name: 'Motor Inn' },
+  '🛎️': { slug: 'bell', name: 'Front Desk Bell' },
+  '🗝️': { slug: 'key', name: 'Room Key' },
+  // Finish Line, Sunday Rivalry & Country Radio
+  '🏁': { slug: 'flag', name: 'Checkered Flag' },
+  '👟': { slug: 'shoe', name: 'Running Shoe' },
+  '🏅': { slug: 'medal', name: 'Gold Medal' },
+  '⏱️': { slug: 'timer', name: 'Stopwatch' },
+  '🎽': { slug: 'jersey', name: 'Jersey' },
+  '🎉': { slug: 'confetti', name: 'Confetti' },
+  '⛑️': { slug: 'helmet', name: 'Helmet' },
+  '📻': { slug: 'radio', name: 'Radio' },
+  '💿': { slug: 'record', name: 'Record' },
+  '🎚️': { slug: 'sliders', name: 'Sound Mixer' },
 };
 
-function resolveThemeSymbolSrc(symbol, theme, artwork) {
+export function resolveThemeSymbolSrc(symbol, theme, artwork) {
   if (!theme || !artwork) return null;
+  // Tennessee symbols share the country theme, so their own artwork must always win.
+  if (symbol.startsWith('tt-')) return null;
   const slug = EXTRA_SYMBOL_META[symbol]?.slug ?? SYMBOL_META[symbol]?.short?.toLowerCase();
   if (!slug) return null;
   const slot = artwork[`theme.${theme}.sym.${slug}`];

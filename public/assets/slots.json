@@ -161,9 +161,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-sports-sym-ball.png",
+      "status": "production",
+      "provenance": "First symbol of the sports set; each reel symbol has its own theme.sports.sym slot"
     },
     "theme.cowboys.topper": {
       "targetDimensions": [
@@ -188,9 +188,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-cowboys-sym-ball.png",
+      "status": "production",
+      "provenance": "First symbol of the cowboys set; each reel symbol has its own theme.cowboys.sym slot"
     },
     "theme.country.topper": {
       "targetDimensions": [
@@ -215,9 +215,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-country-sym-guitar.png",
+      "status": "production",
+      "provenance": "First symbol of the country set; each reel symbol has its own theme.country.sym slot"
     },
     "theme.internet.topper": {
       "targetDimensions": [
@@ -242,9 +242,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-internet-sym-letter.png",
+      "status": "production",
+      "provenance": "First symbol of the internet set; each reel symbol has its own theme.internet.sym slot"
     },
     "theme.entertainment.topper": {
       "targetDimensions": [
@@ -269,9 +269,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-entertainment-sym-filmreel.png",
+      "status": "production",
+      "provenance": "First symbol of the entertainment set; each reel symbol has its own theme.entertainment.sym slot"
     },
     "theme.garden.topper": {
       "targetDimensions": [
@@ -296,9 +296,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-garden-sym-sunflower.png",
+      "status": "production",
+      "provenance": "First symbol of the garden set; each reel symbol has its own theme.garden.sym slot"
     },
     "theme.roadtrip.topper": {
       "targetDimensions": [
@@ -323,9 +323,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-roadtrip-sym-car.png",
+      "status": "production",
+      "provenance": "First symbol of the roadtrip set; each reel symbol has its own theme.roadtrip.sym slot"
     },
     "overlay.bonus": {
       "targetDimensions": [
@@ -575,36 +575,54 @@
         960,
         540
       ],
-      "src": "/assets/production/story-invitation.png",
-      "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-001-failed-departure.png, Drive ID: 10k-e0B1p-n1wcLOGibqjaugXa023lsZb); SHA-256: 5d3a9bd80c30b86d819f70384f10b21219df5f1088de9c0d391bc40f7c45ecda"
+      "src": "/assets/production/story-invitation.jpg",
+      "status": "production",
+      "provenance": "Gemini master story_slick_velvet_marquee.jpg, cropped to 16:9 and resized to 960x540; SHA-256: de80e0941d417439db74a796ffc40ecacc6ad32ac2e2191f4d37f3a1a7d77521"
+    },
+    "story.marker": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-marker.jpg",
+      "status": "production",
+      "provenance": "Gemini master story_crooked_compass.jpg, cropped to 16:9 and resized to 960x540; SHA-256: 40d0448999de2e070bb90c3d6274484bbbb0709c4bd9345f91d5d63e8377f348"
     },
     "story.beacon": {
       "targetDimensions": [
         960,
         540
       ],
-      "src": "/assets/production/story-beacon.png",
+      "src": "/assets/production/story-beacon.jpg",
       "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-002-relit-beacon.png, Drive ID: 1m5KspuHE4wmT_6qcp3xtgBeIZbnxH1OJ); SHA-256: d5bfbca6bc88e373108d50886799c5d50e04a88bfa0057538913412ca4e2403c"
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-002-relit-beacon.png, Drive ID: 1m5KspuHE4wmT_6qcp3xtgBeIZbnxH1OJ); SHA-256: d5bfbca6bc88e373108d50886799c5d50e04a88bfa0057538913412ca4e2403c; re-saved as JPG at the same size"
     },
     "story.transmitter": {
       "targetDimensions": [
         960,
         540
       ],
-      "src": "/assets/production/story-transmitter.png",
-      "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-003-transmitter-recovery.png, Drive ID: 1yNY8t0AOeIuGRxAErm30m1lZTl3gTNA9); SHA-256: ec024cce981c3615c1fd473a97797f2953c5c9ef83584e9dcbbdcd56e18f9735"
+      "src": "/assets/production/story-transmitter.jpg",
+      "status": "production",
+      "provenance": "Gemini master story_foxy_circuit_tech.jpg, cropped to 16:9 and resized to 960x540; SHA-256: d26696e12ea0ef363295bc6e3df27a43f912fccee45a79e1481943775270443b"
+    },
+    "story.reply": {
+      "targetDimensions": [
+        960,
+        540
+      ],
+      "src": "/assets/production/story-reply.jpg",
+      "status": "production",
+      "provenance": "Gemini master story_radio_decode.jpg, cropped to 16:9 and resized to 960x540; SHA-256: 295e218f7c1fbfaa135e6ac15d6eba09ecffa04b04d61f7679135992949e6262"
     },
     "story.finale": {
       "targetDimensions": [
         960,
         540
       ],
-      "src": "/assets/production/story-finale.png",
+      "src": "/assets/production/story-finale.jpg",
       "status": "staged",
-      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-004-observation-finale.png, Drive ID: 1H_HKHxQGyFf0t6Z8YXq_tkP_U7FItJ_R); SHA-256: 5ab38171f814ab1468a5ec75cccb51bbe29ecf47aed641f0a2f448c9568bb344"
+      "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-004-observation-finale.png, Drive ID: 1H_HKHxQGyFf0t6Z8YXq_tkP_U7FItJ_R); SHA-256: 5ab38171f814ab1468a5ec75cccb51bbe29ecf47aed641f0a2f448c9568bb344; re-saved as JPG at the same size"
     },
     "tennessee.character.master": {
       "targetDimensions": [
@@ -1469,6 +1487,645 @@
       "src": "/assets/production/theme-space-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-wild.png"
+    },
+    "theme.sports.sym.ball": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-ball.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302247014_05ee891a.png, trimmed and resized to 256x256; SHA-256: 763a6b26b0478dcb"
+    },
+    "theme.sports.sym.trophy": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-trophy.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302271799_eb466761.png, trimmed and resized to 256x256; SHA-256: e7c68c2a639f0e69"
+    },
+    "theme.sports.sym.helmet": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-helmet.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302792033_93f24ecd.png, trimmed and resized to 256x256; SHA-256: 2e6bdcda65dc8a9e"
+    },
+    "theme.sports.sym.star": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-star.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302804391_a82a4cb8.png, trimmed and resized to 256x256; SHA-256: c99f6f76a16eab73"
+    },
+    "theme.sports.sym.flag": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-flag.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302808605_40fd2d1b.png, trimmed and resized to 256x256; SHA-256: 32d1db1103697256"
+    },
+    "theme.sports.sym.shoe": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-shoe.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302811916_fdc44cdb.png, trimmed and resized to 256x256; SHA-256: a142eb5fc014a02e"
+    },
+    "theme.sports.sym.medal": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-medal.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302818296_5a105694.png, trimmed and resized to 256x256; SHA-256: 7b4a7da1191761c4"
+    },
+    "theme.sports.sym.timer": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-timer.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302821545_4238e2af.png, trimmed and resized to 256x256; SHA-256: 80d2bdf7277a91e7"
+    },
+    "theme.sports.sym.jersey": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-jersey.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302824628_dfc62f20.png, trimmed and resized to 256x256; SHA-256: 9956c4d64f2e8c36"
+    },
+    "theme.sports.sym.confetti": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-confetti.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302834482_611897ad.png, trimmed and resized to 256x256; SHA-256: b5d422b9199be512"
+    },
+    "theme.sports.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-sports-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302280997_18f89588.png, trimmed and resized to 256x256; SHA-256: 31dd1a0320aebdf3"
+    },
+    "theme.cowboys.sym.ball": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-ball.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-football.png, trimmed and resized to 256x256; SHA-256: 0493d1dc2feecedf"
+    },
+    "theme.cowboys.sym.star": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-star.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-star.png, trimmed and resized to 256x256; SHA-256: 4ade7f779bbf25ff"
+    },
+    "theme.cowboys.sym.arena": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-arena.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-stadium.png, trimmed and resized to 256x256; SHA-256: dba14d16dbfa7296"
+    },
+    "theme.cowboys.sym.trophy": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-trophy.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-trophy.png, trimmed and resized to 256x256; SHA-256: 3950937eeeca129d"
+    },
+    "theme.cowboys.sym.helmet": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-helmet.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-helmet.png, trimmed and resized to 256x256; SHA-256: 5e3be417381f6182"
+    },
+    "theme.cowboys.sym.studio": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-studio.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-mic.png, trimmed and resized to 256x256; SHA-256: edc6802ba0689928"
+    },
+    "theme.cowboys.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-cowboys-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-cowboys-sym-wild.png, trimmed and resized to 256x256; SHA-256: 3b40389498140636"
+    },
+    "theme.country.sym.guitar": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-guitar.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-guitar.png, trimmed and resized to 256x256; SHA-256: 7d6a980a7c6f95d0"
+    },
+    "theme.country.sym.mic": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-mic.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-mic.png, trimmed and resized to 256x256; SHA-256: be2edb7cee6d9eb5"
+    },
+    "theme.country.sym.spot": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-spot.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-star.png, trimmed and resized to 256x256; SHA-256: 4ade7f779bbf25ff"
+    },
+    "theme.country.sym.note": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-note.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-music.png, trimmed and resized to 256x256; SHA-256: 04963a4f8838dcd2"
+    },
+    "theme.country.sym.radio": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-radio.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-radio.png, trimmed and resized to 256x256; SHA-256: 6cf16e89187253b0"
+    },
+    "theme.country.sym.studio": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-studio.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-studio.png, trimmed and resized to 256x256; SHA-256: cac6c298f22a7a7f"
+    },
+    "theme.country.sym.record": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-record.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-record.png, trimmed and resized to 256x256; SHA-256: e737cb969504ce03"
+    },
+    "theme.country.sym.sliders": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-sliders.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-sliders.png, trimmed and resized to 256x256; SHA-256: bedeb2d7b69bca6d"
+    },
+    "theme.country.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-country-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied theme-country-sym-wild.png, trimmed and resized to 256x256; SHA-256: 36dcdfb51a7e06bc"
+    },
+    "theme.internet.sym.letter": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-letter.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303854509_7df59ee2.png, trimmed and resized to 256x256; SHA-256: 55ce9989314b19d3"
+    },
+    "theme.internet.sym.megaphone": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-megaphone.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303847259_a9f9f8fa.png, trimmed and resized to 256x256; SHA-256: 9a8c94e475f9e4fb"
+    },
+    "theme.internet.sym.camera": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-camera.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303864250_6884ed7d.png, trimmed and resized to 256x256; SHA-256: 4006dc942f28e46f"
+    },
+    "theme.internet.sym.rainbow": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-rainbow.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303869913_86b27fd6.png, trimmed and resized to 256x256; SHA-256: 1ebd0dcb9357fae0"
+    },
+    "theme.internet.sym.chat": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-chat.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303874543_241e09c1.png, trimmed and resized to 256x256; SHA-256: 0b4dd1f9d06a5443"
+    },
+    "theme.internet.sym.floppy": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-floppy.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303879133_f1b92657.png, trimmed and resized to 256x256; SHA-256: 3be7f3d1d76c9e09"
+    },
+    "theme.internet.sym.vhs": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-vhs.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303882663_1b6a118a.png, trimmed and resized to 256x256; SHA-256: 4d13943267a861e1"
+    },
+    "theme.internet.sym.phone": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-phone.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303887142_e4b243c0.png, trimmed and resized to 256x256; SHA-256: 76d25637a3cf3e30"
+    },
+    "theme.internet.sym.books": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-books.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303897689_abb13f45.png, trimmed and resized to 256x256; SHA-256: f1abe8a1730e045c"
+    },
+    "theme.internet.sym.flashcam": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-flashcam.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303902652_609d7c9d.png, trimmed and resized to 256x256; SHA-256: 0f6dcd55fe5684f3"
+    },
+    "theme.internet.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-internet-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303909344_2ce09f3e.png, trimmed and resized to 256x256; SHA-256: d836795cd66445e9"
+    },
+    "theme.entertainment.sym.filmreel": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-filmreel.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797304981411_a21cdfa2.png, trimmed and resized to 256x256; SHA-256: 047a6c31f45576af"
+    },
+    "theme.entertainment.sym.studio": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-studio.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797304992525_4f9ba473.png, trimmed and resized to 256x256; SHA-256: bade141d6d515edd"
+    },
+    "theme.entertainment.sym.tv": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-tv.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305007632_176e94a2.png, trimmed and resized to 256x256; SHA-256: 5429c69371b49395"
+    },
+    "theme.entertainment.sym.controller": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-controller.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305017722_55bd3793.png, trimmed and resized to 256x256; SHA-256: a2822fb336d957e3"
+    },
+    "theme.entertainment.sym.ticket": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-ticket.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797304975124_e2def5dd.png, trimmed and resized to 256x256; SHA-256: d33f6eec95978e91"
+    },
+    "theme.entertainment.sym.joystick": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-joystick.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305398594_13cc5aa9.png, trimmed and resized to 256x256; SHA-256: 182b2f17fe9757e4"
+    },
+    "theme.entertainment.sym.alien": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-alien.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305402353_6edca9e3.png, trimmed and resized to 256x256; SHA-256: bb99cc70a30f343a"
+    },
+    "theme.entertainment.sym.puzzle": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-puzzle.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305406732_3280e5ed.png, trimmed and resized to 256x256; SHA-256: 3131b094a20b08ed"
+    },
+    "theme.entertainment.sym.gem": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-gem.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305411370_e7fde41d.png, trimmed and resized to 256x256; SHA-256: c0856a9cdc5105a9"
+    },
+    "theme.entertainment.sym.rocket": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-rocket.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305415544_d40f2ebe.png, trimmed and resized to 256x256; SHA-256: 28a5813297402449"
+    },
+    "theme.entertainment.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-entertainment-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305021409_70ffd828.png, trimmed and resized to 256x256; SHA-256: 15b095f7aea244f0"
+    },
+    "theme.garden.sym.sunflower": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-sunflower.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302964355_4f1bab21.png, trimmed and resized to 256x256; SHA-256: 8c8817884c79f2bc"
+    },
+    "theme.garden.sym.butterfly": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-butterfly.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302978387_073261b7.png, trimmed and resized to 256x256; SHA-256: 2531f54a7d6a8bbb"
+    },
+    "theme.garden.sym.tulip": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-tulip.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303912474_dcb4bd36.png, trimmed and resized to 256x256; SHA-256: d34e148818d425cc"
+    },
+    "theme.garden.sym.bee": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-bee.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303916171_894d50fc.png, trimmed and resized to 256x256; SHA-256: 32b4df27d1ca113c"
+    },
+    "theme.garden.sym.herb": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-herb.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303920065_db7cb120.png, trimmed and resized to 256x256; SHA-256: fd2703fb1474cc8c"
+    },
+    "theme.garden.sym.blossom": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-blossom.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797303924489_e4bb16bd.png, trimmed and resized to 256x256; SHA-256: 3f89ba30d9b0b3e5"
+    },
+    "theme.garden.sym.leaves": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-leaves.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797304091731_d451ffb3.png, trimmed and resized to 256x256; SHA-256: b1c9c4d7b503a1ed"
+    },
+    "theme.garden.sym.hibiscus": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-hibiscus.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302968280_b1bb88d5.png, trimmed and resized to 256x256; SHA-256: 662c916378eb3b94"
+    },
+    "theme.garden.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-garden-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302990427_466b0297.png, trimmed and resized to 256x256; SHA-256: fe087e480d1d7789"
+    },
+    "theme.roadtrip.sym.car": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-car.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305025900_912794e0.png, trimmed and resized to 256x256; SHA-256: aefbbcdb019ce305"
+    },
+    "theme.roadtrip.sym.gaspump": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-gaspump.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305062279_c491f775.png, trimmed and resized to 256x256; SHA-256: ea363732634a0405"
+    },
+    "theme.roadtrip.sym.mountain": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-mountain.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305131396_821d265c.png, trimmed and resized to 256x256; SHA-256: 9377f765ba4a4276"
+    },
+    "theme.roadtrip.sym.roadsign": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-roadsign.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305068224_de135bc3.png, trimmed and resized to 256x256; SHA-256: 6620ffdc68a58ab4"
+    },
+    "theme.roadtrip.sym.cactus": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-cactus.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305434454_93d04147.png, trimmed and resized to 256x256; SHA-256: abd1a2361eab8cd0"
+    },
+    "theme.roadtrip.sym.hotel": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-hotel.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305418758_9aba7386.png, trimmed and resized to 256x256; SHA-256: cce5c4159f64b0ba"
+    },
+    "theme.roadtrip.sym.bell": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-bell.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305422000_bc1c7c92.png, trimmed and resized to 256x256; SHA-256: 0dfb84182d63b278"
+    },
+    "theme.roadtrip.sym.key": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-key.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305426495_8d0affde.png, trimmed and resized to 256x256; SHA-256: 4d4f17a453ebadb5"
+    },
+    "theme.roadtrip.sym.moon": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-moon.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305430316_7c8828be.png, trimmed and resized to 256x256; SHA-256: 4854c62a326201f1"
+    },
+    "theme.roadtrip.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-wild.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797305135221_97549a4d.png, trimmed and resized to 256x256; SHA-256: cbd5c66157cfc6e0"
+    },
+    "theme.roadtrip.sym.map": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-roadtrip-sym-map.png",
+      "status": "production",
+      "provenance": "Owner supplied map_prop_clue_marker.png, trimmed and resized to 256x256; SHA-256: 7f0cbb7961f5792c"
+    },
+    "theme.space.sym.telescope": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-telescope.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797302002064_76ce1205.png, trimmed and resized to 256x256; SHA-256: 8ab6f95300c633ab"
+    },
+    "theme.technology.sym.idea": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-technology-sym-idea.png",
+      "status": "production",
+      "provenance": "Owner supplied media_1797301958389_8daf385c.png, trimmed and resized to 256x256; SHA-256: 49c7127f35f04ffb"
     }
   }
 }
