@@ -203,12 +203,12 @@
     },
     "theme.country.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-country.jpg",
+      "status": "production",
+      "provenance": "Meta Batch 1 theme-country-bg.jpg"
     },
     "theme.country.symbols": {
       "targetDimensions": [
@@ -230,12 +230,12 @@
     },
     "theme.internet.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-internet.jpg",
+      "status": "production",
+      "provenance": "Meta Batch 1 theme-internet-bg.jpg"
     },
     "theme.internet.symbols": {
       "targetDimensions": [
@@ -284,12 +284,12 @@
     },
     "theme.garden.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-garden.jpg",
+      "status": "production",
+      "provenance": "Meta Batch 1 theme-garden-bg.jpg"
     },
     "theme.garden.symbols": {
       "targetDimensions": [
@@ -311,12 +311,12 @@
     },
     "theme.roadtrip.background": {
       "targetDimensions": [
-        512,
-        512
+        960,
+        600
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/bg-roadtrip.jpg",
+      "status": "production",
+      "provenance": "Meta Batch 1 theme-roadtrip-bg.jpg"
     },
     "theme.roadtrip.symbols": {
       "targetDimensions": [

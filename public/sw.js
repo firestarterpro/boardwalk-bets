@@ -1,4 +1,4 @@
-const CACHE = 'boardwalk-bets-shell-v29';
+const CACHE = 'boardwalk-bets-shell-v30';
 const APP_SHELL = [
   './',
   './index.html',
