@@ -20,8 +20,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 0,
       x: 11.3,
       y: 6.0,
-      label: done >= 1 ? 'Departure Display (Online)' : 'Slick Velvet & Departure Display',
-      prompt: done >= 1 ? 'Inspect the restored Departure Display' : 'Talk to Slick Velvet at the Departure Display',
+      label: 'Slick Velvet’s Departure Board',
+      prompt: done >= 1 ? 'Look at the Departure Board' : 'Talk to Slick Velvet at the Departure Board',
       status: done >= 1 ? 'restored' : chapter?.index === 0 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 1 ? '🧭' : '⚠️',
     });
@@ -34,8 +34,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 1,
       x: 6.0,
       y: 4.9,
-      label: done >= 2 ? 'Ship Chart (Contradiction Logged)' : 'Captain Thunder & Route Chart',
-      prompt: done >= 2 ? 'Review Captain Thunder’s Route Chart' : 'Inspect the Crooked Compass with Captain Thunder',
+      label: 'Captain’s Chart',
+      prompt: done >= 2 ? 'Look at the Captain’s Chart' : 'Talk to Captain Thunder about his compass',
       status: done >= 2 ? 'restored' : chapter?.index === 1 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 2 ? '🗺️' : '📍',
     });
@@ -48,7 +48,7 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 2,
       x: 7.6,
       y: 3.4,
-      label: done >= 3 ? 'Harbor Beacon (Lit)' : 'Dark Harbor Beacon',
+      label: 'Harbor Beacon',
       prompt: done >= 3 ? 'Admire the sweeping Harbor Beacon' : 'Relight the Harbor Beacon',
       status: done >= 3 ? 'restored' : chapter?.index === 2 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 3 ? '🔦' : '💡',
@@ -61,8 +61,8 @@ export function getWorldStoryProps(scene, save) {
         chapterIndex: 3,
         x: 10.3,
         y: 3.2,
-        label: done >= 4 ? 'Service Cabinet (Transmitter Recovered)' : 'Locked Service Cabinet',
-        prompt: done >= 4 ? 'Inspect the opened Service Cabinet' : 'Recover the Transmitter from the Service Cabinet',
+        label: done >= 4 ? 'Open Locker' : 'Hidden Locker',
+        prompt: done >= 4 ? 'Look inside the open locker' : 'Open the hidden locker with Foxy Circuit',
         status: done >= 4 ? 'restored' : chapter?.index === 3 && chapter.ready ? 'ready' : 'active-clue',
         icon: done >= 4 ? '📻' : '🔐',
       });
@@ -76,8 +76,8 @@ export function getWorldStoryProps(scene, save) {
       chapterIndex: 4,
       x: 3.6,
       y: 4.2,
-      label: done >= 5 ? 'Radio Console (Decoded)' : 'Promenade Radio Console',
-      prompt: done >= 5 ? 'Replay the decoded Radio Reply' : 'Use the Radio Console to contact a decoder',
+      label: 'Radio Console',
+      prompt: done >= 5 ? 'Hear the radio message again' : 'Talk to DJ Smooth T at the Radio Console',
       status: done >= 5 ? 'restored' : chapter?.index === 4 && chapter.ready ? 'ready' : 'active-clue',
       icon: done >= 5 ? '📡' : '🎙️',
     });
@@ -86,7 +86,7 @@ export function getWorldStoryProps(scene, save) {
       kind: 'activity-cargo',
       x: 13.5,
       y: 9.2,
-      label: 'Cargo Shuffle Table',
+      label: 'Cargo Shuffle',
       prompt: 'Play Cargo Shuffle puzzle (earn Spin Tickets)',
       status: 'activity',
       icon: '📦',
@@ -95,13 +95,13 @@ export function getWorldStoryProps(scene, save) {
 
   if (scene === 'deck') {
     props.push({
-      id: 'prop-elena-helm',
+      id: 'prop-starlight-helm',
       kind: 'story-prop',
       chapterIndex: 5,
       x: 9,
       y: 4.5,
-      label: done >= 6 ? 'Lady Starlight · Groove Restored!' : 'Lady Starlight',
-      prompt: done >= 6 ? 'Celebrate with Lady Starlight' : 'Meet Lady Starlight at the Helm',
+      label: 'Lady Starlight',
+      prompt: done >= 6 ? 'Celebrate with Lady Starlight' : 'Meet Lady Starlight at the wheel',
       status: done >= 6 ? 'restored' : 'ready',
       icon: done >= 6 ? '🌟' : '⚓',
     });
@@ -175,6 +175,7 @@ export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
   }
 
   // Draw interactive prop/NPC badges in the world
+  const labels = [];
   for (const prop of props) {
     const px = rx + (prop.x / 18) * width;
     const py = ry + (prop.y / 12) * height;
@@ -207,66 +208,93 @@ export function drawWorldStoryLayer(ctx, scene, rect, save, timestamp) {
 
     // Label pill
     ctx.save();
-    ctx.font = `600 ${Math.max(9, Math.round(unit * 0.15))}px system-ui`;
+    const fontPx = Math.max(12, Math.round(unit * 0.15));
+    ctx.font = `600 ${fontPx}px system-ui`;
     ctx.textAlign = 'center';
     const textW = ctx.measureText(prop.label).width + 10;
+    const pillH = fontPx + 6;
+    const labelX = Math.min(rx + width - textW / 2 - 2, Math.max(rx + textW / 2 + 2, px));
+    let labelY = py + Math.max(16, unit * 0.34);
+    // On small screens two neighbours can collide: drop the second label one line.
+    if (labels.some(l => Math.abs(l.x - labelX) < (l.w + textW) / 2 && Math.abs(l.y - labelY) < pillH)) labelY += pillH + 2;
+    labels.push({ x: labelX, y: labelY, w: textW });
     ctx.fillStyle = 'rgba(14, 20, 26, 0.84)';
     ctx.beginPath();
-    ctx.roundRect(px - textW / 2, py + Math.max(16, unit * 0.34), textW, 17, 5);
+    ctx.roundRect(labelX - textW / 2, labelY, textW, pillH, 5);
     ctx.fill();
     ctx.fillStyle = prop.status === 'ready' ? '#ffe8a3' : '#ece4d4';
-    ctx.fillText(prop.label, px, py + Math.max(16, unit * 0.34) + 12);
+    ctx.fillText(prop.label, labelX, labelY + fontPx);
     ctx.restore();
   }
 }
 
+// First slot that has a picture wins. The beacon picture has no people in it, so it never shows the wrong face.
 const STORY_ART_SLOTS = {
-  invitation: 'story.invitation',
-  marker: 'story.beacon',
-  'false-route': 'story.beacon',
-  transmitter: 'story.transmitter',
-  reply: 'story.transmitter',
-  finale: 'story.finale',
+  invitation: ['story.invitation'],
+  marker: ['story.marker', 'story.beacon'],
+  'false-route': ['story.beacon'],
+  transmitter: ['story.transmitter'],
+  reply: ['story.reply', 'story.beacon'],
+  finale: ['story.finale'],
 };
+
+// How to open a scene that is still waiting on spins.
+function spinsLeftHtml(save, chapter) {
+  const left = (chapter.index + 1) * 5 - save.storyPoints;
+  if (left <= 0) return 'Finish the spin you have going, then come right back.';
+  return `Spin any slot machine <strong>${left} more time${left === 1 ? '' : 's'}</strong> to open Chapter ${chapter.chapter}. Every spin counts, win or lose, and Free Play counts too.`;
+}
+
+// Chapter 5 is remembered by which friend answered the radio.
+function chapterText(chapter, path, contactId) {
+  const contactLine = chapter.id === 'reply' ? STORY_CONTACTS.find(c => c.id === contactId)?.line : null;
+  return contactLine ?? STORY_SCENES[chapter.index][path === 'active' ? 0 : 1];
+}
 
 // Interactive staged story scene modal (works both from in-world prop interaction AND from Journal/Story Panel)
 export function openStagedStoryScene({ chapter, save, writeSave, openModal, closeModal, onComplete, artwork = null }) {
-  const portrait = renderCharacterPortraitSVG(chapter.npcRole ?? 'host', artwork);
-  const storySlot = STORY_ART_SLOTS[chapter.id];
-  const storySrc = storySlot && artwork?.[storySlot]?.src?.startsWith('/assets/') ? artwork[storySlot].src : null;
-  const overlaySrc = artwork?.['overlay.story']?.src?.startsWith('/assets/') ? artwork['overlay.story'].src : null;
-  const storyImgHtml = storySrc ? `<img class="story-illustration-img" src="${storySrc}" alt="${chapter.title}">` : '';
-  const overlayHtml = overlaySrc ? `<img class="overlay-frame-art story-frame-art" src="${overlaySrc}" alt="" aria-hidden="true">` : '';
+  const lead = getStoryLeadProfile(chapter.npcRole ?? 'host');
+  const portrait = renderCharacterPortraitSVG(chapter.npcRole ?? 'host', artwork, lead.portraitSrc);
+  const storySrc = (STORY_ART_SLOTS[chapter.id] ?? []).map(slot => artwork?.[slot]?.src).find(src => src?.startsWith('/assets/')) ?? null;
+  const storyImgHtml = storySrc ? `<img class="story-illustration-img" src="${storySrc}" alt="${chapter.title}" onerror="this.remove()">` : '';
 
   if (save.storyPath.length > chapter.index) {
-    const pathIdx = save.storyPath[chapter.index] === 'active' ? 0 : 1;
     openModal(
-      `${chapter.title} · Completed`,
+      `Chapter ${chapter.chapter}: ${chapter.title}`,
       `<div class="story-scene-stage">
-        ${overlayHtml}
         ${storyImgHtml}
-        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p class="story-world-tag">World change: ${chapter.worldChange}</p></div></div>
-        <p class="modal-lede">${STORY_SCENES[chapter.index][pathIdx]}</p>
+        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p class="story-world-tag">✦ ${chapter.worldChange}</p></div></div>
+        <p class="modal-lede">${chapterText(chapter, save.storyPath[chapter.index], save.storyContact)}</p>
+        <p class="modal-lede"><strong>${chapter.unlock}</strong></p>
       </div>`,
       [{ label: 'Close', run: closeModal }],
-      `CHAPTER ${chapter.chapter} · LOGGED`
+      'THE STORY SO FAR'
     );
     return;
   }
 
   if (!chapter.ready) {
-    const needed = (chapter.index + 1) * 5;
-    const left = Math.max(1, needed - save.storyPoints);
+    // The chapter she really needs may be an earlier one waiting somewhere else.
+    const first = nextStory(save);
+    const waiting = first && chapter.index > first.index;
+    const hint = waiting
+      ? `First finish <strong>Chapter ${first.chapter}: ${first.title}</strong>, at ${first.place}.</p><p class="modal-lede">${first.ready ? 'It is ready for you right now.' : spinsLeftHtml(save, first)}`
+      : spinsLeftHtml(save, chapter);
+    const actions = [{ label: 'Keep Exploring', className: waiting && first.ready ? 'quiet-button' : undefined, run: closeModal }];
+    if (waiting && first.ready) {
+      actions.unshift({
+        label: `Play Chapter ${first.chapter} Now`,
+        run: () => openStagedStoryScene({ chapter: first, save, writeSave, openModal, closeModal, onComplete, artwork }),
+      });
+    }
     openModal(
       `Chapter ${chapter.chapter}: ${chapter.title}`,
       `<div class="story-scene-stage">
-        ${overlayHtml}
-        ${storyImgHtml}
-        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>${chapter.propLabel}</p></div></div>
-        <p class="modal-lede">Complete <strong>${left} more spin${left === 1 ? '' : 's'}</strong> on any slot cabinet to unlock this scene. Free Play and misses always count!</p>
+        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>At ${chapter.place}</p></div></div>
+        <p class="modal-lede">${hint}</p>
       </div>`,
-      [{ label: 'Keep Exploring', run: closeModal }],
-      'STORY OBJECTIVE'
+      actions,
+      'NOT QUITE YET'
     );
     return;
   }
@@ -275,49 +303,48 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
     let ok = false;
     if (!writeSave(() => { ok = completeStory(save, chapter.id, path, contactId); }) || !ok) return;
     playSound('storyAdvance', save.settings);
-    const contactLine = contactId ? STORY_CONTACTS.find(c => c.id === contactId)?.line : null;
-    const sceneText = contactLine ?? STORY_SCENES[chapter.index][path === 'active' ? 0 : 1];
     openModal(
       `${chapter.title} · Complete!`,
       `<div class="story-scene-stage">
-        ${overlayHtml}
         ${storyImgHtml}
         <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p class="story-world-tag">✦ ${chapter.worldChange}</p></div></div>
-        <p class="modal-lede">${sceneText}</p>
+        <p class="modal-lede">${chapterText(chapter, path, contactId)}</p>
+        <p class="modal-lede"><strong>${chapter.unlock}</strong></p>
       </div>`,
       [{ label: 'Continue Adventure', run: () => { closeModal(); onComplete?.(); } }],
       `CHAPTER ${chapter.chapter} COMPLETE`
     );
   };
 
-  // Chapter 4: Playable Transmitter Recovery mini-console!
+  // Chapter 4: set three dials to open the locker
   if (chapter.id === 'transmitter') {
     openModal(
-      'Chapter 4: Recover the Transmitter',
+      `Chapter ${chapter.chapter}: ${chapter.title}`,
       `<div class="story-scene-stage">
-        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>Align all 3 frequency bands to unlock the Service Cabinet and recover the distress transmitter.</p></div></div>
+        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>At ${chapter.place}</p></div></div>
+        <p class="modal-lede">${chapter.opening}</p>
         <div class="transmitter-console" id="tx-console">
-          <button type="button" class="tx-band" data-band="0">Band 1 · 121.5 MHz <small>LOCK</small></button>
-          <button type="button" class="tx-band" data-band="1">Band 2 · Harbor Pulse <small>LOCK</small></button>
-          <button type="button" class="tx-band" data-band="2">Band 3 · Seal Key <small>LOCK</small></button>
+          <button type="button" class="tx-band" data-band="0">Dial 1 · Bass <small>TAP</small></button>
+          <button type="button" class="tx-band" data-band="1">Dial 2 · Middle <small>TAP</small></button>
+          <button type="button" class="tx-band" data-band="2">Dial 3 · Treble <small>TAP</small></button>
         </div>
-        <p id="tx-status" class="modal-lede">Tap all three frequency bands to unlock the transmitter, or use Ada’s passive service note below.</p>
+        <p id="tx-status" class="modal-lede" aria-live="polite">Tap all three dials to open the locker, or borrow the spare key.</p>
       </div>`,
       [
         { label: chapter.passive, className: 'quiet-button', run: () => finishChapter('passive') },
       ],
-      'PLAYABLE RECOVERY SCENE'
+      `CHAPTER ${chapter.chapter}`
     );
     let locked = 0;
     document.querySelectorAll('#tx-console .tx-band').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('locked')) return;
         btn.classList.add('locked');
-        btn.querySelector('small').textContent = 'LOCKED ✓';
+        btn.querySelector('small').textContent = 'SET ✓';
         locked++;
         playSound('chargeGain', save.settings, { charge: locked });
         const st = document.getElementById('tx-status');
-        if (st) st.textContent = locked < 3 ? `${locked}/3 bands locked…` : 'Transmitter unlocked! Recovering device…';
+        if (st) st.textContent = locked < 3 ? `${locked} of 3 dials set. Keep going!` : 'Click! The locker is opening…';
         if (locked >= 3) {
           window.setTimeout(() => finishChapter('active'), 360);
         }
@@ -329,27 +356,26 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
   // Chapter 5: Choose a Contact on the Radio Console!
   if (chapter.id === 'reply') {
     openModal(
-      'Chapter 5: Choose Your Radio Contact',
+      `Chapter ${chapter.chapter}: ${chapter.title}`,
       `<div class="story-scene-stage">
-        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>Pick who decodes the distress call on the Promenade Radio Console.</p></div></div>
-        <p class="modal-lede">Each contact decodes the signal in their own way and unlocks the sealed Observation Deck.</p>
+        <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>At ${chapter.place}</p></div></div>
+        <p class="modal-lede">${chapter.opening}</p>
       </div>`,
       [
         ...STORY_CONTACTS.map(c => ({ label: `Call ${c.name}`, run: () => finishChapter('active', c.id) })),
         { label: chapter.passive, className: 'quiet-button', run: () => finishChapter('passive', 'harbor-master') },
       ],
-      'CHAPTER 5 · RADIO REPLY'
+      `CHAPTER ${chapter.chapter}`
     );
     return;
   }
 
-  // Standard staged scene with interactive Active path + Passive/Default path + optional Spar
-  const lead = getStoryLeadProfile(chapter.npcRole ?? 'host');
+  // Standard scene: do it yourself, let your friend do it, or have a friendly spar first
   openModal(
     `Chapter ${chapter.chapter}: ${chapter.title}`,
     `<div class="story-scene-stage">
-      <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>${chapter.propLabel}</p></div></div>
-      <p class="modal-lede">${chapter.unlock}</p>
+      <div class="story-npc-card">${portrait.html}<div><strong>${chapter.npcName}</strong><p>At ${chapter.place}</p></div></div>
+      <p class="modal-lede">${chapter.opening}</p>
     </div>`,
     [
       { label: chapter.active, run: () => finishChapter('active') },
@@ -363,7 +389,7 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
         },
       },
     ],
-    `CHAPTER ${chapter.chapter} · IN-WORLD SCENE`
+    `CHAPTER ${chapter.chapter}`
   );
 }
 
@@ -372,11 +398,11 @@ export function openStagedStoryScene({ chapter, save, writeSave, openModal, clos
 // ============================================================================
 
 const WORD_PUZZLES = [
-  { id: 'ship', letters: ['S', 'H', 'I', 'P', 'S'], hint: 'A vessel that carries passengers across the harbor.', answers: ['SHIP', 'SHIPS', 'HIPS', 'HIS', 'SIP'] },
+  { id: 'ship', letters: ['S', 'H', 'I', 'P', 'S'], hint: 'A vessel that carries passengers across the harbor.', answers: ['SHIP', 'SHIPS', 'HIP', 'HIPS', 'HIS', 'HISS', 'SIP', 'SIPS', 'SIS'] },
   { id: 'tide', letters: ['T', 'I', 'D', 'E'], hint: 'The Atlantic rises and falls with it.', answers: ['TIDE', 'TIE', 'DIE', 'DIET', 'EDIT', 'TIED'] },
-  { id: 'shore', letters: ['S', 'H', 'O', 'R', 'E'], hint: 'Where the boardwalk meets the sea.', answers: ['SHORE', 'HORSE', 'SHOE', 'ROSE', 'HERO', 'SORE', 'HOSE'] },
-  { id: 'anchor', letters: ['A', 'N', 'C', 'H', 'O', 'R'], hint: 'Holds the casino ship steady at the pier.', answers: ['ANCHOR', 'ROACH', 'CHAR', 'CORN', 'HORN', 'OAR', 'ARC'] },
-  { id: 'beacon', letters: ['B', 'E', 'A', 'C', 'O', 'N'], hint: 'A guiding light for ships at night.', answers: ['BEACON', 'OCEAN', 'CANOE', 'CONE', 'BONE', 'BEAN'] },
+  { id: 'shore', letters: ['S', 'H', 'O', 'R', 'E'], hint: 'Where the boardwalk meets the sea.', answers: ['SHORE', 'HORSE', 'SHOE', 'ROSE', 'HERO', 'HERS', 'SORE', 'HOSE', 'HOES', 'ORES', 'ROES', 'HER', 'SHE', 'HOE', 'ORE', 'ROE'] },
+  { id: 'anchor', letters: ['A', 'N', 'C', 'H', 'O', 'R'], hint: 'Holds the casino ship steady at the pier.', answers: ['ANCHOR', 'RANCHO', 'RANCH', 'ROACH', 'ACORN', 'NACHO', 'ARCH', 'CHAR', 'CORN', 'HORN', 'ORCA', 'ROAN', 'ARC', 'CAN', 'CAR', 'CHA', 'CON', 'NAH', 'NOR', 'OAR', 'ORC', 'RAN'] },
+  { id: 'beacon', letters: ['B', 'E', 'A', 'C', 'O', 'N'], hint: 'A guiding light for ships at night.', answers: ['BEACON', 'OCEAN', 'CANOE', 'BACON', 'ACNE', 'AEON', 'BANE', 'BEAN', 'BONE', 'CANE', 'CONE', 'ONCE', 'ACE', 'BAN', 'BOA', 'CAB', 'CAN', 'COB', 'CON', 'ECO', 'EON', 'NAB', 'ONE'] },
 ];
 
 function awardActivity(save, writeSave, onUpdate, id, ticketReward = 1, creditReward = 25) {
@@ -397,13 +423,15 @@ function awardActivity(save, writeSave, onUpdate, id, ticketReward = 1, creditRe
   return `Solved! +${ticketReward} Spin Ticket & +${creditReward} free credits!`;
 }
 
-// 1. Boardwalk Words — Interactive clickable letter-tile board
-export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal, onComplete }) {
-  const cab = save.cabinets.tennessee ?? {};
+// Tennessee Talkin’ side story. Both Tennessee machines lead to it, and finishing it on either one counts.
+export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal, onComplete, cabinetId = 'tennessee' }) {
+  const cab = save.cabinets[cabinetId] ?? {};
   const spins = cab.storySpins ?? 0;
+  const machine = cabinetId === 'tennessee-encore' ? 'Cinderella Encore' : 'Tennessee Talkin’';
+  const finished = ['tennessee', 'tennessee-encore'].map(id => save.cabinets[id]).find(c => c?.storyComplete);
   const finish = (path, choiceId) => {
     let ok = false;
-    if (!writeSave(() => { ok = completeTennesseeStory(save, path, choiceId); }) || !ok) return;
+    if (!writeSave(() => { ok = completeTennesseeStory(save, path, choiceId, cabinetId); }) || !ok) return;
     playSound('storyAdvance', save.settings);
     const chosen = TENNESSEE_STORY_ROLE.choices.find(c => c.id === choiceId)?.result ?? TENNESSEE_STORY_ROLE.passive.result;
     openModal(
@@ -417,11 +445,15 @@ export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal
     );
   };
 
-  if (cab.storyComplete) {
+  if (finished) {
+    // Finished on the other machine: mark this one too, so its button does not stay lit. There is no second reward.
+    if (!cab.storyComplete && spins >= TENNESSEE_STORY_ROLE.objectiveSpins) {
+      writeSave(() => completeTennesseeStory(save, finished.storyPath === 'active' ? 'active' : 'passive', finished.storyChoice ?? null, cabinetId));
+    }
     openModal(
-      `${TENNESSEE_STORY_ROLE.title} · Logged`,
+      `${TENNESSEE_STORY_ROLE.title} · Complete!`,
       `<p class="modal-lede">${TENNESSEE_STORY_ROLE.worldChange}</p>`,
-      [{ label: 'Close', run: closeModal }],
+      [{ label: 'Close', run: () => { closeModal(); onComplete?.(); } }],
       'TENNESSEE TALKIN’ STORY'
     );
     return;
@@ -431,7 +463,7 @@ export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal
     const left = TENNESSEE_STORY_ROLE.objectiveSpins - spins;
     openModal(
       TENNESSEE_STORY_ROLE.title,
-      `<p class="modal-lede">${TENNESSEE_STORY_ROLE.opening}</p><p class="modal-lede"><strong>${left} more spin${left === 1 ? '' : 's'}</strong> to recover ${TENNESSEE_STORY_ROLE.guaranteedItem}.</p>`,
+      `<p class="modal-lede">A golden page from Mother Goose’s storybook has fluttered off somewhere in the casino. Spin ${machine} <strong>${left} more time${left === 1 ? '' : 's'}</strong> and it will turn up. Every spin counts, win or lose, and Free Play counts too.</p>`,
       [{ label: 'Keep Spinning', run: closeModal }],
       'TENNESSEE TALKIN’ STORY'
     );
@@ -440,7 +472,7 @@ export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal
 
   openModal(
     TENNESSEE_STORY_ROLE.title,
-    `<p class="modal-lede">You recovered the <strong>${TENNESSEE_STORY_ROLE.guaranteedItem}</strong>! Choose how to celebrate on the Promenade Stage:</p>`,
+    `<p class="modal-lede">You found the <strong>${TENNESSEE_STORY_ROLE.guaranteedItem}</strong>! How would you like to celebrate?</p>`,
     [
       ...TENNESSEE_STORY_ROLE.choices.map(c => ({ label: c.label, run: () => finish(c.path, c.id) })),
       { label: TENNESSEE_STORY_ROLE.passive.label, className: 'quiet-button', run: () => finish('passive', TENNESSEE_STORY_ROLE.passive.id) },
@@ -449,6 +481,7 @@ export function openTennesseeStoryScene({ save, writeSave, openModal, closeModal
   );
 }
 
+// 1. Boardwalk Words: tap letter tiles to spell a word
 export function openBoardwalkWords({ save, writeSave, openModal, onUpdate, index = 0 }) {
   const puzzle = WORD_PUZZLES[index % WORD_PUZZLES.length];
   let chosenIndices = [];
@@ -472,7 +505,7 @@ export function openBoardwalkWords({ save, writeSave, openModal, onUpdate, index
       { label: 'Lucky Letter Wheel', className: 'quiet-button', run: () => openLuckyLetterWheel({ save, writeSave, openModal, onUpdate }) },
       { label: 'Cargo Shuffle', className: 'quiet-button', run: () => openCargoShuffle({ save, writeSave, openModal, onUpdate }) },
     ],
-    `OPTIONAL ACTIVITY · PUZZLE ${index + 1}/${WORD_PUZZLES.length}`
+    `JUST FOR FUN · PUZZLE ${index + 1} OF ${WORD_PUZZLES.length}`
   );
 
   const tray = document.getElementById('word-tray');
@@ -508,7 +541,9 @@ export function openBoardwalkWords({ save, writeSave, openModal, onUpdate, index
   document.getElementById('word-submit')?.addEventListener('click', () => {
     const word = chosenIndices.map(i => puzzle.letters[i]).join('');
     if (!puzzle.answers.includes(word)) {
-      feedback.textContent = `"${word || '—'}" isn’t in this puzzle’s word list. Try another combination!`;
+      feedback.textContent = word.length < 3
+        ? 'Tap three letters or more, then check your word.'
+        : `“${word}” is not one of our words. Try another one!`;
       return;
     }
     const legacy = puzzle.id === 'ship' && puzzle.answers.some(w => save.activities.wordGamesCompleted.includes(`boardwalk-words-${w}`));
@@ -548,7 +583,7 @@ export function openLuckyLetterWheel({ save, writeSave, openModal, onUpdate, phr
       { label: 'Boardwalk Words', className: 'quiet-button', run: () => openBoardwalkWords({ save, writeSave, openModal, onUpdate }) },
       { label: 'Cargo Shuffle', className: 'quiet-button', run: () => openCargoShuffle({ save, writeSave, openModal, onUpdate }) },
     ],
-    'OPTIONAL ACTIVITY · LUCKY LETTER WHEEL'
+    'JUST FOR FUN · LUCKY LETTER WHEEL'
   );
 
   const board = document.getElementById('phrase-board');
@@ -568,7 +603,7 @@ export function openLuckyLetterWheel({ save, writeSave, openModal, onUpdate, phr
     const prizes = [15, 25, 40, 50];
     wheelBonus = prizes[Math.floor(Math.random() * prizes.length)];
     playSound('wheelTick', save.settings);
-    bonusTag.textContent = `Active solve bonus: +${wheelBonus} free credits!`;
+    bonusTag.textContent = `Solve it now for +${wheelBonus} extra free credits!`;
     e.target.disabled = true;
   });
 
@@ -619,7 +654,7 @@ export function openCargoShuffle({ save, writeSave, openModal, onUpdate }) {
       { label: 'Reset Puzzle', className: 'quiet-button', run: () => openCargoShuffle({ save, writeSave, openModal, onUpdate }) },
       { label: 'Boardwalk Words', className: 'quiet-button', run: () => openBoardwalkWords({ save, writeSave, openModal, onUpdate }) },
     ],
-    'OPTIONAL ACTIVITY · CARGO SHUFFLE'
+    'JUST FOR FUN · CARGO SHUFFLE'
   );
 
   const board = document.getElementById('cargo-board');

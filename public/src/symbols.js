@@ -195,14 +195,14 @@ const ROLE_PORTRAIT_SLOT = {
 // Character portrait renderer for character_anchor & story dialogue (uses staged slots.json art or customSrc with SVG fallback)
 export function renderCharacterPortraitSVG(role = 'host', artwork = null, customSrc = null) {
   const presets = {
-    host: { bg: '#223b45', ring: '#e8c47a', coat: '#a94f45', hair: '#57362b', label: 'Clara · Boardwalk Host' },
-    mission: { bg: '#162945', ring: '#7ec8ff', coat: '#2f5d96', hair: '#3b2d29', label: 'Cmdr. Vance · Flight Dir.' },
-    harbor: { bg: '#1f3640', ring: '#e6b86e', coat: '#2b5266', hair: '#6b5344', label: 'Capt. Hale · Route Keeper' },
-    tech: { bg: '#152e36', ring: '#6ef0d8', coat: '#2b6166', hair: '#2c2638', label: 'Ada · Archive Tech' },
+    host: { bg: '#223b45', ring: '#e8c47a', coat: '#a94f45', hair: '#57362b', label: 'Slick Velvet · Boardwalk MC' },
+    mission: { bg: '#162945', ring: '#7ec8ff', coat: '#2f5d96', hair: '#3b2d29', label: 'Cmdr. Vance · Mission Control' },
+    harbor: { bg: '#1f3640', ring: '#e6b86e', coat: '#2b5266', hair: '#6b5344', label: 'Captain Thunder · Commodore' },
+    tech: { bg: '#152e36', ring: '#6ef0d8', coat: '#2b6166', hair: '#2c2638', label: 'Foxy Circuit · Tape-Reel Tech' },
     sports: { bg: '#1c332b', ring: '#ffd36b', coat: '#31634a', hair: '#4a3328', label: 'Coach Ray · Booth Caller' },
-    cowboys: { bg: '#172845', ring: '#a8c8f5', coat: '#27477a', hair: '#5c4230', label: 'Tex · Radio Caller' },
-    country: { bg: '#3a1e30', ring: '#f5b878', coat: '#9c436b', hair: '#e8c77b', label: 'Jolene · Stage Host' },
-    crew: { bg: '#1d3447', ring: '#ffe082', coat: '#38637a', hair: '#453129', label: 'Elena · Chief Navigator' },
+    cowboys: { bg: '#172845', ring: '#a8c8f5', coat: '#27477a', hair: '#5c4230', label: 'DJ Smooth T · Radio King' },
+    country: { bg: '#3a1e30', ring: '#f5b878', coat: '#9c436b', hair: '#e8c77b', label: 'Jolene · Stage Radio' },
+    crew: { bg: '#1d3447', ring: '#ffe082', coat: '#38637a', hair: '#453129', label: 'Lady Starlight · Chief Navigator' },
   };
   const p = presets[role] ?? presets.host;
   const slot = ROLE_PORTRAIT_SLOT[role] ?? 'portrait.tourist';
