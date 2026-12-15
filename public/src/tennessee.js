@@ -251,6 +251,9 @@ export const TENNESSEE_BONUS_TIERS = [
   },
 ];
 
+// Golden Eggs that must show on the reels together to open the mystery, by grid.
+export const TENNESSEE_EGGS_NEEDED = { classic: 2, tower: 3, 'grand-tower': 4 };
+
 export const TENNESSEE_EGG_REWARDS = [
   { type: 'credits', amount: 75, label: '+75 Golden Egg Credits' },
   { type: 'double', amount: 40, label: '+40 Credits & 2× Next Spin' },
