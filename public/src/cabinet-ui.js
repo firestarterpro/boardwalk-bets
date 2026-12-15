@@ -484,7 +484,7 @@ export function createCabinetController({
         cell.className = classes.join(' ');
         cell.dataset.col = String(c);
         cell.dataset.row = String(r);
-        cell.innerHTML = renderSymbolHTML(symbol, { isScatter: cabinet?.scatter === symbol });
+        cell.innerHTML = renderSymbolHTML(symbol, { isScatter: cabinet?.scatter === symbol, theme: cabinet?.theme, artwork: currentArtwork });
         strip.append(cell);
       });
       colEl.append(strip);
@@ -605,7 +605,7 @@ export function createCabinetController({
         const sym = cabinet.symbols[(c * 3 + i) % cabinet.symbols.length];
         const cell = document.createElement('div');
         cell.className = 'reel-cell spin-blur-cell';
-        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym });
+        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym, theme: cabinet.theme, artwork: currentArtwork });
         cells.push(cell);
       }
       finalCol.forEach((sym, r) => {
@@ -613,7 +613,7 @@ export function createCabinetController({
         cell.className = `reel-cell final-cell${litRow === r ? ' lit-row-cell' : ''}`;
         cell.dataset.col = String(c);
         cell.dataset.row = String(r);
-        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym });
+        cell.innerHTML = renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym, theme: cabinet.theme, artwork: currentArtwork });
         cells.push(cell);
       });
 
@@ -1002,7 +1002,7 @@ export function createCabinetController({
 
     const symbolCards = cabinet.symbols.map((sym, idx) => `
       <div class="paytable-sym">
-        ${renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym })}
+        ${renderSymbolHTML(sym, { isScatter: cabinet.scatter === sym, theme: cabinet.theme, artwork: currentArtwork })}
         <strong>${getSymbolLabel(sym)}</strong>
         <small>${idx === 0 ? 'Primary · Higher weight' : cabinet.scatter === sym ? 'Pays as Scatter (3+)' : 'Standard Line Symbol'}</small>
       </div>

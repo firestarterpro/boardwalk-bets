@@ -53,8 +53,31 @@ export const SYMBOL_META = {
 
 // Generic fallback SVG badge for expansion symbols so every single symbol in all 20 cabinets
 // renders inside a crisp, framed casino medallion with consistent contrast and legibility.
+const EXTRA_SYMBOL_META = {
+  '🚩': { slug: 'flag', name: 'Signal Flag' },
+  '⛵': { slug: 'boat', name: 'Clipper Boat' },
+  '🧭': { slug: 'compass', name: 'Brass Compass' },
+  '🌊': { slug: 'waves', name: 'Harbor Waves' },
+  '🪢': { slug: 'knot', name: 'Maritime Knot' },
+  '⚓': { slug: 'anchor', name: 'Harbor Anchor' },
+  '🗼': { slug: 'beacon', name: 'Pier Beacon' },
+  '🐚': { slug: 'shell', name: 'Boardwalk Shell' },
+  '⭐': { slug: 'star', name: 'Harbor Star' },
+  '✦': { slug: 'wild', name: 'Wild' },
+};
+
+function resolveThemeSymbolSrc(symbol, theme, artwork) {
+  if (!theme || !artwork) return null;
+  const slug = EXTRA_SYMBOL_META[symbol]?.slug ?? SYMBOL_META[symbol]?.short?.toLowerCase();
+  if (!slug) return null;
+  const slot = artwork[`theme.${theme}.sym.${slug}`];
+  return slot?.src?.startsWith('/assets/') ? slot.src : null;
+}
+
 export function renderSymbolHTML(symbol, opts = {}) {
   const meta = SYMBOL_META[symbol];
+  const extra = EXTRA_SYMBOL_META[symbol];
+  const label = meta?.name ?? extra?.name ?? symbol;
   const isWild = symbol === WILD_SYMBOL || meta?.isWild;
   const isScatter = Boolean(opts.isScatter);
   const isTransform = Boolean(meta?.isTransform);
@@ -65,16 +88,21 @@ export function renderSymbolHTML(symbol, opts = {}) {
     : isEgg ? '<span class="sym-tag sym-tag-egg">MYSTERY</span>'
     : '';
 
-  if (meta?.imageSrc) {
-    return `<div class="sym-token sym-token-art${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta.bg};--sym-border:${meta.border};--sym-color:${meta.color}" data-symbol="${symbol}" title="${meta.name}" aria-label="${meta.name}">
-      <img class="sym-img" src="${meta.imageSrc}" alt="${meta.name}" loading="eager" onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden')">
-      <svg class="sym-svg hidden" viewBox="0 0 64 64" aria-hidden="true">${meta.svg}</svg>
+  const stagedImg = resolveThemeSymbolSrc(symbol, opts.theme, opts.artwork) ?? meta?.imageSrc;
+
+  if (stagedImg) {
+    const fallbackSvg = meta?.svg
+      ? `<svg class="sym-svg hidden" viewBox="0 0 64 64" aria-hidden="true">${meta.svg}</svg>`
+      : `<span class="sym-glyph hidden" aria-hidden="true">${symbol}</span>`;
+    return `<div class="sym-token sym-token-art${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta?.bg ?? '#182436'};--sym-border:${meta?.border ?? '#d7b778'};--sym-color:${meta?.color ?? '#ffe8a3'}" data-symbol="${symbol}" title="${label}" aria-label="${label}">
+      <img class="sym-img" src="${stagedImg}" alt="${label}" loading="eager" onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden')">
+      ${fallbackSvg}
       ${badge}
     </div>`;
   }
 
   if (meta) {
-    return `<div class="sym-token${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta.bg};--sym-border:${meta.border};--sym-color:${meta.color}" data-symbol="${symbol}" title="${meta.name}">
+    return `<div class="sym-token${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:${meta.bg};--sym-border:${meta.border};--sym-color:${meta.color}" data-symbol="${symbol}" title="${label}">
       <svg class="sym-svg" viewBox="0 0 64 64" aria-hidden="true">${meta.svg}</svg>
       ${badge}
     </div>`;
@@ -82,14 +110,14 @@ export function renderSymbolHTML(symbol, opts = {}) {
 
   // Polished themed medallion for expansion symbols
   const hue = (Array.from(symbol).reduce((acc, ch) => acc + ch.codePointAt(0), 0) * 37) % 360;
-  return `<div class="sym-token sym-token-medallion${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:hsl(${hue} 34% 20%);--sym-border:hsl(${hue} 62% 64%);--sym-color:hsl(${hue} 80% 88%)" data-symbol="${symbol}">
+  return `<div class="sym-token sym-token-medallion${isWild ? ' is-wild' : ''}${isScatter ? ' is-scatter' : ''}" style="--sym-bg:hsl(${hue} 34% 20%);--sym-border:hsl(${hue} 62% 64%);--sym-color:hsl(${hue} 80% 88%)" data-symbol="${symbol}" title="${label}">
     <span class="sym-glyph" aria-hidden="true">${symbol}</span>
     ${badge}
   </div>`;
 }
 
 export function getSymbolLabel(symbol) {
-  return SYMBOL_META[symbol]?.name ?? symbol;
+  return SYMBOL_META[symbol]?.name ?? EXTRA_SYMBOL_META[symbol]?.name ?? symbol;
 }
 
 const ROLE_PORTRAIT_SLOT = {
