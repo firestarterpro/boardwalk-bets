@@ -7,6 +7,9 @@
   <meta name="description" content="Boardwalk Dynamite — The Case of the Stolen Groove.">
   <title>Boardwalk Dynamite</title>
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="app-loading">
@@ -15,7 +18,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <a class="brand" href="#world" aria-label="Boardwalk Dynamite home"><span class="brand-mark">D</span><span>BOARDWALK <b>DYNAMITE</b></span></a>
-        <button id="menu-open" class="menu-prominent-btn" type="button">☰ Main Menu</button>
+        <button id="menu-open" class="menu-prominent-btn" type="button">☰ <span>Main </span>Menu</button>
       </div>
       <div class="wallet" aria-live="polite">
         <span>Bread</span><strong id="credits">0</strong>
@@ -27,7 +30,7 @@
       <div class="top-actions">
         <button id="save-export" class="quiet-button" type="button">Save</button>
         <label class="quiet-button import-button">Load<input id="save-import" type="file" accept="application/json,.json"></label>
-        <button id="dev-toggle" class="quiet-button" type="button" title="Developer / Testing Harness (Shift+D)">Dev</button>
+        <button id="dev-toggle" class="quiet-button hidden" type="button" title="Developer / Testing Harness (Shift+D)">Dev</button>
         <button id="settings" class="icon-button" type="button" aria-label="Settings">⚙</button>
       </div>
     </header>
@@ -60,15 +63,15 @@
 
     <section id="cabinet-screen" class="cabinet-screen hidden" aria-label="Slot cabinet" data-phase="idle">
       <div class="cabinet-top">
-        <button type="button" id="leave-cabinet" class="back-button">← <span>Hit the Floor (Esc)</span></button>
+        <button type="button" id="leave-cabinet" class="back-button" aria-label="Back to the casino floor">← <span class="back-long">Hit the Floor <kbd>(Esc)</kbd></span><span class="back-short" aria-hidden="true">Back</span></button>
         <div class="cabinet-top-center">
           <span class="round-label" id="round-label">FREE PLAY · EASY WIN</span>
           <span class="phase-pill" id="phase-indicator" data-phase="idle">Ready</span>
         </div>
         <div class="grid-pills" id="grid-pills" role="group" aria-label="Reel grid size">
-          <button type="button" class="grid-pill active" data-grid="classic" aria-pressed="true">3×3 Classic</button>
-          <button type="button" class="grid-pill" data-grid="tower" aria-pressed="false">3×5 Tower</button>
-          <button type="button" class="grid-pill" data-grid="grand-tower" aria-pressed="false">5×5 Grand</button>
+          <button type="button" class="grid-pill active" data-grid="classic" aria-pressed="true">3×3 <span>Classic</span></button>
+          <button type="button" class="grid-pill" data-grid="tower" aria-pressed="false">3×5 <span>Tower</span></button>
+          <button type="button" class="grid-pill" data-grid="grand-tower" aria-pressed="false">5×5 <span>Grand</span></button>
         </div>
         <select id="grid-select" class="sr-only" aria-label="Grid selector">
           <option value="classic">3 × 3 Classic</option>
@@ -90,7 +93,7 @@
           <img id="cabinet-topper" class="cabinet-topper hidden" alt="">
           <p class="eyebrow" id="cabinet-kicker">NASA · ORBITAL TELEMETRY</p>
           <h1 id="cabinet-title">Mission Control</h1>
-          <p id="cabinet-subtitle">Animated telemetry cascades, lunar scatters, and stretched wild columns.</p>
+          <p id="cabinet-subtitle" class="cabinet-subtitle">Animated telemetry cascades, lunar scatters, and stretched wild columns.</p>
         </header>
 
         <div class="cabinet-main-stage">
@@ -122,7 +125,7 @@
             </div>
             <button type="button" id="spin" class="spin-button">SPIN <span>↻</span></button>
             <div class="cabinet-balance">
-              <span>YOUR CREDITS</span>
+              <span><b class="wide-word">YOUR </b>CREDITS</span>
               <strong id="cabinet-credits">0</strong>
             </div>
           </div>
@@ -152,7 +155,7 @@
         <div id="bonus-overlay" class="bonus-overlay hidden" data-anchor="bonus_overlay" role="region" aria-label="Interactive bonus feature"></div>
       </div>
 
-      <p class="cabinet-disclaimer">Just for fun · No purchases · No cash value · Placeholders labeled for replaceable art pipeline</p>
+      <p class="cabinet-disclaimer">Just for fun · No purchases · No cash value</p>
     </section>
 
     <section id="main-menu" class="main-menu hidden" aria-label="Main Menu">
@@ -163,8 +166,9 @@
         <p class="main-menu-sub">The Case of the Stolen Groove — a funky 1970s casino &amp; boardwalk picture made for Mom.</p>
         <div id="mm-status" class="mm-status"></div>
         <div class="main-menu-actions">
-          <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’</button>
-          <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)</button>
+          <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’<small class="mm-plain">Continue</small></button>
+          <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)<small class="mm-plain">Start a new game</small></button>
+          <button type="button" id="mm-restore" class="quiet-button hidden">Bring Back My Last Adventure</button>
           <button type="button" id="mm-character" class="quiet-button">Pick Your Star</button>
           <button type="button" id="mm-settings" class="quiet-button">Settings &amp; Groove Mode</button>
           <button type="button" id="mm-export" class="quiet-button">Save / Export File</button>
@@ -172,6 +176,7 @@
           <button type="button" id="mm-install" class="bonus-button hidden">📲 Install Fullscreen App</button>
           <button type="button" id="mm-about" class="quiet-button">About / Credits</button>
         </div>
+        <p id="mm-offline" class="mm-offline" aria-live="polite"></p>
       </div>
     </section>
 
@@ -211,10 +216,20 @@
 
     <section id="brawl-overlay" class="brawl-overlay hidden" aria-modal="true" role="dialog" aria-label="Live Funk Brawl"></section>
 
+    <section id="welcome-card" class="welcome-card hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card-inner">
+        <p class="eyebrow"></p>
+        <h2 id="welcome-title"></h2>
+        <div class="welcome-text"></div>
+        <p class="welcome-sign"></p>
+        <button type="button" id="welcome-go" class="spin-button"></button>
+      </div>
+    </section>
+
     <section id="modal-layer" class="modal-layer hidden" aria-modal="true" role="dialog" aria-labelledby="modal-title">
       <article class="modal-card">
         <button type="button" id="modal-close" class="modal-close" aria-label="Close">×</button>
-        <p class="eyebrow" id="modal-kicker">BOARDWALK BETS</p>
+        <p class="eyebrow" id="modal-kicker">BOARDWALK DYNAMITE</p>
         <h2 id="modal-title"></h2>
         <div id="modal-content"></div>
         <div id="modal-actions" class="modal-actions"></div>
