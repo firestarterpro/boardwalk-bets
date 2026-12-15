@@ -1,5 +1,5 @@
 import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from './content.js';
-import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextStory, simulate } from './game.js';
+import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextBonusTier, nextStory, simulate } from './game.js';
 import { getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
 import { getStoryLeadProfile } from './npcs.js';
 import { DEFAULT_PROGRESSIVES } from './storage.js';
@@ -70,6 +70,10 @@ export function createCabinetController({
 
   function getPhase() {
     return phase;
+  }
+
+  function currentGridId(save, id = activeCabinetId) {
+    return save.cabinets[id]?.grid ?? CABINETS[id]?.defaultGrid ?? 'classic';
   }
 
   function showFloatFeedback(text, kind = 'credits') {
@@ -147,7 +151,7 @@ export function createCabinetController({
         topperCenter.append(metaStrip);
       }
       metaStrip.innerHTML = `
-        <span class="meta-pill meta-subtype">${sub.short}</span>
+        <span class="meta-pill meta-subtype">${sub.short.replace(/^Subtype \d+ · /, '')}</span>
         <span class="meta-pill meta-diff" title="Difficulty ${diff}/5">${'★'.repeat(diff)}${'☆'.repeat(5 - diff)}</span>
         <span class="meta-pill meta-aff aff-${aff.tier}">${aff.label}</span>
       `;
@@ -159,26 +163,7 @@ export function createCabinetController({
       }
     }
 
-    const reelStage = $('reel-window')?.parentElement;
-    if (reelStage) {
-      let progBar = reelStage.querySelector('.progressive-meter-bar');
-      if (cabinet.subtype === 3) {
-        const save = getSave();
-        const pool = save?.progressives ?? DEFAULT_PROGRESSIVES;
-        if (!progBar) {
-          progBar = document.createElement('div');
-          progBar.className = 'progressive-meter-bar';
-          reelStage.prepend(progBar);
-        }
-        progBar.innerHTML = `
-          <div class="prog-tier"><span>MINOR</span><strong>${(pool.minor ?? 500).toLocaleString()}</strong></div>
-          <div class="prog-tier prog-major"><span>MAJOR</span><strong>${(pool.major ?? 2500).toLocaleString()}</strong></div>
-          <div class="prog-tier prog-grand"><span>GRAND</span><strong>${(pool.grand ?? 10000).toLocaleString()}</strong></div>
-        `;
-      } else if (progBar) {
-        progBar.remove();
-      }
-    }
+    renderProgressiveMeters(cabinet);
 
     if (topperCenter) {
       let crest = topperCenter.querySelector('.tt-feature-crest');
@@ -235,14 +220,35 @@ export function createCabinetController({
     }
   }
 
+  // Jackpot meters above the reels: redrawn when a spin is committed and again when it settles
+  function renderProgressiveMeters(cabinet = CABINETS[activeCabinetId]) {
+    const reelStage = $('reel-window')?.parentElement;
+    if (!reelStage || !cabinet) return;
+    let progBar = reelStage.querySelector('.progressive-meter-bar');
+    if (cabinet.subtype !== 3) {
+      progBar?.remove();
+      return;
+    }
+    const pool = getSave()?.progressives ?? DEFAULT_PROGRESSIVES;
+    if (!progBar) {
+      progBar = document.createElement('div');
+      progBar.className = 'progressive-meter-bar';
+      reelStage.prepend(progBar);
+    }
+    progBar.innerHTML = `
+      <div class="prog-tier"><span>MINOR</span><strong>${(pool.minor ?? 500).toLocaleString()}</strong></div>
+      <div class="prog-tier prog-major"><span>MAJOR</span><strong>${(pool.major ?? 2500).toLocaleString()}</strong></div>
+      <div class="prog-tier prog-grand"><span>GRAND</span><strong>${(pool.grand ?? 10000).toLocaleString()}</strong></div>
+    `;
+  }
+
   function setCharacterLine(text) {
     const el = $('character-line');
     if (el) el.textContent = text;
   }
 
   function renderGridSwitcher(save, locked) {
-    const cabinet = CABINETS[activeCabinetId];
-    const currentGrid = save.cabinets[activeCabinetId]?.grid ?? cabinet?.defaultGrid ?? 'classic';
+    const currentGrid = currentGridId(save);
     const wrap = $('grid-pills');
     if (!wrap) return;
     wrap.querySelectorAll('button[data-grid]').forEach((btn) => {
@@ -290,13 +296,13 @@ export function createCabinetController({
           <span class="story-badge${done ? ' done' : ready ? ' ready' : ''}">TENNESSEE STORY · ${done ? 'MARQUEE LIT' : TENNESSEE_STORY_ROLE.guaranteedItem.toUpperCase()}</span>
           <div class="story-bar-wrap">
             <div class="story-bar-track"><div class="story-bar-fill" style="width:${pct}%"></div></div>
-            <span class="story-panel-text">${done ? 'Promenade Stage Marquee lit! Cabinet remains replayable.' : ready ? 'Storybook Page recovered! Open scene now.' : `${spins}/${TENNESSEE_STORY_ROLE.objectiveSpins} spins to recover ${TENNESSEE_STORY_ROLE.guaranteedItem} (misses count)`}</span>
+            <span class="story-panel-text">${done ? 'Promenade Stage Marquee lit! Cabinet remains replayable.' : ready ? 'Storybook Page recovered! Open scene now.' : `${spins}/${TENNESSEE_STORY_ROLE.objectiveSpins} spins to recover ${TENNESSEE_STORY_ROLE.guaranteedItem}<span class="misses-note"> (misses count)</span>`}</span>
           </div>
           ${ready ? '<button type="button" class="bonus-button story-jump-btn">Open Story Scene</button>' : ''}
         </div>
       `;
       const jump = panel.querySelector('.story-jump-btn');
-      if (jump) jump.addEventListener('click', () => onOpenTennesseeStory?.());
+      if (jump) jump.addEventListener('click', () => onOpenTennesseeStory?.(activeCabinetId));
       return;
     }
     const chapter = nextStory(save);
@@ -339,11 +345,11 @@ export function createCabinetController({
       'preview-pattern': 'Super Spin · Diagonal+V Pattern',
       'expanded-wild': 'Super Spin · Expanded Wild',
     };
-    btn.textContent = `${modeNames[mode] ?? 'Super Spin'} (1 🎟)`;
+    btn.innerHTML = `Super Spin<span class="super-mode">${(modeNames[mode] ?? '').slice('Super Spin'.length)}</span> (1 🎟)`;
     btn.disabled = !save.tickets || locked;
 
     if (picker) {
-      if (mode === 'chosen-symbol') {
+      if (mode === 'chosen-symbol' && save.tickets > 0) {
         selectedSuperSymbol = cabinet.symbols.includes(selectedSuperSymbol) ? selectedSuperSymbol : cabinet.symbols[0];
         picker.classList.remove('hidden');
         picker.innerHTML = `<span class="super-pick-label">Boost:</span>` + cabinet.symbols.map((sym) =>
@@ -368,15 +374,17 @@ export function createCabinetController({
     const cabinet = CABINETS[activeCabinetId];
     const tier = bonus.tier;
     const bonusTiers = getBonusTiers(activeCabinetId);
-    const nextTier = bonusTiers?.[tier];
+    const nextTierNumber = nextBonusTier(bonus);
+    const nextTier = bonusTiers?.[nextTierNumber - 1];
     const modifier = save.cabinets[activeCabinetId]?.modifier;
     const isLocked = Boolean(save.pendingRound || phase === 'spinning' || phase === 'stopping' || phase === 'cascading');
 
     const pipsEl = $('bonus-pips');
     if (pipsEl) {
-      pipsEl.innerHTML = Array.from({ length: 5 }, (_, index) =>
-        `<i class="bonus-pip${index < tier ? ' earned' : ''}${index === tier && tier < 5 ? ' next' : ''}" title="Tier ${index + 1}">${index < tier ? '✦' : index + 1}</i>`
-      ).join('');
+      pipsEl.innerHTML = Array.from({ length: 5 }, (_, index) => {
+        const isNext = index + 1 === nextTierNumber;
+        return `<i class="bonus-pip${index < tier ? ' earned' : ''}${isNext ? ' next' : ''}" title="Tier ${index + 1}">${index < tier && !isNext ? '✦' : index + 1}</i>`;
+      }).join('');
       pipsEl.classList.toggle('hidden', !bonusTiers);
     }
 
@@ -384,12 +392,13 @@ export function createCabinetController({
     if (chargeFill) {
       const pct = bonusTiers ? Math.min(100, (bonus.charge / 4) * 100) : 0;
       chargeFill.style.width = `${pct}%`;
+      chargeFill.parentElement.classList.toggle('hidden', !bonusTiers);
     }
 
     const streakBadge = $('streak-badge');
     if (streakBadge) {
       if (bonus.streak > 0) {
-        streakBadge.textContent = `🔥 Streak ${bonus.streak} (+${Math.min(bonus.streak, 4) * 15} cr bonus)`;
+        streakBadge.innerHTML = `🔥 <span class="streak-word">Streak </span>${bonus.streak}${bonusTiers ? `<span class="streak-more"> (+${Math.min(bonus.streak, 4) * 15} cr bonus)</span>` : ''}`;
         streakBadge.classList.remove('hidden');
       } else {
         streakBadge.classList.add('hidden');
@@ -402,12 +411,12 @@ export function createCabinetController({
         caption.textContent = `★ Tier ${bonus.pendingPrize.tier}: ${bonus.pendingPrize.title} READY!`;
       } else if (modifier) {
         caption.textContent = `Active boost: ${BONUS_EFFECTS[modifier]}`;
+      } else if (bonusTiers && tier >= 5) {
+        caption.textContent = `All 5 cleared! Next round: Tier ${nextTierNumber} · ${bonus.charge}/4 charged`;
       } else if (nextTier) {
-        caption.textContent = `${nextTier.title ?? nextTier[0]} · ${bonus.charge}/4 charge`;
-      } else if (bonusTiers) {
-        caption.textContent = 'All 5 bonus tiers completed · Replayable!';
+        caption.textContent = `Next bonus: ${nextTier.title ?? nextTier[0]} · ${bonus.charge}/4 charged`;
       } else {
-        caption.textContent = cabinet.promise ?? 'Expansion cabinet · Free Play available';
+        caption.textContent = cabinet.promise ?? cabinet.subtitle;
       }
     }
 
@@ -438,16 +447,29 @@ export function createCabinetController({
     renderStoryPanel(save);
   }
 
+  // Symbols are sized to the reel window the layout actually gave us, so every grid fits every screen
   function syncReelTileMetrics(rw, cols, rows) {
-    const isMobile = window.innerWidth <= 700;
-    const boxW = isMobile ? Math.min(window.innerWidth - 36, 420) : 640;
-    const boxH = isMobile ? 250 : 340;
-    const gap = isMobile ? 6 : 10;
-    const tile = Math.max(40, Math.floor(Math.min((boxW - gap * (cols - 1)) / cols, (boxH - gap * (rows - 1)) / rows)));
+    const style = window.getComputedStyle(rw);
+    const inner = (size, ...edges) => size - edges.reduce((sum, edge) => sum + (parseFloat(style[edge]) || 0), 0);
+    const boxW = rw.clientWidth ? inner(rw.clientWidth, 'paddingLeft', 'paddingRight') : 640;
+    const boxH = rw.clientHeight ? inner(rw.clientHeight, 'paddingTop', 'paddingBottom') : 340;
+    const gap = Math.min(boxW, boxH) < 280 ? 4 : Math.min(boxW, boxH) < 340 ? 6 : 10;
+    const fit = Math.floor(Math.min((boxW - gap * (cols - 1)) / cols, (boxH - gap * (rows - 1)) / rows));
+    const tile = Math.max(24, Math.min(150, fit));
     rw.style.setProperty('--columns', cols);
     rw.style.setProperty('--rows', rows);
     rw.style.setProperty('--tile-size', `${tile}px`);
     rw.style.setProperty('--tile-gap', `${gap}px`);
+  }
+
+  // Turning the tablet, or the browser bar sliding away, changes the reel window
+  const reelWindow = $('reel-window');
+  if (reelWindow && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      const cols = Number(reelWindow.style.getPropertyValue('--columns'));
+      const rows = Number(reelWindow.style.getPropertyValue('--rows'));
+      if (activeCabinetId && cols && rows && reelWindow.clientHeight) syncReelTileMetrics(reelWindow, cols, rows);
+    }).observe(reelWindow);
   }
 
   function renderBoard(reels, options = {}) {
@@ -550,18 +572,19 @@ export function createCabinetController({
     if (!cascadePhase && round.heroBonusAward > 0) {
       chips.push(`<span class="win-chip chip-hero">${round.heroAffinity?.label ?? '★ Hero Bonus'} <strong>+${round.heroBonusAward}</strong></span>`);
     }
-    if (!cascadePhase && round.progressiveHit?.amount > 0) {
-      chips.push(`<span class="win-chip chip-prog">🏆 ${round.progressiveHit.label} <strong>+${round.progressiveHit.amount.toLocaleString()}</strong></span>`);
+    if (round.progressiveHit?.amount > 0) {
+      chips.unshift(`<span class="win-chip chip-prog">🏆 ${jackpotName(round)} <strong>+${round.progressiveHit.amount.toLocaleString()}</strong></span>`);
     }
 
     el.innerHTML = chips.join('');
+    el.scrollLeft = 0;
     el.classList.toggle('hidden', chips.length === 0);
   }
 
   function renderIdleReels(save) {
     if (!activeCabinetId) return;
     const cabinet = CABINETS[activeCabinetId];
-    const grid = GRIDS[save.cabinets[activeCabinetId]?.grid ?? cabinet?.defaultGrid ?? 'classic'];
+    const grid = GRIDS[currentGridId(save)];
     const idleReels = Array.from({ length: grid.columns }, (_, c) =>
       Array.from({ length: grid.rows }, (_, r) => cabinet.symbols[(c + r) % cabinet.symbols.length])
     );
@@ -655,7 +678,8 @@ export function createCabinetController({
     $('win-breakdown')?.classList.add('hidden');
     setPhase('spinning');
     renderBonusTrack(save);
-    showWinMessage(recovering ? 'Restoring your committed spin…' : 'Reels spinning — good luck!');
+    renderProgressiveMeters();
+    showWinMessage(recovering ? 'Picking up your saved spin…' : 'Reels spinning, good luck!');
     setCharacterLine(
       CABINETS[round.cabinetId]?.isTennesseeTheme
         ? pickTennesseeLine('spinStart', round.sequence)
@@ -759,6 +783,9 @@ export function createCabinetController({
 
   function completeFinalizeDisplay(round, myToken, reduced) {
     const save = getSave();
+    const jackpot = round.progressiveHit?.amount ?? 0;
+    const totalWin = round.baseAward + jackpot;
+    renderProgressiveMeters();
     renderBoard(round.reels, {
       litRow: round.litRow,
       winningLines: round.winningLines,
@@ -773,24 +800,26 @@ export function createCabinetController({
     if (round.butterflyTransform) {
       showFloatFeedback(`🦋 ${round.butterflyTransform.targets.length}× Upgraded!`, 'charge');
     }
-    if (round.chargeAfter > round.chargeBefore) {
+    if (round.chargeAfter > round.chargeBefore && getBonusTiers(round.cabinetId)) {
       showFloatFeedback(`Charge ${round.chargeAfter}/4`, 'charge');
       playSound('chargeGain', save.settings, { charge: round.chargeAfter });
     }
-    if (round.baseAward > 0) {
-      showFloatFeedback(`+${round.baseAward.toLocaleString()} Credits`, 'credits');
+    if (totalWin > 0) {
+      showFloatFeedback(`+${totalWin.toLocaleString()} Credits`, 'credits');
       if (round.streakAfter > 1) showFloatFeedback(`Streak ×${round.streakAfter}!`, 'streak');
-      playSound(round.baseAward >= 60 ? 'winBig' : 'winSmall', save.settings);
+      playSound(totalWin >= 60 ? 'winBig' : 'winSmall', save.settings);
       if (round.scatterAward > 0) playSound('scatterHit', save.settings);
     }
 
     const initialSummary = buildWinSummary(round, false);
-    showWinMessage(initialSummary, round.baseAward ? 'positive' : 'soft');
+    showWinMessage(initialSummary, jackpot ? 'feature' : totalWin ? 'positive' : 'soft');
     if (CABINETS[round.cabinetId]?.isTennesseeTheme) {
-      const trigger = round.baseAward >= 100 ? 'largeWin' : round.baseAward >= 35 ? 'mediumWin' : round.baseAward > 0 ? 'smallWin' : 'loss';
+      const trigger = totalWin >= 100 ? 'largeWin' : totalWin >= 35 ? 'mediumWin' : totalWin > 0 ? 'smallWin' : 'loss';
       setCharacterLine(pickTennesseeLine(trigger, round.sequence));
     } else {
-      setCharacterLine(round.baseAward ? `Nice hit! ${initialSummary}` : 'Every spin moves your story forward!');
+      setCharacterLine(jackpot
+        ? `You hit the ${jackpotName(round)}! That is ${jackpot.toLocaleString()} Bread, all yours!`
+        : totalWin ? `Nice hit! ${initialSummary}` : 'Every spin moves your story forward!');
     }
     onUpdateWallet();
 
@@ -816,10 +845,11 @@ export function createCabinetController({
             dropping: true,
           });
           renderWinBreakdown(round, true);
+          const jackpotLead = jackpot ? `${jackpotName(round)}! +${jackpot.toLocaleString()} · ` : '';
           const cascadeMsg = round.cascade.amount > 0
-            ? `2× Cascade Hit! +${round.cascade.amount.toLocaleString()} cr · Total ${round.baseAward.toLocaleString()} credits`
-            : `Cascade dropped! Total win: ${round.baseAward.toLocaleString()} credits`;
-          showWinMessage(cascadeMsg, 'positive');
+            ? `${jackpotLead}2× Cascade Hit! +${round.cascade.amount.toLocaleString()} cr · Total ${totalWin.toLocaleString()} credits`
+            : `${jackpotLead}Cascade dropped! Total win: ${totalWin.toLocaleString()} credits`;
+          showWinMessage(cascadeMsg, jackpot ? 'feature' : 'positive');
           if (round.cascade.amount > 0) {
             playSound('winBig', getSave().settings);
           }
@@ -933,8 +963,13 @@ export function createCabinetController({
     skipBtn.addEventListener('click', settleEgg);
   }
 
+  function jackpotName(round) {
+    return `${String(round.progressiveHit.tier ?? '').toUpperCase()} JACKPOT`.trim();
+  }
+
   function buildWinSummary(round, includeCascade = true) {
-    if (!round.baseAward) return 'Stay cool, baby—every spin moves the picture forward! (+1 Story)';
+    const jackpotLead = round.progressiveHit?.amount > 0 ? `${jackpotName(round)}! +${round.progressiveHit.amount.toLocaleString()} Bread` : '';
+    if (!round.baseAward) return jackpotLead || 'Stay cool, baby—every spin moves the picture forward! (+1 Story)';
     const parts = [];
     const lineCount = round.winningLines.length + (includeCascade ? (round.cascade?.winningLines.length ?? 0) : 0);
     if (lineCount) parts.push(`${lineCount} line${lineCount === 1 ? '' : 's'}`);
@@ -942,6 +977,7 @@ export function createCabinetController({
     if (round.fullLineAward) parts.push(`full line +${round.fullLineAward}`);
     if (includeCascade && round.cascade?.amount) parts.push(`cascade +${round.cascade.amount}`);
     const hype = round.baseAward >= 80 ? 'DYN-O-MITE!' : 'SOLID!';
+    if (jackpotLead) return `${jackpotLead} · plus ${round.baseAward.toLocaleString()} Bread${lineCount ? ` on ${lineCount} line${lineCount === 1 ? '' : 's'}` : ''}`;
     return `${hype} ${round.baseAward.toLocaleString()} Bread · ${parts.join(' · ')}`;
   }
 
@@ -955,7 +991,7 @@ export function createCabinetController({
       overlayEl: $('bonus-overlay'),
       cabinet: CABINETS[activeCabinetId],
       prize,
-      gridId: save.cabinets[activeCabinetId]?.grid ?? 'classic',
+      gridId: currentGridId(save),
       settings: save.settings,
       artwork: currentArtwork,
       onSettle: (choiceIndex, extra) => {
@@ -986,9 +1022,9 @@ export function createCabinetController({
     const save = getSave();
     const cabinet = CABINETS[activeCabinetId];
     if (!cabinet) return;
-    const gridId = save.cabinets[activeCabinetId]?.grid ?? 'classic';
+    const gridId = currentGridId(save);
     const grid = GRIDS[gridId];
-    const stats = simulate(activeCabinetId, 20_000, 10, save.settings.matchProfile, save.settings.creditRisk, gridId);
+    const stats = simulate(activeCabinetId, 4_000, 10, save.settings.matchProfile, save.settings.creditRisk, gridId);
     const tiers = getBonusTiers(activeCabinetId);
 
     const activePatterns = ['Horizontal triples (left-to-right)'];
@@ -1056,7 +1092,11 @@ export function createCabinetController({
       activeCabinetId = id;
       selectedSuperSymbol = CABINETS[id]?.symbols?.[0] ?? null;
       const cabinet = CABINETS[id];
-      $('cabinet-title').textContent = cabinet.title;
+      document.body.classList.add('in-cabinet');
+      // 'Tennessee Talkin’: Cinderella Encore' shows only its second half on the smallest screens
+      const [lead, ...rest] = cabinet.title.split(': ');
+      if (rest.length) $('cabinet-title').innerHTML = `<span class="title-lead">${lead}: </span>${rest.join(': ')}`;
+      else $('cabinet-title').textContent = cabinet.title;
       $('cabinet-kicker').textContent = cabinet.kicker;
       $('cabinet-subtitle').textContent = cabinet.subtitle;
       $('bonus-overlay')?.classList.add('hidden');
@@ -1073,7 +1113,7 @@ export function createCabinetController({
         renderBonusTrack(save);
       } else {
         setPhase('idle');
-        showWinMessage('Press Spin or Space/Enter to play!', 'soft');
+        showWinMessage(window.matchMedia('(pointer: coarse)').matches ? 'Tap Spin to play!' : 'Press Spin or Space/Enter to play!', 'soft');
         renderBonusTrack(save);
       }
     },
@@ -1089,6 +1129,7 @@ export function createCabinetController({
       clearTimers();
       spinToken++;
       activeCabinetId = null;
+      document.body.classList.remove('in-cabinet');
       setPhase('idle');
       $('bonus-overlay')?.classList.add('hidden');
     },

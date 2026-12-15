@@ -17,6 +17,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
   const overlay = document.getElementById('brawl-overlay');
   if (!overlay) return;
 
+  const touch = window.matchMedia('(pointer: coarse)').matches;
   const hero = getPlayableHero(save.settings?.avatarIndex ?? 0);
   const perkId = hero.brawlPerk?.id ?? 'combo';
   const oppMaxHp = opponent.hp ?? 40;
@@ -50,9 +51,10 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
           <h2 class="brawl-title">${hero.name} vs. ${opponent.name}</h2>
           <small class="brawl-sub">${opponent.role} · KO Reward: +${winBread} Bread, +1 🎟 &amp; 🔥 Hot Hands</small>
         </div>
-        <button type="button" class="quiet-button" id="brawl-retreat">✌️ Slide Out Smooth (Esc)</button>
+        <button type="button" class="quiet-button" id="brawl-retreat">✌️ Slide Out Smooth <kbd>(Esc)</kbd></button>
       </div>
 
+      <div class="brawl-telegraph hidden" id="brawl-telegraph">⚠️ INCOMING: ${opponent.signatureMove ?? 'Big Swing'}!</div>
       <div class="brawl-arena" id="brawl-arena">
         <div class="brawl-fighter" id="brawl-player-box">
           <div class="brawl-hp-wrap">
@@ -65,7 +67,6 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
         </div>
 
         <div class="brawl-center-fx" id="brawl-fx">
-          <div class="brawl-telegraph hidden" id="brawl-telegraph">⚠️ INCOMING: ${opponent.signatureMove ?? 'Big Swing'}!</div>
           <div class="brawl-floats" id="brawl-floats"></div>
         </div>
 
@@ -91,7 +92,9 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
         <button type="button" class="bonus-button brawl-btn-block" id="brawl-block">🕶️ STAY SLICK <kbd>Shift</kbd></button>
         <button type="button" class="bonus-button brawl-btn-finisher" id="brawl-finisher" disabled>💥 DYN-O-MITE UPPERCUT! <kbd>F</kbd></button>
       </div>
-      <p class="brawl-status" id="brawl-status" aria-live="polite">Tap ${opponent.name} or press Space to throw hands! Press Shift when they wind up!</p>
+      <p class="brawl-status" id="brawl-status" aria-live="polite">${touch
+        ? `Tap ${opponent.name} to throw hands! Tap STAY SLICK when they wind up!`
+        : `Tap ${opponent.name} or press Space to throw hands! Press Shift when they wind up!`}</p>
     </div>
   `;
   overlay.classList.remove('hidden');
@@ -237,7 +240,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       aiTimer = 820;
       telegraphEl.classList.remove('hidden');
       oppBox.classList.add('winding-up');
-      statusEl.textContent = `⚠️ ${opponent.name} winds up ${opponent.signatureMove ?? 'a haymaker'}! Hit Shift / STAY SLICK!`;
+      statusEl.textContent = `⚠️ ${opponent.name} winds up ${opponent.signatureMove ?? 'a haymaker'}! ${touch ? 'Tap STAY SLICK!' : 'Hit Shift / STAY SLICK!'}`;
     } else if (aiState === 'telegraph' && aiTimer <= 0) {
       aiState = 'idle';
       aiTimer = 1050 + ((oppHp * 37) % 500);
