@@ -107,9 +107,9 @@
         256,
         256
       ],
-      "src": "/assets/placeholder-atlas.svg",
-      "status": "placeholder",
-      "provenance": "Repository placeholder atlas"
+      "src": "/assets/production/theme-space-sym-rocket.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 Space symbol pack"
     },
     "theme.technology.topper": {
       "targetDimensions": [
@@ -1415,6 +1415,60 @@
       "src": "/assets/production/theme-technology-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-wild.png"
+    },
+    "theme.space.sym.rocket": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-rocket.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-rocket.png"
+    },
+    "theme.space.sym.orbit": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-orbit.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-orbit.png"
+    },
+    "theme.space.sym.moon": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-moon.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-moon.png"
+    },
+    "theme.space.sym.relay": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-relay.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-relay.png"
+    },
+    "theme.space.sym.galaxy": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-galaxy.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-galaxy.png"
+    },
+    "theme.space.sym.wild": {
+      "targetDimensions": [
+        256,
+        256
+      ],
+      "src": "/assets/production/theme-space-sym-wild.png",
+      "status": "production",
+      "provenance": "Meta Batch 4 theme-space-sym-wild.png"
     }
   }
 }

@@ -70,6 +70,8 @@ const EXTRA_SYMBOL_META = {
   '🎛️': { slug: 'controls', name: 'Control Deck' },
   '📷': { slug: 'camera', name: 'Snapshot Camera' },
   '🖥️': { slug: 'monitor', name: 'Studio Monitor' },
+  '🔭': { slug: 'telescope', name: 'Space Telescope' },
+  '🌌': { slug: 'galaxy', name: 'Cosmic Spiral' },
 };
 
 function resolveThemeSymbolSrc(symbol, theme, artwork) {
