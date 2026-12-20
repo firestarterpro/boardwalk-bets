@@ -27,6 +27,14 @@ Template:
 
 ## Entries
 
+### 2026-12-20 17:58 -06:00 | flipklick (via AI)
+
+- **Type:** change
+- **Summary:** Added a Codex/ChatGPT handoff with the current phase, open items, the next gate (Phase 1 compatibility proof), and paste-ready ChatGPT Project instructions. Pointed the README start list at this newest handoff.
+- **Files:** `handoffs/2026-12-20-codex-chatgpt-handoff.md`, `README.md`, `docs/PROJECT_LOG.md`
+- **Branch/PR:** `docs/collaboration-log` (PR #1)
+- **Needs attention:** firestarterpro, if you use ChatGPT Projects for this game, you can paste the same instructions block from the handoff.
+
 ### 2026-12-20 17:45 -06:00 | flipklick (via AI)
 
 - **Type:** note
