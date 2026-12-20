@@ -69,9 +69,10 @@ Boardwalk Bets may use the owner's shared development ecosystem while remaining 
 
 ## Start here
 
-1. Read `AGENTS.md`.
-2. Read `docs/MASTER_PLAN.md`.
-3. Read `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
-4. Read `docs/DECISIONS.md`.
-5. Treat `handoffs/2026-12-06-autonomous-bootstrap.md` as superseded historical context only.
-6. Perform the engine/stack compatibility decision before implementation locks in a technology.
+1. Read `AGENTS.md`, including its collaboration rules.
+2. Read the newest entries in `docs/PROJECT_LOG.md` to see recent notes and changes from each collaborator.
+3. Read `docs/MASTER_PLAN.md`.
+4. Read `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
+5. Read `docs/DECISIONS.md`.
+6. Treat `handoffs/2026-12-06-autonomous-bootstrap.md` as superseded historical context only.
+7. Perform the engine/stack compatibility decision before implementation locks in a technology.

@@ -13,6 +13,30 @@ Import and follow `firestarterpro/stacks-attacks/AGENTS.md`. These additions are
 
 If sources conflict, follow the higher authority and correct the stale source. Do not silently average incompatible plans.
 
+`docs/PROJECT_LOG.md` is the shared collaboration log. It records context, not authority, and cannot override the files above.
+
+## Collaboration rules
+
+Two people (`firestarterpro` and `flipklick`) work on this repo, often through AI agents. Every session follows these steps.
+
+On arrival, before any edits:
+
+1. Run `git pull` and `git status`. Do not overwrite or discard uncommitted work you did not create.
+2. Read the newest entries in `docs/PROJECT_LOG.md` and review `git log` for commits since you last worked here.
+3. Tell the person you are helping about anything new from the other collaborator, especially entries marked **Needs attention**, before starting the task.
+
+While working:
+
+- Work on a branch and open a pull request instead of pushing directly to `main`, unless the person explicitly asks otherwise.
+- Commits must carry the real owner's git identity. If `git config user.name` or `user.email` is empty, stop and ask; never invent one.
+
+Before finishing:
+
+- Add an entry at the top of the Entries section of `docs/PROJECT_LOG.md` for every meaningful change, note, open question, or decision, using the format described in that file.
+- Every entry must include a timestamp taken from the system clock (with UTC offset) and the owner's GitHub username, plus `via AI` when an agent did the work.
+- Record locked decisions in `docs/DECISIONS.md` too; the log entry links to them.
+- Commit the log entry together with the change it describes.
+
 ## Product rules
 
 - This is a private, noncommercial Christmas gift for the owner's mother.
