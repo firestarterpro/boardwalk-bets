@@ -27,6 +27,14 @@ Template:
 
 ## Entries
 
+### 2026-12-20 17:45 -06:00 | flipklick (via AI)
+
+- **Type:** note
+- **Summary:** Opened GitHub issues for collaboration improvements: first-slice task tracking (#2), a PR template (#3), protecting `main` (#4), cleaning up old branches (#5), a weekly check-in note (#6), and getting both of us onto the collaboration rules (#7).
+- **Files:** `docs/PROJECT_LOG.md`
+- **Branch/PR:** `docs/collaboration-log` (PR #1)
+- **Needs attention:** firestarterpro, please answer #4 (only you can turn on branch protection) and #5 (keep or delete the old branches).
+
 ### 2026-12-20 17:41 -06:00 | flipklick (via AI)
 
 - **Type:** change
