@@ -20,6 +20,8 @@ boardwalk-bets/
 ├── wrangler.jsonc             # Cloudflare Worker config (owner-only manual deploy)
 ├── worker/index.js            # Shared-password gate for private website access
 ├── tools/
+│   ├── flipklick-launch.mjs   # "Start Protocol Flipklick Launch" status, menu & live prompts
+│   ├── setup-flipklick-opencode.ps1 # One-time global OpenCode command/skill installer
 │   ├── serve.mjs              # Local dev server (serves .ogg audio + static files)
 │   ├── check.mjs              # Static checks (syntax, imports, sw.js, art paths, 22 cabinets)
 │   ├── simulate.mjs           # Headless game math, recovery, bays, NPC & save tests
@@ -71,7 +73,7 @@ boardwalk-bets/
         │   └── brawl/         # 16 fighter cutouts
         ├── world/             # 6 room/ship backgrounds, pit felt, brawl arena, banner
         ├── story/             # Story illustrations, overlays, menu cruise backdrop, UI icons
-        ├── music/             # 42 OGG tracks + tracks.json
+        ├── music/             # 52 OGG tracks + tracks.json
         ├── voices/            # 44 OGG voice clips + manifest.json
         ├── fonts/ / icons/ / reference/
         └── slots.json         # Art-slot catalog mapping logical IDs → asset files
@@ -101,4 +103,4 @@ npm run simulate  # Headless math, recovery, bays, NPC & save simulation
 - `main` holds the current organized playable game (so Copilot 365, ChatGPT, and GitHub browsing always show the real project).
 - `firestarterpro` (owner, `admin`) develops on `feat/gameplay-reconstruction` (local checkout: `C:\Templar Archives\Boardwalk Bets`).
 - `flipklick` (collaborator, `write`) develops on the `flipklick` branch in a separate clone/worktree and opens PRs back for review.
-- New to the repo? Start with [docs/FLIPKLICK_START.md](docs/FLIPKLICK_START.md) for copy-paste prompts for **OpenCode**, **Copilot 365**, and **ChatGPT**.
+- New to the repo? Say **`Start Protocol Flipklick Launch`** (or `/flipklick-launch`) in OpenCode after running the one-time setup `powershell -ExecutionPolicy Bypass -File tools/setup-flipklick-opencode.ps1`, or see [docs/FLIPKLICK_START.md](docs/FLIPKLICK_START.md).

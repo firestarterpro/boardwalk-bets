@@ -24,10 +24,10 @@ If sources conflict, follow the higher authority and correct the stale source. D
 - Before editing, fetch and inspect remote branches, current checkout, `git status`, recent commits, and open PRs. Never reset, force-push, clean, discard, or overwrite someone else's uncommitted work.
 - Identify the actual GitHub account, branch, machine, and worktree being used. Keep human decisions distinct from AI proposals and work.
 - Run `npm run check && npm run simulate` once when work is complete. Do not trigger GitHub Actions or CI. No unapproved deployments, repository transfers, permission changes, or secrets in Git.
-- Open product items to keep visible (do not silently delete code):
-  - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** vs. `docs/MASTER_PLAN.md` §19 combat exclusion — pending owner decision.
-  - **`Word Dice`** (listed in `docs/MASTER_PLAN.md` §19) — planned, not yet implemented.
-- Collaborator onboarding prompts for OpenCode, Copilot 365, and ChatGPT live in `docs/FLIPKLICK_START.md`.
+- Open product items to keep visible (joint decisions — do not silently delete or auto-change code):
+  - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** vs. `docs/MASTER_PLAN.md` §19 combat exclusion — joint decision pending owner approval.
+  - **`Word Dice`** (listed in `docs/MASTER_PLAN.md` §19) — planned, joint decision before building.
+- **Startup protocol for `flipklick`:** When the user says **`Start Protocol Flipklick Launch`** (or runs `/flipklick-launch`), load `.opencode/skills/flipklick-launch/SKILL.md` (command: `.opencode/commands/flipklick-launch.md`), run `node tools/flipklick-launch.mjs`, verify `flipklick` auth/branch without overwriting uncommitted edits, present choices **A–F**, and generate live prompts for Copilot, ChatGPT, and Codex. One-time global install for fresh OpenCode sessions: `tools/setup-flipklick-opencode.ps1`. Details: `docs/FLIPKLICK_START.md`.
 
 ## Product rules
 

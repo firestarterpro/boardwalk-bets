@@ -1,82 +1,83 @@
-# Flipklick Start Guide — Copy-Paste Prompts
+# Flipklick Start Guide — Start Protocol Flipklick Launch
 
-Use these prompts in order so your local folder, Copilot 365, and ChatGPT all see the **exact same organized game** (22 slot cabinets, 6 world scenes, music, voices, 30 core bonus tiers + Tennessee 5-tier ladder, 3 word puzzles, and Funk Brawls).
+The fastest way to work on **Boardwalk Bets** (`firestarterpro/boardwalk-bets`) on branch **`flipklick`** is the reusable OpenCode startup protocol:
 
-- **GitHub repo:** `https://github.com/firestarterpro/boardwalk-bets`
-- **Your branch:** `flipklick` (you have `write` push access; open PRs back to `main` or `feat/gameplay-reconstruction` when ready)
-- **No GitHub Actions / CI:** Always run `npm run check && npm run simulate` locally at the end of a change.
+- **Exact trigger phrase:** `Start Protocol Flipklick Launch`
+- **Slash command (OpenCode TUI):** `/flipklick-launch`
+- **Launcher script (live status, menu A–F, and copy-ready prompts):** `node tools/flipklick-launch.mjs`
+- **Generate live prompts anytime:**
+  - `node tools/flipklick-launch.mjs --prompt copilot`
+  - `node tools/flipklick-launch.mjs --prompt chatgpt`
+  - `node tools/flipklick-launch.mjs --prompt codex`
+  - `node tools/flipklick-launch.mjs --prompt all`
 
 ---
 
-## 1. OpenCode (fresh session — run FIRST on your PC)
+## One-Time Setup on Flipklick's PC
 
-Paste this into a fresh OpenCode session:
+So **`Start Protocol Flipklick Launch`** works even from a **fresh OpenCode session started outside the repo folder**:
+
+1. Ensure Git, Node.js, and GitHub CLI (`gh`) are installed and signed in as `flipklick`:
+   ```powershell
+   gh auth login --hostname github.com
+   ```
+2. Clone (if Desktop `"Boardwalk bets"` is not already cloned) and check out `flipklick`:
+   ```powershell
+   $d = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Boardwalk bets'
+   git clone https://github.com/firestarterpro/boardwalk-bets.git "$d"
+   cd "$d"
+   git checkout -B flipklick origin/flipklick
+   ```
+3. Install the global OpenCode command, skill, and `AGENTS.md` trigger (idempotent — preserves existing OpenCode settings):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\setup-flipklick-opencode.ps1
+   ```
+   This installs:
+   - `~/.config/opencode/commands/flipklick-launch.md` (`/flipklick-launch`)
+   - `~/.config/opencode/skills/flipklick-launch/SKILL.md` (`Start Protocol Flipklick Launch`)
+   - Trigger block inside `~/.config/opencode/AGENTS.md`
+
+After that, open any fresh OpenCode session on his PC and simply type:
 
 ```text
-Set up or update my local copy of firestarterpro/boardwalk-bets in the "Boardwalk bets" folder on my Desktop.
-
-1. Find my Desktop path (PowerShell: [Environment]::GetFolderPath('Desktop')) and check the "Boardwalk bets" folder.
-   - If it is not a git repo yet (or is empty), clone https://github.com/firestarterpro/boardwalk-bets.git into it.
-   - If it already exists as a git repo, run git status first. Do NOT discard any local uncommitted changes without asking me.
-2. Fetch origin and switch to the `flipklick` branch (git fetch origin && git checkout -B flipklick origin/flipklick, ONLY if working tree is clean or after stashing with my approval).
-3. Read AGENTS.md, CLAUDE.md, README.md, docs/CABINET_CATALOG.md, and docs/MASTER_PLAN.md.
-4. Run `npm run check && npm run simulate` and report the exact PASS/FAIL lines.
-5. Summarize the organized folder tree so I know where to edit:
-   - Slot machine faces/frames: public/assets/cabinets/
-   - Theme symbols, toppers, and backgrounds: public/assets/themes/<theme>/
-   - Character portraits, walking sheets, and fighters: public/assets/characters/
-   - Slot code & cabinet UI: public/src/slots/
-   - Core game logic & math: public/src/core/
-   - World, story, NPCs & word puzzles: public/src/world/
-   - Music & voices: public/assets/music/, public/assets/voices/, public/src/audio/
-6. Do NOT push, merge to main, deploy, or trigger GitHub Actions. Tell me when it's ready to start `npm run dev` and edit features (like updating slot machine faces).
+Start Protocol Flipklick Launch
 ```
 
 ---
 
-## 2. Copilot 365 (Windows app with GitHub access)
+## What the Protocol Does
 
-Paste this into a fresh Copilot 365 chat:
-
-```text
-Inspect the GitHub repository firestarterpro/boardwalk-bets (branch `main` or `flipklick` — both now contain the organized playable game).
-
-Read:
-- README.md
-- AGENTS.md
-- docs/MASTER_PLAN.md
-- docs/CABINET_CATALOG.md
-- docs/DECISIONS.md
-
-Then give me a clear summary of:
-1. All 22 playable slot cabinets grouped by theme family, and where each cabinet's face image and symbols live under public/assets/.
-2. All 6 ship/boardwalk scenes, the 6-chapter mystery story, the 3 built word puzzles (+ Word Dice still planned), the music/voice systems, and Funk Brawls (noting it conflicts with MASTER_PLAN.md §19 and is pending owner decision).
-3. The exact folder map so I can talk through updates (like redesigning slot machine faces, symbols, or bonus screens) with firestarterpro accurately.
-
-Remember: this is a private, noncommercial website-first Christmas gift for Mom (no real money, no ads, no GitHub Actions).
-```
+1. Finds Desktop `"Boardwalk bets"` (or gives safe clone commands if missing — never overwrites files).
+2. Checks `gh auth status` (expects `flipklick`), fetches `origin`, checks `git status --short`, and reports current branch/HEAD/open PRs without discarding uncommitted changes.
+3. Loads live game truth: version, `public/sw.js` cache (`boardwalk-bets-shell-v42`), 22 slot cabinets, 6 world scenes, 52 music tracks, 44 voice clips, `docs/MASTER_PLAN.md`, and joint decisions (**Funk Brawls** vs. `MASTER_PLAN.md` §19 combat exclusion, and planned **`Word Dice`**).
+4. Presents choices **A–F**:
+   - **A.** Play/test the game locally (`npm run check && npm run simulate`, then `npm run dev`).
+   - **B.** Develop features using OpenCode (on `flipklick`, isolated from `firestarterpro`).
+   - **C.** Collaborate through Microsoft Copilot (live copy-ready prompt).
+   - **D.** Collaborate through ChatGPT/Codex (live copy-ready prompts).
+   - **E.** Push changes to GitHub through a reviewed PR (`flipklick` → PR; no force-push or self-merge).
+   - **F.** Prepare a shareable website preview (local/LAN preview steps only; **no deploy/publish without owner approval**).
+5. Enforces safety rails: never triggers GitHub Actions, merges to `main`, deploys, changes permissions, or publishes without owner (`firestarterpro`) approval.
 
 ---
 
-## 3. ChatGPT (Director & brainstorming engine)
+## Fallback Copy-Paste Prompts (Static Reference)
 
-Paste this into a fresh ChatGPT session (or Project instructions):
+For always-current SHAs and asset counts, prefer `node tools/flipklick-launch.mjs --prompt all`.
 
+### Microsoft Copilot (Windows app with GitHub access)
 ```text
-You are my director and brainstorming partner for **Boardwalk Bets**, a private, noncommercial cruise-ship casino adventure made as a Christmas gift for firestarterpro's mom.
+Inspect firestarterpro/boardwalk-bets on branch `flipklick`.
+Read README.md, AGENTS.md, docs/MASTER_PLAN.md, docs/CABINET_CATALOG.md, and docs/DECISIONS.md.
+Summarize: (1) all 22 slot cabinets and where faces (public/assets/cabinets/) and symbols (public/assets/themes/<theme>/) live, (2) the 6 scenes, 6-chapter story, 3 word puzzles (+ Word Dice as a joint decision), 52 music tracks, 44 voice clips, and Funk Brawls (joint decision vs. MASTER_PLAN.md §19), and (3) talking points to review with firestarterpro.
+Website-first noncommercial gift for Mom: no real money, no ads, no GitHub Actions, no merge to main or deploy.
+```
 
-Current verified project facts (GitHub: firestarterpro/boardwalk-bets, branches `main` and `flipklick`):
-- Stack: dependency-free native ES-module JS, HTML5 Canvas, CSS, Web Audio, offline Service Worker (`public/sw.js`), Cloudflare Worker password gate (`worker/index.js`). Android packaging waits until after website stability at 20+ cabinets.
-- Scale: 22 playable slot cabinets across 10 themes (6 owner-locked core families + expansion themes + Tennessee Talkin' & Encore), 3 grids (3×3 Classic, 3×5 Tower, 5×5 Grand Tower), 30 core interactive bonus tiers + Tennessee 5-tier ladder.
-- World & extras: 6 connected scenes (boardwalk, corridor, casino, lounge, deck, vip), 6-chapter boat mystery finishable at 0 credits, 16 playable stars, 3 word puzzles (Boardwalk Words, Lucky Letter Wheel, Cargo Shuffle; Word Dice is planned), music (42 tracks) & voice (44 clips) systems, Christmas welcome card.
-- Open decision: Funk Brawls (`public/src/brawl/brawl.js`) exists in the build, while `docs/MASTER_PLAN.md` §19 excludes combat/character stats — flag any brawl ideas as pending owner approval.
-- Key rules: Quick Hit Casino Slots is a feel reference only (no copied IP). No real money, ads, purchases, or GitHub Actions. Slots are the main attraction.
-
-Folder layout:
-- Cabinet faces: `public/assets/cabinets/`
-- Theme symbols/toppers/backgrounds: `public/assets/themes/<theme>/`
-- Characters: `public/assets/characters/{portraits,walking,brawl}/`
-- Code: `public/src/{core,slots,world,brawl,audio}/`
-
-Help me brainstorm, prioritize, and write clear implementation briefs that I can hand straight to OpenCode on my `flipklick` branch. Always separate verified facts from new ideas, and ask clarifying questions only when a decision changes gameplay or owner-locked rules.
+### ChatGPT / Codex
+```text
+Work with firestarterpro/boardwalk-bets on branch `flipklick` (website-first gift for Mom; native ES-module JS, HTML5 Canvas, Web Audio, offline Service Worker, Cloudflare Worker gate).
+22 cabinets across 10 themes, 3 grids, 30 core bonus tiers + Tennessee 5-tier ladder, 6 scenes, 6-chapter story (finishable at 0 credits), 3 word puzzles (Word Dice is planned — joint decision), 52 music tracks, 44 voice clips.
+Funk Brawls (public/src/brawl/brawl.js) vs. MASTER_PLAN.md §19 combat exclusion is a joint decision — do not expand or delete automatically.
+Paths: public/assets/cabinets/, public/assets/themes/<theme>/, public/assets/characters/{portraits,walking,brawl}/, public/assets/{music,voices}/, public/src/{core,slots,world,brawl,audio}/.
+Run `npm run check && npm run simulate` after edits. Never trigger GitHub Actions, merge to main, deploy, or change permissions without owner approval.
 ```
