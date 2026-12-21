@@ -14,6 +14,19 @@ Import and follow `firestarterpro/stacks-attacks/AGENTS.md`. These additions are
 
 If sources conflict, follow the higher authority and correct the stale source. Do not silently average incompatible plans.
 
+## Collaboration: firestarterpro and flipklick
+
+- The canonical GitHub repository is `firestarterpro/boardwalk-bets` until a transfer is independently confirmed. `FirestartedProfessionally` is a planned collaboration organization, not an assumed current repository owner.
+- The implementation currently lives on `feat/gameplay-reconstruction`, not the documentation-only `main`. `flipklick` is the dedicated development branch created from `feat/gameplay-reconstruction` at `635e337`. Never conclude game code is absent after inspecting `main` alone.
+- `firestarterpro` directs the product and approves consequential changes; `flipklick` contributes game work on `flipklick` and opens PRs back to the agreed integration branch. Do not merge directly into `main` or deploy without explicit owner approval.
+- Before editing, fetch and inspect remote branches, current checkout, `git status`, recent commits and open PRs. Read this file, the master plan, decisions, and relevant current handoffs. Read the shared Stacks Attacks rules where accessible. If Storage Index is unavailable, state that and use verified GitHub/local evidence; do not claim a scan ran.
+- Keep the owner's local `C:\Templar Archives\Boardwalk Bets` checkout and its uncommitted audio/music/voice changes untouched. On another machine, use a separate clone or worktree. Never reset, force-push, clean, discard, or overwrite anyone else's work.
+- Each agent must identify the actual GitHub account, branch, machine and worktree it is using. Git commit identity must reflect the real contributor; do not equate `git config user.name` with verified GitHub identity. Clearly attribute human decisions versus agent proposals and work.
+- Use branches and PRs for reviewable changes; avoid competing writes to the same files. Check for new commits/PRs before work, and report changes, conflicts, tests and remaining issues at handoff. PRs are proposals until merged; local edits are not pushed work.
+- Record important decisions in `docs/DECISIONS.md` only with owner approval. Handoffs and collaboration logs provide context, never replace master-plan authority. Coordinate with PR #1 (`docs/collaboration-log`); do not blindly merge its outdated claim that no game code exists.
+- Do not silently discard or reimplement existing gameplay. Reconcile actual game code and authoritative decisions, including the Funk Brawls conflict, before changing features.
+- No secrets in Git, no GitHub Actions/CI, no unapproved deployments, repository transfers, permission changes, or deletions. Run appropriate local checks at the completed checkpoint and distinguish reported checks from independently verified ones.
+
 ## Product rules
 
 - This is a private, noncommercial Christmas gift for the owner's mother.
