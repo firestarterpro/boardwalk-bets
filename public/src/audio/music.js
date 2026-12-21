@@ -16,15 +16,27 @@ const cabinetTracks = {
   synth: 3, track: 20, rivalry: 21, radio: 28, keepsakes: 13, arcade: 24,
   butterfly: 25, motel: 18, tennessee: 29, 'tennessee-encore': 23
 };
-const rooms = { boardwalk: 'sunday_soul_garden_ringtone', corridor: 6, casino: 2, lounge: 11, deck: 25, vip: 13 };
+const rooms = {
+  boardwalk: 'sunday_soul_garden_ringtone',
+  corridor: 'boardwalk_10_bar_shop_organ_groove',
+  casino: 'boardwalk_02_casino_floor_explore_E_blues',
+  lounge: 'boardwalk_07_lounge_soul_jazz_breakdown',
+  deck: 'boardwalk_08_deck_night_blues_halftime',
+  vip: 13
+};
 let ctx, bus, active, desired = null, revision = 0, unlocked = false, ducked = false;
 const buffers = new Map();
 function nameOf(track) { return typeof track === 'number' ? numbered[track - 1] : track; }
 export function musicSelection(mode, id, tier = 0) {
-  const track = mode === 'cabinet' ? cabinetTracks[id] ?? 2
-    : mode === 'fight' ? (tier >= 3 ? 21 : tier >= 2 ? 20 : 24)
-    : mode === 'menu' ? 1 : rooms[id] ?? 2;
-  return { track: nameOf(track), tier: Math.max(0, Math.min(5, Number(tier) || 0)), mode };
+  const safeTier = Math.max(0, Math.min(5, Number(tier) || 0));
+  const track = mode === 'cabinet'
+    ? (safeTier >= 5 ? 'boardwalk_09_jackpot_big_win_major' : safeTier >= 2 ? 'boardwalk_04_bonus_groove_leslie_organ' : (cabinetTracks[id] ?? 'boardwalk_03_cabinet_tension_near_miss'))
+    : mode === 'fight'
+    ? (safeTier >= 2 ? 'boardwalk_06_showdown_F_blues_112' : 'boardwalk_05_brawl_funk')
+    : mode === 'menu'
+    ? 'boardwalk_01_title_menu_soul_92'
+    : (rooms[id] ?? 'boardwalk_02_casino_floor_explore_E_blues');
+  return { track: nameOf(track), tier: safeTier, mode };
 }
 async function apply() {
   if (!unlocked || !desired) return;
