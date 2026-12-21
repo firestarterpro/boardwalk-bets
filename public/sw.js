@@ -1,5 +1,5 @@
 // Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
-const CACHE = 'boardwalk-bets-shell-v38';
+const CACHE = 'boardwalk-bets-shell-v40';
 const SHELL = [
   './',
   './styles.css',
@@ -14,6 +14,11 @@ const SHELL = [
   './src/brawl.js',
   './src/heroes.js',
   './src/audio.js',
+  './src/music.js',
+  './src/voice.js',
+  './src/voice-files.js',
+  './assets/voices/manifest.json',
+  './assets/music/tracks.json',
   './src/symbols.js',
   './src/bonus-ui.js',
   './src/cabinet-ui.js',
@@ -66,7 +71,9 @@ async function collectArt() {
   const cache = await caches.open(CACHE);
   const { slots } = await (await cache.match(abs('./assets/slots.json'))).json();
   const sources = Object.values(slots).map(slot => slot.src).filter(src => src?.startsWith('/assets/'));
-  const queue = [...new Set([...EXTRA_ART, ...sources].map(abs))];
+  const tracks = await (await cache.match(abs('./assets/music/tracks.json'))).json();
+  const voices = await (await cache.match(abs('./assets/voices/manifest.json'))).json();
+  const queue = [...new Set([...EXTRA_ART, ...sources, ...tracks.map(name => '/assets/music/' + name), ...voices.map(name => '/assets/voices/' + name + '.ogg')].map(abs))];
   const total = queue.length;
   let missing = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {

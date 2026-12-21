@@ -1,3 +1,5 @@
+import { playVoice, stopVoice } from './voice.js';
+import { setMusic } from './music.js';
 import {
   BOARDS,
   CABINETS,
@@ -825,7 +827,19 @@ function safeWorldLocation(location) {
   return nearest ?? { scene: 'boardwalk', x: 9, y: 9, facing: 'up' };
 }
 
+function syncMusic() {
+  if (!$('brawl-overlay').classList.contains('hidden')) return;
+  if (!$('main-menu').classList.contains('hidden')) return setMusic('menu', '', 0, save.settings);
+  const id = cabinetUI.getActiveId();
+  if (id && !$('cabinet-screen').classList.contains('hidden')) {
+    const bonus = save.bonuses[id];
+    return setMusic('cabinet', id, bonus?.pendingPrize?.tier ?? bonus?.tier ?? 0, save.settings);
+  }
+  setMusic('room', world.scene, 0, save.settings);
+}
+
 function refreshWorldHeading() {
+  syncMusic();
   const hero = getPlayableHero(save.settings.avatarIndex ?? 0);
   const board = BOARDS[world.scene];
   if ($('scene-title')) $('scene-title').textContent = board.title;
@@ -955,6 +969,7 @@ function showWorld() {
   $('cabinet-screen').classList.add('hidden');
   $('world-screen').classList.remove('hidden');
   cabinetUI.close();
+  syncMusic();
   resizeCanvas();
 }
 
@@ -989,6 +1004,7 @@ function openCabinet(id, placement, recovering = false) {
   $('world-screen').classList.add('hidden');
   $('cabinet-screen').classList.remove('hidden');
   cabinetUI.open(id, save, bet, artwork);
+  syncMusic();
   if (hotHandsApplied) {
     cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
   }
@@ -1321,6 +1337,8 @@ function openSettings() {
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
       <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
+      <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
+      <label class="toggle-row">Character voices<input id="voice-pref" type="checkbox"></label>
       <label class="volume-row"><span>Volume (<span id="vol-readout">${volPct}%</span>)</span>
         <input id="volume-slider" type="range" min="0" max="100" step="5" value="${volPct}">
       </label>
@@ -1337,12 +1355,16 @@ function openSettings() {
             creditRisk: $('risk-select').value,
             reducedMotion: $('motion-toggle').checked,
             sound: $('sound-pref').checked,
+            music: $('music-pref').checked,
+            voice: $('voice-pref').checked,
             volume: Number($('volume-slider').value) / 100,
             portrait: $('orientation-toggle').checked,
           };
           const next = { ...save, settings };
           if (!writeSave(() => persistSave(next, save))) return;
           Object.assign(save, next);
+          if (!settings.voice || !settings.sound) stopVoice();
+          syncMusic();
           updateWallet();
           $('cabinet-art').classList.toggle('portrait-mode', settings.portrait);
           if (cabinetUI.getActiveId()) cabinetUI.renderModeAndStake(save, bet);
@@ -1358,6 +1380,8 @@ function openSettings() {
   $('risk-select').value = save.settings.creditRisk;
   $('motion-toggle').checked = save.settings.reducedMotion;
   $('sound-pref').checked = save.settings.sound;
+  $('music-pref').checked = save.settings.music !== false;
+  $('voice-pref').checked = save.settings.voice !== false;
   $('orientation-toggle').checked = save.settings.portrait;
   $('volume-slider').addEventListener('input', (e) => {
     $('vol-readout').textContent = `${e.target.value}%`;
@@ -1496,6 +1520,8 @@ $('sound-toggle').addEventListener('click', () => {
   const next = { ...save, settings: { ...save.settings, sound: !save.settings.sound } };
   if (writeSave(() => persistSave(next, save))) {
     Object.assign(save, next);
+    if (!save.settings.sound) stopVoice();
+    syncMusic();
     updateWallet();
     if (save.settings.sound) playSound('uiClick', save.settings);
   }
@@ -1691,10 +1717,12 @@ function openMainMenu(asHome = true) {
   $('mm-restore')?.classList.toggle('hidden', !adventuresSetAside().length);
   askOfflineStatus();
   $('main-menu').classList.remove('hidden');
+  syncMusic();
 }
 
 function closeMainMenu() {
   $('main-menu').classList.add('hidden');
+  syncMusic();
 }
 
 // Android Back. Each open layer owns one browser history entry, so Back closes the top layer and only
@@ -2181,6 +2209,7 @@ function showOfflineStatus(event) {
 }
 
 function openNpcProfileModal(npc) {
+  playVoice('hello', save.settings, { character: npc.id });
   const imgHtml = npc.portraitSrc
     ? `<img class="char-portrait-img" src="${npc.portraitSrc}" alt="${npc.name}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:2px solid #ffd36b;">`
     : '';
@@ -2198,6 +2227,7 @@ function openNpcProfileModal(npc) {
       artwork,
       onUpdateWallet: updateWallet,
       onComplete: ({ won, opponentId }) => {
+        syncMusic();
         if (won && opponentId) dizzyNpcs.set(opponentId, performance.now() + 6000);
         updateWallet();
         refreshWorldHeading();

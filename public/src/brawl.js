@@ -1,3 +1,5 @@
+import { playVoice } from './voice.js';
+import { setMusic } from './music.js';
 import { playSound } from './audio.js';
 import { persistSave } from './storage.js';
 import { renderCharacterPortraitSVG } from './symbols.js';
@@ -12,6 +14,36 @@ const HERO_CUTOUTS = [
   '/assets/production/brawl-dj-smooth-t.png',
   '/assets/production/brawl-lady-starlight.png',
 ];
+
+// The source portraits have different facing directions. Normalize them toward the opponent.
+function fighterSprite(visual, source, side) {
+  const facesRight = /(?:tourist|businessman|soccer-mom|hero-nurse)/i.test(source ?? '');
+  const flip = side === 'player' ? !facesRight : facesRight;
+  return `<div class="fighter-sprite ${side} ${flip ? 'flip-body' : ''}">
+    <div class="fighter-body">${visual}</div>
+    <svg class="fighter-strike" viewBox="0 0 200 200" aria-hidden="true">
+      <g class="strike-arm" stroke="#49302a" stroke-width="3" stroke-linejoin="round">
+        <path d="M105 72 L139 65 L170 59 L175 76 L143 84 L110 89 Z" fill="#d59a4d"/>
+        <path d="M166 58 Q173 49 182 53 L195 58 Q200 66 194 75 L177 80 L168 74 Z" fill="#c98960"/>
+        <path d="M180 58 L179 67 M187 60 L186 68" fill="none"/>
+      </g>
+      <g class="strike-leg" stroke="#49302a" stroke-width="3" stroke-linejoin="round">
+        <path d="M100 121 L136 124 L173 111 L180 127 L141 143 L106 141 Z" fill="#556a87"/>
+        <path d="M171 110 L184 106 L198 110 L198 120 L181 130 L174 126 Z" fill="#845333"/>
+      </g>
+    </svg>
+  </div>`;
+}
+
+function strike(box, type) {
+  const sprite = box.querySelector('.fighter-sprite');
+  if (!sprite) return;
+  sprite.classList.remove('strike-punch', 'strike-kick');
+  void sprite.offsetWidth;
+  sprite.classList.add(type === 'kick' ? 'strike-kick' : 'strike-punch');
+  clearTimeout(sprite.strikeTimer);
+  sprite.strikeTimer = setTimeout(() => sprite.classList.remove('strike-punch', 'strike-kick'), 300);
+}
 
 export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateWallet, artwork = null }) {
   const overlay = document.getElementById('brawl-overlay');
@@ -62,7 +94,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
             <div class="brawl-hp-bar"><div class="brawl-hp-fill player" id="brawl-player-hp" style="width:100%"></div></div>
             <strong id="brawl-player-hp-txt">${playerHp}/${playerMaxHp}</strong>
           </div>
-          <div class="brawl-avatar">${playerVisual}</div>
+          <div class="brawl-avatar">${fighterSprite(playerVisual, hero.brawlCutout, 'player')}</div>
           <span class="brawl-badge hidden" id="brawl-combo-badge">×0 COMBO</span>
         </div>
 
@@ -76,7 +108,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
             <div class="brawl-hp-bar"><div class="brawl-hp-fill opp" id="brawl-opp-hp" style="width:100%"></div></div>
             <strong id="brawl-opp-hp-txt">${oppHp}/${oppMaxHp}</strong>
           </div>
-          <div class="brawl-avatar">${oppVisual}</div>
+          <div class="brawl-avatar">${fighterSprite(oppVisual, opponent.brawlCutoutSrc ?? opponent.portraitSrc, 'opponent')}</div>
           <span class="brawl-tap-hint">TAP TO PUNCH!</span>
         </button>
       </div>
@@ -98,6 +130,8 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     </div>
   `;
   overlay.classList.remove('hidden');
+  setMusic('fight', '', 1, save.settings);
+  playVoice('challenge', save.settings, { character: opponent.id, force: true });
 
   const pHpFill = overlay.querySelector('#brawl-player-hp');
   const pHpTxt = overlay.querySelector('#brawl-player-hp-txt');
@@ -213,6 +247,9 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       if (save.settings?.sound && !save.settings?.reducedMotion) navigator.vibrate?.(16);
     }
 
+    const attack = isFinisher || combo % 2 === 0 ? 'kick' : 'punch';
+    strike(playerBox, attack);
+    playVoice(isFinisher ? 'finisher' : attack, save.settings, { character: hero.id });
     playerBox.classList.add('lunging');
     oppBox.classList.add('hit-shake');
     window.setTimeout(() => {
@@ -251,10 +288,14 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       telegraphEl.classList.add('hidden');
       oppBox.classList.remove('winding-up');
 
+      const attack = oppHp % 2 ? 'kick' : 'punch';
+      strike(oppBox, attack);
+      playVoice(attack, save.settings, { character: opponent.id });
       const blocked = ts < blockUntil;
       const rawDmg = 7 + ((oppHp + combo) % 5);
       const dmg = blocked ? Math.max(1, Math.floor(rawDmg * 0.2)) : rawDmg;
       playerHp = Math.max(0, playerHp - dmg);
+      setMusic('fight', '', Math.min(3, 1 + Math.floor((1 - Math.min(playerHp / playerMaxHp, oppHp / oppMaxHp)) * 3)), save.settings);
 
       if (blocked) {
         counterUntil = ts + (perkId === 'counter' ? 2200 : 1500);

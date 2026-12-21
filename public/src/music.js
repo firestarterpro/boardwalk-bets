@@ -1,0 +1,97 @@
+ // Contextual music. Audio starts after the first user gesture on browsers that require it.
+const numbered = [
+  '01_menu_loop','02_room_explore_E_dorian','03_tension_E_dorian','04_combat_E_dorian',
+  '05_level2_combat_A_dorian','06_level3_explore_D_dorian','07_boss_F_dorian_faster',
+  '08_character_select_groove','09_combat_B_lead_variation','10_breakdown_drums_bass_clav',
+  '11_shop_half_time','12_puzzle_room_clockwork','13_secret_room','14_pause_filtered',
+  '15_underwater_room','16_desert_temple_phrygian','17_ice_sky_lydian','18_sewer_night_minor',
+  '19_chase_escape','20_boss_phase2','21_boss_phase3_enrage','22_victory_loop_major',
+  '23_credits_ending','24_original_combat_into_jazz_breakdown','25_explore_into_piano_breakdown',
+  '26_jazz_breakdown_16bar_loop','27_extended_32bar_trading_fours','28_jazz_breakdown_half_time',
+  '29_jazz_breakdown_16bar_backing_no_solo'
+];
+const cabinetTracks = {
+  harbor: 2, mission: 15, signal: 12, starboard: 19, internet: 9, entertainment: 27,
+  sunday: 5, starlight: 26, garden: 6, roadtrip: 16, tallships: 10, moon: 17,
+  synth: 3, track: 20, rivalry: 21, radio: 28, keepsakes: 13, arcade: 24,
+  butterfly: 25, motel: 18, tennessee: 29, 'tennessee-encore': 23
+};
+const rooms = { boardwalk: 'sunday_soul_garden_ringtone', corridor: 6, casino: 2, lounge: 11, deck: 25, vip: 13 };
+let ctx, bus, active, desired = null, revision = 0, unlocked = false, ducked = false;
+const buffers = new Map();
+function nameOf(track) { return typeof track === 'number' ? numbered[track - 1] : track; }
+export function musicSelection(mode, id, tier = 0) {
+  const track = mode === 'cabinet' ? cabinetTracks[id] ?? 2
+    : mode === 'fight' ? (tier >= 3 ? 21 : tier >= 2 ? 20 : 24)
+    : mode === 'menu' ? 1 : rooms[id] ?? 2;
+  return { track: nameOf(track), tier: Math.max(0, Math.min(5, Number(tier) || 0)), mode };
+}
+async function apply() {
+  if (!unlocked || !desired) return;
+  const token = ++revision;
+  const { selection, settings } = desired;
+  const volume = settings.sound && settings.music !== false ? Math.max(0, Math.min(1, settings.volume ?? 0.7)) * 0.22 * (ducked ? 0.38 : 1) : 0;
+  if (!ctx) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    ctx = new Audio(); bus = ctx.createGain(); bus.gain.value = 0; bus.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+  bus.gain.setTargetAtTime(document.hidden ? 0 : volume, ctx.currentTime, 0.12);
+  if (!volume || document.hidden) return;
+  if (active?.track !== selection.track) {
+    let promise = buffers.get(selection.track);
+    if (!promise) {
+      promise = fetch('/assets/music/' + selection.track + '.ogg')
+        .then(r => { if (!r.ok) throw Error('Music unavailable'); return r.arrayBuffer(); })
+        .then(data => ctx.decodeAudioData(data));
+      buffers.set(selection.track, promise);
+      if (buffers.size > 4) buffers.delete(buffers.keys().next().value);
+      promise.catch(() => buffers.delete(selection.track));
+    }
+    let buffer;
+    try { buffer = await promise; } catch { return; }
+    if (token !== revision) return;
+    const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+    source.buffer = buffer; source.loop = true; filter.type = 'lowpass';
+    filter.frequency.value = selection.mode === 'cabinet' ? 4200 + selection.tier * 3000 : 18000;
+    source.connect(filter); filter.connect(gain); gain.connect(bus);
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(1, now + 0.6);
+    source.playbackRate.value = 1 + selection.tier * 0.025;
+    source.start();
+    if (active) {
+      const old = active;
+      old.gain.gain.cancelScheduledValues(now); old.gain.gain.setTargetAtTime(0, now, 0.15);
+      old.source.stop(now + 0.8);
+      old.source.onended = () => { old.source.disconnect(); old.filter.disconnect(); old.gain.disconnect(); };
+    }
+    active = { track: selection.track, source, gain, filter };
+  } else {
+    active.filter.frequency.setTargetAtTime(selection.mode === 'cabinet' ? 4200 + selection.tier * 3000 : 18000, ctx.currentTime, 0.2);
+    active.source.playbackRate.setTargetAtTime(1 + selection.tier * 0.025, ctx.currentTime, 0.25);
+  }
+}
+export function setMusic(mode, id, tier, settings) {
+  desired = { selection: musicSelection(mode, id, tier), settings: { ...settings } };
+  if (typeof window !== 'undefined') void apply().catch(() => {});
+}
+if (typeof window !== 'undefined') {
+  const unlock = () => { unlocked = true; void apply().catch(() => {}); };
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('keydown', unlock);
+  document.addEventListener('visibilitychange', () => {
+    if (ctx && bus) bus.gain.setTargetAtTime(document.hidden ? 0 : (desired?.settings.sound && desired.settings.music !== false ? (desired.settings.volume ?? 0.7) * 0.22 * (ducked ? 0.38 : 1) : 0), ctx.currentTime, 0.12);
+    if (!document.hidden) void apply().catch(() => {});
+  });
+}
+
+export function setVoiceDucking(on) {
+  ducked = Boolean(on);
+  if (ctx && bus && desired) {
+    const settings = desired.settings;
+    const level = settings.sound && settings.music !== false && !document.hidden
+      ? Math.max(0, Math.min(1, settings.volume ?? 0.7)) * 0.22 * (ducked ? 0.38 : 1) : 0;
+    bus.gain.setTargetAtTime(level, ctx.currentTime, 0.12);
+  }
+}

@@ -1,3 +1,5 @@
+import { playVoice } from './voice.js';
+import { setMusic } from './music.js';
 import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from './content.js';
 import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextBonusTier, nextStory, simulate } from './game.js';
 import { getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
@@ -820,6 +822,7 @@ export function createCabinetController({
       showFloatFeedback(`+${totalWin.toLocaleString()} Credits`, 'credits');
       if (round.streakAfter > 1) showFloatFeedback(`Streak ×${round.streakAfter}!`, 'streak');
       playSound(totalWin >= 60 ? 'winBig' : 'winSmall', save.settings);
+      if (totalWin >= 60 || jackpot) playVoice(jackpot ? 'jackpot' : 'win', save.settings, { character: getPlayableHero(save.settings.avatarIndex ?? 0).id });
       if (round.scatterAward > 0) playSound('scatterHit', save.settings);
     }
 
@@ -883,9 +886,11 @@ export function createCabinetController({
       return;
     }
     const pendingPrize = save.bonuses[round.cabinetId]?.pendingPrize;
+    setMusic('cabinet', round.cabinetId, pendingPrize?.tier ?? save.bonuses[round.cabinetId]?.tier ?? 0, save.settings);
     if (pendingPrize) {
       setPhase('feature-pending');
       playSound('bonusUnlock', save.settings);
+      playVoice('bonus', save.settings);
       showWinMessage(`✦ Tier ${pendingPrize.tier} Unlocked: ${pendingPrize.title}! Press Play Bonus!`, 'feature');
       setCharacterLine(
         CABINETS[round.cabinetId]?.isTennesseeTheme
@@ -1008,6 +1013,7 @@ export function createCabinetController({
       artwork: currentArtwork,
       onSettle: (choiceIndex, extra) => {
         const reward = onRevealBonus(activeCabinetId, choiceIndex, extra);
+        setMusic('cabinet', activeCabinetId, getSave().bonuses[activeCabinetId]?.tier ?? 0, getSave().settings);
         $('bonus-overlay').classList.add('hidden');
         if (reward) {
           showFloatFeedback(`+${reward.amount.toLocaleString()} Credits`, 'credits');

@@ -2859,3 +2859,23 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   .star-detail-text p { font-size: 14px; margin-bottom: 5px; }
   .star-detail-actions { grid-template-columns: 1.6fr 1fr; margin-top: 8px; }
 }
+
+/* Face each other and show the strike over the full-body artwork. */
+.fighter-sprite { position:relative; width:100%; height:100%; isolation:isolate; }
+.fighter-body { width:100%; height:100%; }
+.flip-body .fighter-body { transform:scaleX(-1); }
+.fighter-strike { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.fighter-strike g { opacity:0; }
+.fighter-sprite.opponent .fighter-strike { transform:scaleX(-1); }
+.strike-punch .strike-arm, .strike-kick .strike-leg { transform-box:fill-box; transform-origin:left center; animation: fighter-extend .28s ease-out both; }
+@keyframes fighter-extend {
+  0% { opacity:0; transform:translateX(-15%) scaleX(.25); }
+  25%, 65% { opacity:1; transform:translateX(0) scaleX(1); }
+  100% { opacity:0; transform:translateX(-12%) scaleX(.3); }
+}
+.brawl-fighter.lunging .brawl-avatar { transform:translateX(10px); }
+.brawl-fighter.winding-up .brawl-avatar { transform:translateX(5px) rotate(5deg); }
+@media (prefers-reduced-motion: reduce) {
+  .strike-punch .strike-arm, .strike-kick .strike-leg { animation:none; opacity:1; }
+}
+body:has(.in-cabinet) .brawl-fighter .fighter-sprite { pointer-events:none; }
