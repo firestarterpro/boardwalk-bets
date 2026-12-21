@@ -1,89 +1,104 @@
 # Boardwalk Bets
 
-A private, noncommercial **website-first** casino-and-boardwalk adventure being built as a Christmas gift for the owner's mother. The website is the first delivery path; a personal Android app follows around 20+ distinct playable slot cabinets after compatibility, save migration, and signed-update behavior are proven.
+Private, noncommercial cruise-ship casino adventure made for Mom. Explore the ship, talk to the cast, play **22 slot machines across 10 themes**, complete the 6-chapter boat mystery, and enjoy optional word puzzles and Funk Brawls.
 
-## Authority
+- **Website first:** Dependency-free ES-module JavaScript, HTML5 Canvas, CSS, Web Audio, Service Worker (`public/sw.js`), and Cloudflare Worker password gate (`worker/index.js`).
+- **Offline & portable:** Saves locally with versioned v2 format + export/import (`boardwalk-bets-save`).
+- **No real money:** No ads, purchases, cash-out, or public store requirements.
+- **No GitHub Actions / CI:** Local verification only (`npm run check && npm run simulate`).
 
-`docs/MASTER_PLAN.md` is the authoritative product specification.
+---
 
-`artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md` is the developer-ready execution artifact derived from it.
+## Repository Map
 
-If another repository file conflicts with the master plan, the master plan wins and the conflicting file must be corrected.
-
-## Product north star
-
-Make a joyful, easy-to-use casino adventure where original slot machines are the main attraction. The boardwalk/boat world, story, characters, discoveries, and optional puzzles give those machines context and variety.
-
-## Locked direction
-
-- Website first.
-- Cached offline website play after required assets load.
-- Versioned saves with export/import for recovery and migration.
-- At least 10 distinct themes, scaling toward approximately 20 distinct playable cabinets.
-- Cabinets represent themes; one theme may support multiple cabinet variants.
-- Six core cabinet families retain a five-tier bonus ladder, for 30 core bonus tiers.
-- Named directions include Americana/service, NASA/space, AI/tech, general sports, Dallas Cowboys, Internet/social trends, movies/music/TV/games, and Dolly Parton/country/older stars.
-- Quick Hit Casino Slots informs celebration, anticipation, clarity, and bonus energy only. Nothing proprietary is copied.
-- AI completes the unfinished content and implementation without replacing approved mechanics, themes, story direction, rewards, or graphics contracts.
-- Engine/stack selection occurs only after documented compatibility checks. No engine is currently assumed.
-- Android packaging begins around 20+ cabinets after migration, signed-update, and target-tablet validation.
-- Normal game first; a Christmas gift presentation is final polish.
-- No real money, purchases, cash-out, ads, or payment UI.
-- No GitHub Actions or CI.
-
-## Experience priorities
-
-1. Mom has fun playing slots.
-2. Casino play feels polished, generous, readable, and exciting.
-3. Exploration and story make machines worth discovering.
-4. Side games provide optional variety and Spin Tickets.
-5. Architecture serves the experience rather than becoming the experience.
-
-## Required first implementation slice
-
-Build a **website vertical slice**, not an Android-first or engine-assumed slice:
-
-- one boardwalk/boat area;
-- one casino;
-- two substantially different slot cabinets;
-- approach, full-screen play, exit, and exact world return;
-- keyboard and touch controls;
-- committed outcomes and exactly-once rewards;
-- versioned save plus export/import;
-- cached offline relaunch;
-- one representative escalating bonus flow;
-- probability simulation and end-to-end recovery checks.
-
-## Ecosystem role
-
-Boardwalk Bets may use the owner's shared development ecosystem while remaining standalone at runtime:
-
-- Storage Index: project discovery and current context.
-- Spawning Pool / Arbiter: controlled authority and sensitive local configuration relationships.
-- Oracle: coding and AI reference knowledge.
-- Dark Swarm: bounded research and synthesis.
-- Evolution Chamber: original visual asset transformation and production.
-- Science Facility: reviewed media evidence, cataloguing, and consumer manifests.
-- Patch Probe: deterministic, approval-gated changes when applicable.
-- Observatory: model usage and build-resource visibility.
-
-## Start here
-
-## Run the local website
-
-Run this from PowerShell and open the URL printed by the server. Leave PowerShell running while you play.
-
-```powershell
-node 'C:\Templar Archives\Boardwalk Bets\tools\serve.mjs'
+```text
+boardwalk-bets/
+├── README.md                  # This overview, map, and quick start
+├── AGENTS.md                  # Rules for all contributors & AI agents
+├── CLAUDE.md                  # Entry stub for Claude, OpenCode, Codex, Copilot
+├── package.json               # Scripts: dev, check, simulate, deploy
+├── wrangler.jsonc             # Cloudflare Worker config (owner-only manual deploy)
+├── worker/index.js            # Shared-password gate for private website access
+├── tools/
+│   ├── serve.mjs              # Local dev server (serves .ogg audio + static files)
+│   ├── check.mjs              # Static checks (syntax, imports, sw.js, art paths, 22 cabinets)
+│   ├── simulate.mjs           # Headless game math, recovery, bays, NPC & save tests
+│   ├── asset-pipeline.mjs     # Replaceable artwork slot tooling
+│   ├── generate-temp-voices.ps1
+│   └── index-voices.mjs
+├── artifacts/
+│   └── BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md
+├── docs/
+│   ├── MASTER_PLAN.md         # Authoritative product spec (incl. Section 19)
+│   ├── DECISIONS.md           # Locked decisions & supersessions
+│   ├── CABINET_CATALOG.md     # All 22 slot machines, bonus ladders & open gaps
+│   ├── WEBSITE_STACK.md       # Website stack comparison & rationale
+│   ├── ASSET_PIPELINE.md      # How art slots map to files
+│   ├── CHARACTER_ART_PROMPT.md
+│   ├── AUDIO_PLAYBACK.md
+│   ├── VOICE_CAST_SCRIPT.md
+│   ├── FLIPKLICK_START.md     # Copy-paste prompts for OpenCode, Copilot 365 & ChatGPT
+│   └── archive/               # Superseded docs (HYBRID_EXECUTION_PLAN, ASSET_INVENTORY)
+├── handoffs/                  # Latest release handoffs (+ archive/ for older snapshots)
+└── public/
+    ├── index.html             # Single-page shell
+    ├── styles.css             # UI, cabinet & brawl styles
+    ├── sw.js                  # Offline PWA cache (bump CACHE on every deploy)
+    ├── manifest.webmanifest
+    ├── src/
+    │   ├── core/              # app.js, game.js, content.js, storage.js, startup.js
+    │   ├── slots/             # cabinet-ui.js, bonus-ui.js, symbols.js, tennessee.js
+    │   ├── world/             # world-maps.js, world-campaign.js, npcs.js, heroes.js, christmas.js
+    │   ├── brawl/             # brawl.js (Funk Showdown minigame)
+    │   └── audio/             # audio.js, music.js, voice.js, voice-files.js
+    └── assets/
+        ├── cabinets/          # 21 slot machine face/frame images (cabinet-*.png)
+        ├── themes/            # 11 theme folders: symbols, toppers & backgrounds
+        │   ├── americana/     # Harbor Lights, Tall Ship Signal
+        │   ├── country/       # Starlight & Song, Country Radio
+        │   ├── cowboys/       # Sunday at Sea, Sunday Rivalry
+        │   ├── entertainment/ # Marquee Memories, High Score Arcade
+        │   ├── garden/        # Seaside Garden, Butterfly Conservatory
+        │   ├── internet/      # Good News Travels, Keepsake Feed
+        │   ├── roadtrip/      # Great American Road Trip, Neon Motor Inn
+        │   ├── space/         # Mission Control, Moon Relay
+        │   ├── sports/        # Starboard Showdown, Finish Line
+        │   ├── technology/    # Signal & Spark, Portrait Lab
+        │   └── tennessee/     # Tennessee Talkin' & Encore symbols, stage & host art
+        ├── characters/
+        │   ├── portraits/     # 16 cast portraits
+        │   ├── walking/       # 16 directional sprite sheets (512×384)
+        │   └── brawl/         # 16 fighter cutouts
+        ├── world/             # 6 room/ship backgrounds, pit felt, brawl arena, banner
+        ├── story/             # Story illustrations, overlays, menu cruise backdrop, UI icons
+        ├── music/             # 42 OGG tracks + tracks.json
+        ├── voices/            # 44 OGG voice clips + manifest.json
+        ├── fonts/ / icons/ / reference/
+        └── slots.json         # Art-slot catalog mapping logical IDs → asset files
 ```
 
-Walk north from the boardwalk to board the ship. The corridor connects Seafarer Casino and Promenade Casino. Use the journal to continue the six-chapter mystery, revisit discovered destinations, and launch favorite cabinets. Story progress comes from completed spins, including misses in Free Play. Boardwalk Words and Lucky Letter award optional Spin Tickets.
+### Where to Edit Common Things
+- **Slot machine cabinet faces/frames:** `public/assets/cabinets/cabinet-<id>.png`
+- **Slot symbols, toppers, backgrounds:** `public/assets/themes/<theme>/` (and `public/assets/slots.json`)
+- **Character portraits, walking sheets, fighter art:** `public/assets/characters/{portraits,walking,brawl}/`
+- **Cabinet math, paytables, bonus rules:** `public/src/core/content.js`, `public/src/core/game.js`, `public/src/slots/`
+- **Word puzzles & 6-chapter story:** `public/src/world/world-campaign.js`
+- **Music & character voices:** `public/assets/music/`, `public/assets/voices/`, `public/src/audio/`
+- **Christmas card copy:** `public/src/world/christmas.js`
 
-The website has 20 cabinets across 10 themes, 30 core bonus tiers, and three reel grids. Use the save controls to download or import a portable save. Export a save before changing the local server port, because browser storage is scoped to the exact address and port.
+---
 
-1. Read `AGENTS.md`.
-2. Read `docs/MASTER_PLAN.md`.
-3. Read `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
-4. Read `docs/DECISIONS.md`.
-5. Treat `handoffs/2026-12-06-autonomous-bootstrap.md` as superseded historical context only.
-6. Perform the engine/stack compatibility decision before implementation locks in a technology.
+## Run & Verify Locally
+
+```bash
+npm run dev       # Starts local server (node tools/serve.mjs)
+npm run check     # Static syntax, imports, offline list, art paths & 22-cabinet check
+npm run simulate  # Headless math, recovery, bays, NPC & save simulation
+```
+
+## Collaboration Workflow
+
+- `main` holds the current organized playable game (so Copilot 365, ChatGPT, and GitHub browsing always show the real project).
+- `firestarterpro` (owner, `admin`) develops on `feat/gameplay-reconstruction` (local checkout: `C:\Templar Archives\Boardwalk Bets`).
+- `flipklick` (collaborator, `write`) develops on the `flipklick` branch in a separate clone/worktree and opens PRs back for review.
+- New to the repo? Start with [docs/FLIPKLICK_START.md](docs/FLIPKLICK_START.md) for copy-paste prompts for **OpenCode**, **Copilot 365**, and **ChatGPT**.

@@ -1,6 +1,6 @@
 import { DEFAULT_PROGRESSIVES, persistSave } from './storage.js';
-import { getHeroCabinetAffinity } from './heroes.js';
-import { PHYSICAL_BAYS, WORLD_COLS, WORLD_ROWS } from './world-maps.js';
+import { getHeroCabinetAffinity } from '../world/heroes.js';
+import { PHYSICAL_BAYS, WORLD_COLS, WORLD_ROWS } from '../world/world-maps.js';
 import {
   CABINET_RULES,
   CORE_BONUS_TIERS,
@@ -17,7 +17,7 @@ import {
   TENNESSEE_EGGS_NEEDED,
   TENNESSEE_SPECIAL_EXCLUDED,
   TENNESSEE_UPGRADE_MAP,
-} from './tennessee.js';
+} from '../slots/tennessee.js';
 
 export const CABINETS = {
   ...CORE_CABINETS,

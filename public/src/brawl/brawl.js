@@ -1,18 +1,18 @@
-import { playVoice } from './voice.js';
-import { setMusic } from './music.js';
-import { playSound } from './audio.js';
-import { persistSave } from './storage.js';
-import { renderCharacterPortraitSVG } from './symbols.js';
-import { getPlayableHero } from './heroes.js';
+import { playVoice } from '../audio/voice.js';
+import { setMusic } from '../audio/music.js';
+import { playSound } from '../audio/audio.js';
+import { persistSave } from '../core/storage.js';
+import { renderCharacterPortraitSVG } from '../slots/symbols.js';
+import { getPlayableHero } from '../world/heroes.js';
 
 const FUNK_HITS = ['RIGHT ON!', 'SOLID!', 'OUTTA SIGHT!', 'DYN-O-MITE!', 'CAN YA DIG IT!', 'SUPERFLY!'];
 const HERO_CUTOUTS = [
-  '/assets/production/brawl-player-contender.png',
-  '/assets/production/brawl-slick-velvet.png',
-  '/assets/production/brawl-captain-thunder.png',
-  '/assets/production/brawl-foxy-circuit.png',
-  '/assets/production/brawl-dj-smooth-t.png',
-  '/assets/production/brawl-lady-starlight.png',
+  '/assets/characters/brawl/brawl-player-contender.png',
+  '/assets/characters/brawl/brawl-slick-velvet.png',
+  '/assets/characters/brawl/brawl-captain-thunder.png',
+  '/assets/characters/brawl/brawl-foxy-circuit.png',
+  '/assets/characters/brawl/brawl-dj-smooth-t.png',
+  '/assets/characters/brawl/brawl-lady-starlight.png',
 ];
 
 // The source portraits have different facing directions. Normalize them toward the opponent.

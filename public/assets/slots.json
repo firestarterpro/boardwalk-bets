@@ -8,7 +8,7 @@
         600,
         400
       ],
-      "src": "/assets/production/world-boardwalk.png",
+      "src": "/assets/world/world-boardwalk.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/world-boardwalk-600x400.png); SHA-256: cc9ac5f69fbdbfa4ed5dd86bb85f9c242a68f470806a906c9e04ef52e86512da"
     },
@@ -17,7 +17,7 @@
         960,
         640
       ],
-      "src": "/assets/production/world-corridor.jpg",
+      "src": "/assets/world/world-corridor.jpg",
       "status": "production",
       "provenance": "Batch 9 world_corridor_left_door.jpg; Drive ID 1tpj4sClKDaiHQgvQbbBn_-syYzC0LKg-"
     },
@@ -26,7 +26,7 @@
         960,
         640
       ],
-      "src": "/assets/production/world-casino-spacious.jpg",
+      "src": "/assets/world/world-casino-spacious.jpg",
       "status": "production",
       "provenance": "Gemini orthogonal spacious Seafarer Casino (world_casino_spacious.jpg); Drive ID 1Tv5nrS_OThpcUOcuAwKj2XBCr4uz68tz"
     },
@@ -35,7 +35,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-player-contender.png",
+      "src": "/assets/characters/walking/walk-player-contender.png",
       "status": "production",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -62,7 +62,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-americana-topper.png",
+      "src": "/assets/themes/americana/theme-americana-topper.png",
       "status": "staged",
       "provenance": "Staged from harbor-lights-topper-1024x192.png; source retained outside generated slot."
     },
@@ -71,7 +71,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-americana.jpg",
+      "src": "/assets/themes/americana/bg-americana.jpg",
       "status": "production",
       "provenance": "Batch 4 harbor_lights_backdrop.jpg; Drive ID 1hMbZJLjQCJ4QJ4Rt9pHUHCo7iVofL7SC"
     },
@@ -80,7 +80,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-anchor.png",
+      "src": "/assets/themes/americana/theme-americana-sym-anchor.png",
       "status": "production",
       "provenance": "Meta Batch 2 Americana 10-symbol pack"
     },
@@ -89,7 +89,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-space-topper.png",
+      "src": "/assets/themes/space/theme-space-topper.png",
       "status": "staged",
       "provenance": "Staged from mission-control-topper-1024x192.png; source retained outside generated slot."
     },
@@ -98,7 +98,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-space.jpg",
+      "src": "/assets/themes/space/bg-space.jpg",
       "status": "production",
       "provenance": "Batch 4 mission_control_backdrop.jpg; Drive ID 15CjGMlV4lnzzTfQM6D98iA6JvEfkPdfD"
     },
@@ -107,7 +107,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-rocket.png",
+      "src": "/assets/themes/space/theme-space-sym-rocket.png",
       "status": "production",
       "provenance": "Meta Batch 4 Space symbol pack"
     },
@@ -116,7 +116,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-technology-topper.png",
+      "src": "/assets/themes/technology/theme-technology-topper.png",
       "status": "staged",
       "provenance": "Gemini master (ai_tech_topper.jpg); Drive ID 1L19BNVz35tXPia_TwI30UQZoUebyo4Hi"
     },
@@ -125,7 +125,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-technology.jpg",
+      "src": "/assets/themes/technology/bg-technology.jpg",
       "status": "production",
       "provenance": "Batch 4 signal_spark_backdrop.jpg; Drive ID 1WYZ1mAlImnsIxG5cwOin_RCD0hZjUhwl"
     },
@@ -134,7 +134,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-spark.png",
+      "src": "/assets/themes/technology/theme-technology-sym-spark.png",
       "status": "production",
       "provenance": "Meta Batch 3 Technology symbol pack"
     },
@@ -143,7 +143,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-sports-topper.png",
+      "src": "/assets/themes/sports/theme-sports-topper.png",
       "status": "staged",
       "provenance": "Gemini master (sports_cowboys_topper.jpg); Drive ID 1cG_qPE2GLFLN6azikZFLnh9W2g3f5Yw2"
     },
@@ -152,7 +152,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-sports.jpg",
+      "src": "/assets/themes/sports/bg-sports.jpg",
       "status": "production",
       "provenance": "Batch 4 starboard_showdown_backdrop.jpg; Drive ID 1smzu-309dRBKiAftVTT-OCTS6XVFObvd"
     },
@@ -161,7 +161,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-ball.png",
+      "src": "/assets/themes/sports/theme-sports-sym-ball.png",
       "status": "production",
       "provenance": "First symbol of the sports set; each reel symbol has its own theme.sports.sym slot"
     },
@@ -170,7 +170,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-sports-topper.png",
+      "src": "/assets/themes/sports/theme-sports-topper.png",
       "status": "staged",
       "provenance": "Gemini master (sports_cowboys_topper.jpg); Drive ID 1cG_qPE2GLFLN6azikZFLnh9W2g3f5Yw2"
     },
@@ -179,7 +179,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-sports.jpg",
+      "src": "/assets/themes/sports/bg-sports.jpg",
       "status": "production",
       "provenance": "Batch 4 starboard_showdown_backdrop.jpg; Drive ID 1smzu-309dRBKiAftVTT-OCTS6XVFObvd"
     },
@@ -188,7 +188,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-ball.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-ball.png",
       "status": "production",
       "provenance": "First symbol of the cowboys set; each reel symbol has its own theme.cowboys.sym slot"
     },
@@ -197,7 +197,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-country-topper.png",
+      "src": "/assets/themes/country/theme-country-topper.png",
       "status": "staged",
       "provenance": "Gemini master (tennessee_talkin_topper.jpg); Drive ID 1dlUXmloTzdO4iaEA5xGwE8NNZ2kGioOT"
     },
@@ -206,7 +206,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-country.jpg",
+      "src": "/assets/themes/country/bg-country.jpg",
       "status": "production",
       "provenance": "Meta Batch 1 theme-country-bg.jpg"
     },
@@ -215,7 +215,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-guitar.png",
+      "src": "/assets/themes/country/theme-country-sym-guitar.png",
       "status": "production",
       "provenance": "First symbol of the country set; each reel symbol has its own theme.country.sym slot"
     },
@@ -224,7 +224,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-internet-topper.png",
+      "src": "/assets/themes/internet/theme-internet-topper.png",
       "status": "staged",
       "provenance": "Gemini master (internet_topper.jpg); Drive ID 1vD1-aXCN7mSr7zQm_LXs-OilfDyjc2Uq"
     },
@@ -233,7 +233,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-internet.jpg",
+      "src": "/assets/themes/internet/bg-internet.jpg",
       "status": "production",
       "provenance": "Meta Batch 1 theme-internet-bg.jpg"
     },
@@ -242,7 +242,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-letter.png",
+      "src": "/assets/themes/internet/theme-internet-sym-letter.png",
       "status": "production",
       "provenance": "First symbol of the internet set; each reel symbol has its own theme.internet.sym slot"
     },
@@ -251,7 +251,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-entertainment-topper.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-topper.png",
       "status": "staged",
       "provenance": "Gemini master (movies_music_tv_topper.jpg); Drive ID 1XNPD_aRF-K9u9yxtXir3TAjYnfcOGzpy"
     },
@@ -260,7 +260,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-entertainment.jpg",
+      "src": "/assets/themes/entertainment/bg-entertainment.jpg",
       "status": "production",
       "provenance": "Batch 4 marquee_memories_backdrop.jpg; Drive ID 1lVPt5D39tzOnFHEL3M1cKO9LNP9xd3IY"
     },
@@ -269,7 +269,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-filmreel.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-filmreel.png",
       "status": "production",
       "provenance": "First symbol of the entertainment set; each reel symbol has its own theme.entertainment.sym slot"
     },
@@ -278,7 +278,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-garden-topper.png",
+      "src": "/assets/themes/garden/theme-garden-topper.png",
       "status": "production",
       "provenance": "Batch 4 seaside_garden_topper.jpg; Drive ID 1zdf85mG1j6DO9KwpHA9lBjqVLFSskGTG"
     },
@@ -287,7 +287,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-garden.jpg",
+      "src": "/assets/themes/garden/bg-garden.jpg",
       "status": "production",
       "provenance": "Meta Batch 1 theme-garden-bg.jpg"
     },
@@ -296,7 +296,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-sunflower.png",
+      "src": "/assets/themes/garden/theme-garden-sym-sunflower.png",
       "status": "production",
       "provenance": "First symbol of the garden set; each reel symbol has its own theme.garden.sym slot"
     },
@@ -305,7 +305,7 @@
         1024,
         192
       ],
-      "src": "/assets/production/theme-roadtrip-topper.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-topper.png",
       "status": "production",
       "provenance": "Batch 4 great_american_road_trip_topper.jpg; Drive ID 1rbUYtjWX2mXV7N1V6j4U6GGJBTEfQ1qE"
     },
@@ -314,7 +314,7 @@
         960,
         600
       ],
-      "src": "/assets/production/bg-roadtrip.jpg",
+      "src": "/assets/themes/roadtrip/bg-roadtrip.jpg",
       "status": "production",
       "provenance": "Meta Batch 1 theme-roadtrip-bg.jpg"
     },
@@ -323,7 +323,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-car.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-car.png",
       "status": "production",
       "provenance": "First symbol of the roadtrip set; each reel symbol has its own theme.roadtrip.sym slot"
     },
@@ -332,7 +332,7 @@
         1280,
         800
       ],
-      "src": "/assets/production/overlay-bonus.png",
+      "src": "/assets/story/overlay-bonus.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-OVERLAY-001-bonus-frame.png, Drive ID: 1lnwVBUehiZzDMU7fBfIfZIPiVLq-0QjB); SHA-256: 36cfa5da8226c31e47ea39061a5377eee56e256ee99fca932cd54ea2d84972da"
     },
@@ -341,7 +341,7 @@
         960,
         540
       ],
-      "src": "/assets/production/overlay-story.png",
+      "src": "/assets/story/overlay-story.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-OVERLAY-002-story-frame.png, Drive ID: 191Z6PMyXsNCG3HpWPy2VggPJl9y0VPBI); SHA-256: 24f1d55450848bf2676dadff3d226bfe0eb2c42c55c65ecae786d899b2a2f780"
     },
@@ -350,7 +350,7 @@
         960,
         640
       ],
-      "src": "/assets/production/world-lounge-spacious.jpg",
+      "src": "/assets/world/world-lounge-spacious.jpg",
       "status": "production",
       "provenance": "Gemini orthogonal spacious Promenade Casino (world_lounge_spacious.jpg); Drive ID 16uCV0SRzfShPcxzxmEuKJk91KcVsSBLA"
     },
@@ -359,7 +359,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-arcade.png",
+      "src": "/assets/cabinets/cabinet-arcade.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-arcade-128x192.png); SHA-256: 480a85585e777d9fda9abbe44e4856be2640f74189cdaa0a9faf0d285da08698"
     },
@@ -368,7 +368,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-butterfly.png",
+      "src": "/assets/cabinets/cabinet-butterfly.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-butterfly-128x192.png); SHA-256: 13571e86fe598e3f946cde87a9aa76895948c00910866a325a326f45b061fdb7"
     },
@@ -377,7 +377,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-entertainment.png",
+      "src": "/assets/cabinets/cabinet-entertainment.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-entertainment-128x192.png); SHA-256: 3be7b205de5930a0d3568bbd3346a080387ea68198978314be4fd65680494cf0"
     },
@@ -386,7 +386,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-garden.png",
+      "src": "/assets/cabinets/cabinet-garden.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-garden-128x192.png); SHA-256: 0d27efd14858df49d220edacc124009e41f0051823f167b387ba92b2f843a823"
     },
@@ -395,7 +395,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-harbor.png",
+      "src": "/assets/cabinets/cabinet-harbor.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-harbor-128x192.png); SHA-256: 4e00e6b2cefc57420bfa30b11b12c856d95f4e43f38995fba312edc3169c374a"
     },
@@ -404,7 +404,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-internet.png",
+      "src": "/assets/cabinets/cabinet-internet.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-internet-128x192.png); SHA-256: 37793b6fb7ae551e2e6290321333a99d5e49b4a11908c5b18a2f409efec4eb94"
     },
@@ -413,7 +413,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-keepsakes.png",
+      "src": "/assets/cabinets/cabinet-keepsakes.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-keepsakes-128x192.png); SHA-256: 021006006b5969a329321da21709d048ed2c90743587415b9d85c6d321688605"
     },
@@ -422,7 +422,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-mission.png",
+      "src": "/assets/cabinets/cabinet-mission.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-mission-128x192.png); SHA-256: baf3ed08cb2294820f74ee8c23c9f7de765d3d2d7bf4cc83603b810910a4ce5f"
     },
@@ -431,7 +431,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-moon.png",
+      "src": "/assets/cabinets/cabinet-moon.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-moon-128x192.png); SHA-256: 14425fad0d824d8bdf08ebba05c2bb8f6da26bb3bf6b37379f210f8b78e1724e"
     },
@@ -440,7 +440,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-motel.png",
+      "src": "/assets/cabinets/cabinet-motel.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-motel-128x192.png); SHA-256: 90a487debb9e09d9659d00cecc13f6f6e55af3d81714e9613982e20add276e78"
     },
@@ -449,7 +449,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-radio.png",
+      "src": "/assets/cabinets/cabinet-radio.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-radio-128x192.png); SHA-256: 9bdf5ab8c7e9d8826165f59070020bc23bb79573297964a3b2065cc67c1c1bdf"
     },
@@ -458,7 +458,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-rivalry.png",
+      "src": "/assets/cabinets/cabinet-rivalry.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-rivalry-128x192.png); SHA-256: c2ca8124c7784047b67a7f736028b3dc941a615e30a71d05104d0385ada737e2"
     },
@@ -467,7 +467,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-roadtrip.png",
+      "src": "/assets/cabinets/cabinet-roadtrip.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-roadtrip-128x192.png); SHA-256: 884614e7a894db584acbce32b997b4eb20a7c2ec20418c15baddcdc2ae1282d5"
     },
@@ -476,7 +476,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-signal.png",
+      "src": "/assets/cabinets/cabinet-signal.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-signal-128x192.png); SHA-256: 85e629de8714ce4dcf40bfe8127f304d2b301857bf1d09f453c8c8aa0e63950d"
     },
@@ -485,7 +485,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-starboard.png",
+      "src": "/assets/cabinets/cabinet-starboard.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starboard-128x192.png); SHA-256: 7c562dabac99b13dd262f4a68acde74f350a3ba4786dabb367a55574f4ffdfb0"
     },
@@ -494,7 +494,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-starlight.png",
+      "src": "/assets/cabinets/cabinet-starlight.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-starlight-128x192.png); SHA-256: 71a28a0b09e59ac780adced6621f9ad092228b8b6cdb2b6fe86e3838cd89bb3a"
     },
@@ -503,7 +503,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-sunday.png",
+      "src": "/assets/cabinets/cabinet-sunday.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-sunday-128x192.png); SHA-256: dfa4639ec88e7c2a3641f55a15b95e8b1777f3238c2134e1dc348ed777c28dc4"
     },
@@ -512,7 +512,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-synth.png",
+      "src": "/assets/cabinets/cabinet-synth.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-synth-128x192.png); SHA-256: 2d1bf1fa28d333a50e6bfe2d063640dc24f820b08e866edc5c1c59099487c273"
     },
@@ -521,7 +521,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-tallships.png",
+      "src": "/assets/cabinets/cabinet-tallships.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-tallships-128x192.png); SHA-256: 7f88c477b6847971528f1d508a5e17935fe948e279a44f5d90fb0986b3d4c271"
     },
@@ -530,7 +530,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-track.png",
+      "src": "/assets/cabinets/cabinet-track.png",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/runtime/cab-track-128x192.png); SHA-256: 3d1c7a79b0a5ccaf91907e9530ad396cb8f4cb2052b4d1adea3d62bbb603e355"
     },
@@ -539,7 +539,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-tourist.png",
+      "src": "/assets/characters/portraits/portrait-tourist.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -548,7 +548,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-businessperson.png",
+      "src": "/assets/characters/portraits/portrait-businessperson.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -557,7 +557,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-soccer-parent.png",
+      "src": "/assets/characters/portraits/portrait-soccer-parent.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -566,7 +566,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-nurse.png",
+      "src": "/assets/characters/portraits/portrait-nurse.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -575,7 +575,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-invitation.jpg",
+      "src": "/assets/story/story-invitation.jpg",
       "status": "production",
       "provenance": "Gemini master story_slick_velvet_marquee.jpg, cropped to 16:9 and resized to 960x540; SHA-256: de80e0941d417439db74a796ffc40ecacc6ad32ac2e2191f4d37f3a1a7d77521"
     },
@@ -584,7 +584,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-marker.jpg",
+      "src": "/assets/story/story-marker.jpg",
       "status": "production",
       "provenance": "Gemini master story_crooked_compass.jpg, cropped to 16:9 and resized to 960x540; SHA-256: 40d0448999de2e070bb90c3d6274484bbbb0709c4bd9345f91d5d63e8377f348"
     },
@@ -593,7 +593,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-beacon.jpg",
+      "src": "/assets/story/story-beacon.jpg",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-002-relit-beacon.png, Drive ID: 1m5KspuHE4wmT_6qcp3xtgBeIZbnxH1OJ); SHA-256: d5bfbca6bc88e373108d50886799c5d50e04a88bfa0057538913412ca4e2403c; re-saved as JPG at the same size"
     },
@@ -602,7 +602,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-transmitter.jpg",
+      "src": "/assets/story/story-transmitter.jpg",
       "status": "production",
       "provenance": "Gemini master story_foxy_circuit_tech.jpg, cropped to 16:9 and resized to 960x540; SHA-256: d26696e12ea0ef363295bc6e3df27a43f912fccee45a79e1481943775270443b"
     },
@@ -611,7 +611,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-reply.jpg",
+      "src": "/assets/story/story-reply.jpg",
       "status": "production",
       "provenance": "Gemini master story_radio_decode.jpg, cropped to 16:9 and resized to 960x540; SHA-256: 295e218f7c1fbfaa135e6ac15d6eba09ecffa04b04d61f7679135992949e6262"
     },
@@ -620,7 +620,7 @@
         960,
         540
       ],
-      "src": "/assets/production/story-finale.jpg",
+      "src": "/assets/story/story-finale.jpg",
       "status": "staged",
       "provenance": "Gemini-generated v2 production art; Drive folder 12wElzGyzztA66LHyi1KXyiAR0cB7d_zI (02-gemini-outputs/masters/BB-STORY-004-observation-finale.png, Drive ID: 1H_HKHxQGyFf0t6Z8YXq_tkP_U7FItJ_R); SHA-256: 5ab38171f814ab1468a5ec75cccb51bbe29ecf47aed641f0a2f448c9568bb344; re-saved as JPG at the same size"
     },
@@ -629,7 +629,7 @@
         400,
         600
       ],
-      "src": "/assets/production/tennessee-character-master.png",
+      "src": "/assets/themes/tennessee/tennessee-character-master.png",
       "status": "staged",
       "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
@@ -638,7 +638,7 @@
         400,
         600
       ],
-      "src": "/assets/production/tennessee-character-backwoods.png",
+      "src": "/assets/themes/tennessee/tennessee-character-backwoods.png",
       "status": "staged",
       "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
@@ -647,7 +647,7 @@
         400,
         600
       ],
-      "src": "/assets/production/tennessee-character-cinderella.png",
+      "src": "/assets/themes/tennessee/tennessee-character-cinderella.png",
       "status": "staged",
       "provenance": "Owner Gemini master cast-v2 2026-12-15 (blonde), background removed, resized to 400x600"
     },
@@ -656,7 +656,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-tennessee.png",
+      "src": "/assets/cabinets/cabinet-tennessee.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); Drive ID 1ctMckWWXz5GxQnjKdjghi2ihkCwjUK1h; SHA-256: 781a5fa1c1a04039"
     },
@@ -665,7 +665,7 @@
         128,
         192
       ],
-      "src": "/assets/production/cabinet-tennessee.png",
+      "src": "/assets/cabinets/cabinet-tennessee.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); shared Promenade Encore showcase"
     },
@@ -674,7 +674,7 @@
         400,
         600
       ],
-      "src": "/assets/production/tennessee-cabinet-showcase.png",
+      "src": "/assets/themes/tennessee/tennessee-cabinet-showcase.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (04tennesseetalkincabinet.png, 1331x1996); Drive ID 1ctMckWWXz5GxQnjKdjghi2ihkCwjUK1h; SHA-256: 781a5fa1c1a04039"
     },
@@ -683,7 +683,7 @@
         960,
         540
       ],
-      "src": "/assets/production/tennessee-stage.jpg",
+      "src": "/assets/themes/tennessee/tennessee-stage.jpg",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (05emptycharacterstage.jpg, 2720x1530); Drive ID 1x_d9BWSMPAfKn-ZdZYM6fY9DJ1MsFgfU; SHA-256: fafbe8235b559b7e"
     },
@@ -692,7 +692,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-storybook.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-storybook.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (06mothergoosestorybook.png, 1638x1638); Drive ID 1FhzwnutlorrKHT5cbvIiBkqXfvmCglKw; SHA-256: df815bd9bacea275"
     },
@@ -701,7 +701,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-butterfly.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-butterfly.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (07butterflytransform.png, 1638x1638); Drive ID 1_yl55bMEJ_R6ds_FetjxhjaXBkAPZISA; SHA-256: 448446da8435903d"
     },
@@ -710,7 +710,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-wild.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-wild.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (08rhinestone_wild.png, 1638x1638); Drive ID 1O8GFlPX5CB8PjQdTJbEoq_iI3GfL40-3; SHA-256: d6bdcde8e011acc6"
     },
@@ -719,7 +719,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-golden-egg.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-golden-egg.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (09goldenegg.png, 1638x1638); Drive ID 1vYuCwLFwJrfTgaIrXGn1gti6OlWshSgl; SHA-256: 1cd3782be9a3c5bf"
     },
@@ -728,7 +728,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-guitar.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-guitar.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (10jeweledguitar.png, 1638x1638); Drive ID 1Qtnke0dSZDBcy6XdPVy3rhbLF9RlReQA; SHA-256: 594eaf25fc971c79"
     },
@@ -737,7 +737,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-mic.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-mic.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (11vintagemic.png, 1638x1638); Drive ID 1xCnZeGj2zOgUxefn4qo76-HAN3fZT2k4; SHA-256: 9fc4515898042d4c"
     },
@@ -746,7 +746,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-boot.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-boot.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (12cinderellaboot.png, 1638x1638); Drive ID 1TyZycA1WxYrmfGY-AcWBCbSgCZxHXTE0; SHA-256: 7b816c8fddb7a9a8"
     },
@@ -755,7 +755,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-goose.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-goose.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (13mothergoose.png, 1638x1638); Drive ID 1u7fXk4_vw0qu9DVYHfCIw_A9w0-WAfle; SHA-256: d885d4aa2de6d694"
     },
@@ -764,7 +764,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-hat.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-hat.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (14rhinestonehat.png, 1638x1638); Drive ID 17HuBCPEfd1Om9GoasO4I-DOFvKWeSzsu; SHA-256: 1be31c718d1b7742"
     },
@@ -773,7 +773,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-fiddle.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-fiddle.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (15jeweledfiddle.png, 1638x1638); Drive ID 1mcmVGzRz5g9RMchpZDK1dbSfa49xM7VR; SHA-256: 261056d603c8bea6"
     },
@@ -782,7 +782,7 @@
         256,
         256
       ],
-      "src": "/assets/production/tennessee-sym-horseshoe.png",
+      "src": "/assets/themes/tennessee/tennessee-sym-horseshoe.png",
       "status": "staged",
       "provenance": "Gemini-generated Tennessee Talkin' master (16rhinestonehorseshoe.png, 1638x1638); Drive ID 17nURHG18zi7MlmXvGuT7Ad1Q0GI2x29U; SHA-256: a3bfd6f94659be28"
     },
@@ -791,7 +791,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-slick-velvet.png",
+      "src": "/assets/characters/portraits/portrait-slick-velvet.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -800,7 +800,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-captain-thunder.png",
+      "src": "/assets/characters/portraits/portrait-captain-thunder.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -809,7 +809,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-foxy-circuit.png",
+      "src": "/assets/characters/portraits/portrait-foxy-circuit.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -818,7 +818,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-dj-smooth-t.png",
+      "src": "/assets/characters/portraits/portrait-dj-smooth-t.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -827,7 +827,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-lady-starlight.png",
+      "src": "/assets/characters/portraits/portrait-lady-starlight.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -836,7 +836,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-player-contender.png",
+      "src": "/assets/characters/portraits/portrait-player-contender.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -845,7 +845,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-lucky-larry.png",
+      "src": "/assets/characters/portraits/portrait-lucky-larry.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -854,7 +854,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-roulette-rita.png",
+      "src": "/assets/characters/portraits/portrait-roulette-rita.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -863,7 +863,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-dice-duke.png",
+      "src": "/assets/characters/portraits/portrait-dice-duke.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -872,7 +872,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-velvet-vanessa.png",
+      "src": "/assets/characters/portraits/portrait-velvet-vanessa.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -881,7 +881,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-coin-charlie.png",
+      "src": "/assets/characters/portraits/portrait-coin-charlie.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -890,7 +890,7 @@
         320,
         320
       ],
-      "src": "/assets/production/portrait-sailor-sam.png",
+      "src": "/assets/characters/portraits/portrait-sailor-sam.png",
       "status": "staged",
       "provenance": "Cropped from the matching owner brawl cutout, skin tone varied"
     },
@@ -899,7 +899,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-captain-thunder.png",
+      "src": "/assets/characters/walking/walk-captain-thunder.png",
       "status": "staged",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -908,7 +908,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-dj-smooth-t.png",
+      "src": "/assets/characters/walking/walk-dj-smooth-t.png",
       "status": "staged",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -917,7 +917,7 @@
         960,
         540
       ],
-      "src": "/assets/production/brawl-arena-backdrop.jpg",
+      "src": "/assets/world/brawl-arena-backdrop.jpg",
       "status": "staged",
       "provenance": "Gemini master (funk_brawl_arena_backdrop.jpg, 2720x1530); Drive ID 1E7bOX4mgFPG_5WmR8qudgAlX_1f760_r; SHA-256: 318172943918a929"
     },
@@ -926,7 +926,7 @@
         600,
         400
       ],
-      "src": "/assets/production/world-deck.jpg",
+      "src": "/assets/world/world-deck.jpg",
       "status": "staged",
       "provenance": "Gemini master (observation_deck_map.jpg, 2496x1664); Drive ID 1D9KYu_HJB95GHmc8vAsQ_0d5ETZ2nbDL; SHA-256: 918ccaed6ff0d241"
     },
@@ -935,7 +935,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-slick-velvet.png",
+      "src": "/assets/characters/walking/walk-slick-velvet.png",
       "status": "staged",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -944,7 +944,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-foxy-circuit.png",
+      "src": "/assets/characters/walking/walk-foxy-circuit.png",
       "status": "staged",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -953,7 +953,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-lady-starlight.png",
+      "src": "/assets/characters/walking/walk-lady-starlight.png",
       "status": "staged",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -962,7 +962,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-lucky-larry.png",
+      "src": "/assets/characters/walking/walk-lucky-larry.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -971,7 +971,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-roulette-rita.png",
+      "src": "/assets/characters/walking/walk-roulette-rita.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -980,7 +980,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-dice-duke.png",
+      "src": "/assets/characters/walking/walk-dice-duke.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -989,7 +989,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-velvet-vanessa.png",
+      "src": "/assets/characters/walking/walk-velvet-vanessa.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -998,7 +998,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-coin-charlie.png",
+      "src": "/assets/characters/walking/walk-coin-charlie.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -1007,7 +1007,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-sailor-sam.png",
+      "src": "/assets/characters/walking/walk-sailor-sam.png",
       "status": "production",
       "provenance": "Owner Gemini master cast-v2 2026-12-15, background removed, frames aligned"
     },
@@ -1016,7 +1016,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-player-contender.png",
+      "src": "/assets/characters/brawl/brawl-player-contender.png",
       "status": "staged",
       "provenance": "Gemini master (player_boardwalk_contender_brawl_cutout.png); Drive ID 1t3HjEVxtUKL5MdO7OzjujQ9Miai5hRK8; SHA-256: f2b404c650b981fc; skin tone varied 2026-12-15"
     },
@@ -1025,7 +1025,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-slick-velvet.png",
+      "src": "/assets/characters/brawl/brawl-slick-velvet.png",
       "status": "staged",
       "provenance": "Gemini master (slick_velvet_brawl_cutout.png); Drive ID 1fCMrls5YD3ghhz_pQ0i9Spkd3PV6fa6s; SHA-256: 359f33f011967979; skin tone varied 2026-12-15"
     },
@@ -1034,7 +1034,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-captain-thunder.png",
+      "src": "/assets/characters/brawl/brawl-captain-thunder.png",
       "status": "staged",
       "provenance": "Gemini master (captain_thunder_brawl_cutout.png); Drive ID 1i-DCZFZIdPrdUnNdzagjGh9COghmumAH; SHA-256: 548fb359cdba90f2; skin tone varied 2026-12-15"
     },
@@ -1043,7 +1043,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-foxy-circuit.png",
+      "src": "/assets/characters/brawl/brawl-foxy-circuit.png",
       "status": "staged",
       "provenance": "Gemini master (foxy_circuit_brawl_cutout.png); Drive ID 1peTvdFj7o3lD7rDSnBJ116NCtChuMR0w; SHA-256: c5d482f164b16682; skin tone varied 2026-12-15"
     },
@@ -1052,7 +1052,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-dj-smooth-t.png",
+      "src": "/assets/characters/brawl/brawl-dj-smooth-t.png",
       "status": "staged",
       "provenance": "Gemini master (dj_smooth_t_brawl_cutout.png); Drive ID 17GcQ71LZHhHI1_ipbutLWzeoOb6RpEDV; SHA-256: 9c236824c8fde1f9; skin tone varied 2026-12-15"
     },
@@ -1061,7 +1061,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-lady-starlight.png",
+      "src": "/assets/characters/brawl/brawl-lady-starlight.png",
       "status": "staged",
       "provenance": "Gemini master (lady_starlight_brawl_cutout.png); Drive ID 1her0nqwGAG-I4pShSw3xcOY7qyP1ixVj; SHA-256: 63cb8b8f8f2d45e1; skin tone varied 2026-12-15"
     },
@@ -1070,7 +1070,7 @@
         1024,
         256
       ],
-      "src": "/assets/production/boardwalk-dynamite-banner.png",
+      "src": "/assets/world/boardwalk-dynamite-banner.png",
       "status": "staged",
       "provenance": "Gemini master (boardwalk_dynamite_title_banner.png); Drive ID 1oLn6XO86DdvZ5BIWItE7DRmxFsIYfq62"
     },
@@ -1079,7 +1079,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-hero-tourist.png",
+      "src": "/assets/characters/walking/walk-hero-tourist.png",
       "status": "production",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -1088,7 +1088,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-hero-businessman.png",
+      "src": "/assets/characters/walking/walk-hero-businessman.png",
       "status": "production",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -1097,7 +1097,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-hero-soccer-mom.png",
+      "src": "/assets/characters/walking/walk-hero-soccer-mom.png",
       "status": "production",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -1106,7 +1106,7 @@
         512,
         384
       ],
-      "src": "/assets/production/walk-hero-nurse.png",
+      "src": "/assets/characters/walking/walk-hero-nurse.png",
       "status": "production",
       "provenance": "Frames aligned from the owner walking sheet master, skin tone varied"
     },
@@ -1115,7 +1115,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-hero-tourist.png",
+      "src": "/assets/characters/brawl/brawl-hero-tourist.png",
       "status": "production",
       "provenance": "Batch 6 hero_tourist_brawl_cutout.png; Drive ID 1cheK1jwxI-g2UF1MVKNTu_KGweOQPqDN; skin tone varied 2026-12-15"
     },
@@ -1124,7 +1124,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-hero-businessman.png",
+      "src": "/assets/characters/brawl/brawl-hero-businessman.png",
       "status": "production",
       "provenance": "Batch 6 hero_businessman_brawl_cutout.png; Drive ID 1psmRoasNvY5zVXmjNdB9RwNfDUEKvXdn; skin tone varied 2026-12-15"
     },
@@ -1133,7 +1133,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-hero-soccer-mom.png",
+      "src": "/assets/characters/brawl/brawl-hero-soccer-mom.png",
       "status": "production",
       "provenance": "Batch 6 hero_soccer_mom_brawl_cutout.png; Drive ID 1suHJpL6_RFlcyFWMjXpteVjtMqGp2cQb; skin tone varied 2026-12-15"
     },
@@ -1142,7 +1142,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-hero-nurse.png",
+      "src": "/assets/characters/brawl/brawl-hero-nurse.png",
       "status": "production",
       "provenance": "Batch 6 hero_nurse_brawl_cutout.png; Drive ID 1keZ80iYCXZ5pBFJu1PHfn_GKyBu-sfD8; skin tone varied 2026-12-15"
     },
@@ -1151,7 +1151,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-lucky-larry.png",
+      "src": "/assets/characters/brawl/brawl-lucky-larry.png",
       "status": "production",
       "provenance": "Batch 7 lucky_larry_brawl_cutout.png; Drive ID 1Ulq-R6K2egMFAFzAZmpDv1qdmlzPvLt8; skin tone varied 2026-12-15"
     },
@@ -1160,7 +1160,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-roulette-rita.png",
+      "src": "/assets/characters/brawl/brawl-roulette-rita.png",
       "status": "production",
       "provenance": "Batch 7 roulette_rita_brawl_cutout.png; Drive ID 1Wrtc7GuVYnNBc6EO7wSX9l-9JLFDwXLk; skin tone varied 2026-12-15"
     },
@@ -1169,7 +1169,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-dice-duke.png",
+      "src": "/assets/characters/brawl/brawl-dice-duke.png",
       "status": "production",
       "provenance": "Batch 7 dice_rolling_duke_brawl_cutout.png; Drive ID 18AVnQUJCazNChMZHPyGWnpcsD6OpY9rG; skin tone varied 2026-12-15"
     },
@@ -1178,7 +1178,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-velvet-vanessa.png",
+      "src": "/assets/characters/brawl/brawl-velvet-vanessa.png",
       "status": "production",
       "provenance": "Batch 7 velvet_vanessa_brawl_cutout.png; Drive ID 1614Xqv02z7sfeWuTz_yhCnN5J9w7I0WD; skin tone varied 2026-12-15"
     },
@@ -1187,7 +1187,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-coin-charlie.png",
+      "src": "/assets/characters/brawl/brawl-coin-charlie.png",
       "status": "production",
       "provenance": "Batch 7 coin_cup_charlie_brawl_cutout.png; Drive ID 18b4i3hAb1MoXpyT_bGZL3iPsa85NAIyf; skin tone varied 2026-12-15"
     },
@@ -1196,7 +1196,7 @@
         512,
         512
       ],
-      "src": "/assets/production/brawl-sailor-sam.png",
+      "src": "/assets/characters/brawl/brawl-sailor-sam.png",
       "status": "production",
       "provenance": "Batch 7 sailor_sam_brawl_cutout.png; Drive ID 1_1t6TKAM41KUhZMCWtDHz6n-DMjT6RVK; skin tone varied 2026-12-15"
     },
@@ -1205,7 +1205,7 @@
         960,
         640
       ],
-      "src": "/assets/production/world-vip.jpg",
+      "src": "/assets/world/world-vip.jpg",
       "status": "production",
       "provenance": "Batch 9 world_secret_vip.jpg; Drive ID 1VbH-zTBiNXxWaU41Ljsp9vhxmGTk32Lh"
     },
@@ -1214,7 +1214,7 @@
         800,
         450
       ],
-      "src": "/assets/production/pit-blackjack-felt.jpg",
+      "src": "/assets/world/pit-blackjack-felt.jpg",
       "status": "production",
       "provenance": "Batch 9 pit_blackjack_felt.png; Drive ID 12mXYSPM79P_xJZsN16i4QGwIvzH8Sx0N"
     },
@@ -1223,7 +1223,7 @@
         384,
         384
       ],
-      "src": "/assets/production/pit-roulette-wheel.png",
+      "src": "/assets/world/pit-roulette-wheel.png",
       "status": "production",
       "provenance": "Batch 9 pit_roulette_wheel.png; Drive ID 1q3ndxbobOtHXa9E8zAQN-g1cMmggNwTw"
     },
@@ -1232,7 +1232,7 @@
         720,
         720
       ],
-      "src": "/assets/production/shared-reel-frame.jpg",
+      "src": "/assets/story/shared-reel-frame.jpg",
       "status": "production",
       "provenance": "Meta Uniform Frame 9dbdac52e6ba62a7"
     },
@@ -1241,7 +1241,7 @@
         800,
         800
       ],
-      "src": "/assets/production/bonus-egg-backdrop.jpg",
+      "src": "/assets/story/bonus-egg-backdrop.jpg",
       "status": "production",
       "provenance": "Meta Golden Egg Bonus cfc71cae95b0d19d"
     },
@@ -1250,7 +1250,7 @@
         360,
         1080
       ],
-      "src": "/assets/production/soul-funk-side-banner.jpg",
+      "src": "/assets/story/soul-funk-side-banner.jpg",
       "status": "production",
       "provenance": "Meta Soul-Funk Banner 2cd310b41ed2ac11"
     },
@@ -1259,7 +1259,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-anchor.png",
+      "src": "/assets/themes/americana/theme-americana-sym-anchor.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-anchor.png"
     },
@@ -1268,7 +1268,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-beacon.png",
+      "src": "/assets/themes/americana/theme-americana-sym-beacon.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-beacon.png"
     },
@@ -1277,7 +1277,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-shell.png",
+      "src": "/assets/themes/americana/theme-americana-sym-shell.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-shell.png"
     },
@@ -1286,7 +1286,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-star.png",
+      "src": "/assets/themes/americana/theme-americana-sym-star.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-star.png"
     },
@@ -1295,7 +1295,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-flag.png",
+      "src": "/assets/themes/americana/theme-americana-sym-flag.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-flag.png"
     },
@@ -1304,7 +1304,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-boat.png",
+      "src": "/assets/themes/americana/theme-americana-sym-boat.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-boat.png"
     },
@@ -1313,7 +1313,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-compass.png",
+      "src": "/assets/themes/americana/theme-americana-sym-compass.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-compass.png"
     },
@@ -1322,7 +1322,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-waves.png",
+      "src": "/assets/themes/americana/theme-americana-sym-waves.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-waves.png"
     },
@@ -1331,7 +1331,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-knot.png",
+      "src": "/assets/themes/americana/theme-americana-sym-knot.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-knot.png"
     },
@@ -1340,7 +1340,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-americana-sym-wild.png",
+      "src": "/assets/themes/americana/theme-americana-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 2 theme-americana-sym-wild.png"
     },
@@ -1349,7 +1349,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-spark.png",
+      "src": "/assets/themes/technology/theme-technology-sym-spark.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-spark.png"
     },
@@ -1358,7 +1358,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-dish.png",
+      "src": "/assets/themes/technology/theme-technology-sym-dish.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-dish.png"
     },
@@ -1367,7 +1367,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-star.png",
+      "src": "/assets/themes/technology/theme-technology-sym-star.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-star.png"
     },
@@ -1376,7 +1376,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-frame.png",
+      "src": "/assets/themes/technology/theme-technology-sym-frame.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-frame.png"
     },
@@ -1385,7 +1385,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-brush.png",
+      "src": "/assets/themes/technology/theme-technology-sym-brush.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-brush.png"
     },
@@ -1394,7 +1394,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-bot.png",
+      "src": "/assets/themes/technology/theme-technology-sym-bot.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-bot.png"
     },
@@ -1403,7 +1403,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-controls.png",
+      "src": "/assets/themes/technology/theme-technology-sym-controls.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-controls.png"
     },
@@ -1412,7 +1412,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-camera.png",
+      "src": "/assets/themes/technology/theme-technology-sym-camera.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-camera.png"
     },
@@ -1421,7 +1421,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-monitor.png",
+      "src": "/assets/themes/technology/theme-technology-sym-monitor.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-monitor.png"
     },
@@ -1430,7 +1430,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-wild.png",
+      "src": "/assets/themes/technology/theme-technology-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 3 theme-technology-sym-wild.png"
     },
@@ -1439,7 +1439,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-rocket.png",
+      "src": "/assets/themes/space/theme-space-sym-rocket.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-rocket.png"
     },
@@ -1448,7 +1448,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-orbit.png",
+      "src": "/assets/themes/space/theme-space-sym-orbit.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-orbit.png"
     },
@@ -1457,7 +1457,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-moon.png",
+      "src": "/assets/themes/space/theme-space-sym-moon.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-moon.png"
     },
@@ -1466,7 +1466,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-relay.png",
+      "src": "/assets/themes/space/theme-space-sym-relay.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-relay.png"
     },
@@ -1475,7 +1475,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-galaxy.png",
+      "src": "/assets/themes/space/theme-space-sym-galaxy.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-galaxy.png"
     },
@@ -1484,7 +1484,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-wild.png",
+      "src": "/assets/themes/space/theme-space-sym-wild.png",
       "status": "production",
       "provenance": "Meta Batch 4 theme-space-sym-wild.png"
     },
@@ -1493,7 +1493,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-ball.png",
+      "src": "/assets/themes/sports/theme-sports-sym-ball.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302247014_05ee891a.png, trimmed and resized to 256x256; SHA-256: 763a6b26b0478dcb"
     },
@@ -1502,7 +1502,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-trophy.png",
+      "src": "/assets/themes/sports/theme-sports-sym-trophy.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302271799_eb466761.png, trimmed and resized to 256x256; SHA-256: e7c68c2a639f0e69"
     },
@@ -1511,7 +1511,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-helmet.png",
+      "src": "/assets/themes/sports/theme-sports-sym-helmet.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302792033_93f24ecd.png, trimmed and resized to 256x256; SHA-256: 2e6bdcda65dc8a9e"
     },
@@ -1520,7 +1520,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-star.png",
+      "src": "/assets/themes/sports/theme-sports-sym-star.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302804391_a82a4cb8.png, trimmed and resized to 256x256; SHA-256: c99f6f76a16eab73"
     },
@@ -1529,7 +1529,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-flag.png",
+      "src": "/assets/themes/sports/theme-sports-sym-flag.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302808605_40fd2d1b.png, trimmed and resized to 256x256; SHA-256: 32d1db1103697256"
     },
@@ -1538,7 +1538,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-shoe.png",
+      "src": "/assets/themes/sports/theme-sports-sym-shoe.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302811916_fdc44cdb.png, trimmed and resized to 256x256; SHA-256: a142eb5fc014a02e"
     },
@@ -1547,7 +1547,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-medal.png",
+      "src": "/assets/themes/sports/theme-sports-sym-medal.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302818296_5a105694.png, trimmed and resized to 256x256; SHA-256: 7b4a7da1191761c4"
     },
@@ -1556,7 +1556,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-timer.png",
+      "src": "/assets/themes/sports/theme-sports-sym-timer.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302821545_4238e2af.png, trimmed and resized to 256x256; SHA-256: 80d2bdf7277a91e7"
     },
@@ -1565,7 +1565,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-jersey.png",
+      "src": "/assets/themes/sports/theme-sports-sym-jersey.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302824628_dfc62f20.png, trimmed and resized to 256x256; SHA-256: 9956c4d64f2e8c36"
     },
@@ -1574,7 +1574,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-confetti.png",
+      "src": "/assets/themes/sports/theme-sports-sym-confetti.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302834482_611897ad.png, trimmed and resized to 256x256; SHA-256: b5d422b9199be512"
     },
@@ -1583,7 +1583,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-sports-sym-wild.png",
+      "src": "/assets/themes/sports/theme-sports-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302280997_18f89588.png, trimmed and resized to 256x256; SHA-256: 31dd1a0320aebdf3"
     },
@@ -1592,7 +1592,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-ball.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-ball.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-football.png, trimmed and resized to 256x256; SHA-256: 0493d1dc2feecedf"
     },
@@ -1601,7 +1601,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-star.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-star.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-star.png, trimmed and resized to 256x256; SHA-256: 4ade7f779bbf25ff"
     },
@@ -1610,7 +1610,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-arena.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-arena.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-stadium.png, trimmed and resized to 256x256; SHA-256: dba14d16dbfa7296"
     },
@@ -1619,7 +1619,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-trophy.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-trophy.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-trophy.png, trimmed and resized to 256x256; SHA-256: 3950937eeeca129d"
     },
@@ -1628,7 +1628,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-helmet.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-helmet.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-helmet.png, trimmed and resized to 256x256; SHA-256: 5e3be417381f6182"
     },
@@ -1637,7 +1637,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-studio.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-studio.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-mic.png, trimmed and resized to 256x256; SHA-256: edc6802ba0689928"
     },
@@ -1646,7 +1646,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-cowboys-sym-wild.png",
+      "src": "/assets/themes/cowboys/theme-cowboys-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied theme-cowboys-sym-wild.png, trimmed and resized to 256x256; SHA-256: 3b40389498140636"
     },
@@ -1655,7 +1655,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-guitar.png",
+      "src": "/assets/themes/country/theme-country-sym-guitar.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-guitar.png, trimmed and resized to 256x256; SHA-256: 7d6a980a7c6f95d0"
     },
@@ -1664,7 +1664,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-mic.png",
+      "src": "/assets/themes/country/theme-country-sym-mic.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-mic.png, trimmed and resized to 256x256; SHA-256: be2edb7cee6d9eb5"
     },
@@ -1673,7 +1673,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-spot.png",
+      "src": "/assets/themes/country/theme-country-sym-spot.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-star.png, trimmed and resized to 256x256; SHA-256: 4ade7f779bbf25ff"
     },
@@ -1682,7 +1682,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-note.png",
+      "src": "/assets/themes/country/theme-country-sym-note.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-music.png, trimmed and resized to 256x256; SHA-256: 04963a4f8838dcd2"
     },
@@ -1691,7 +1691,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-radio.png",
+      "src": "/assets/themes/country/theme-country-sym-radio.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-radio.png, trimmed and resized to 256x256; SHA-256: 6cf16e89187253b0"
     },
@@ -1700,7 +1700,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-studio.png",
+      "src": "/assets/themes/country/theme-country-sym-studio.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-studio.png, trimmed and resized to 256x256; SHA-256: cac6c298f22a7a7f"
     },
@@ -1709,7 +1709,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-record.png",
+      "src": "/assets/themes/country/theme-country-sym-record.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-record.png, trimmed and resized to 256x256; SHA-256: e737cb969504ce03"
     },
@@ -1718,7 +1718,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-sliders.png",
+      "src": "/assets/themes/country/theme-country-sym-sliders.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-sliders.png, trimmed and resized to 256x256; SHA-256: bedeb2d7b69bca6d"
     },
@@ -1727,7 +1727,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-country-sym-wild.png",
+      "src": "/assets/themes/country/theme-country-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied theme-country-sym-wild.png, trimmed and resized to 256x256; SHA-256: 36dcdfb51a7e06bc"
     },
@@ -1736,7 +1736,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-letter.png",
+      "src": "/assets/themes/internet/theme-internet-sym-letter.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303854509_7df59ee2.png, trimmed and resized to 256x256; SHA-256: 55ce9989314b19d3"
     },
@@ -1745,7 +1745,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-megaphone.png",
+      "src": "/assets/themes/internet/theme-internet-sym-megaphone.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303847259_a9f9f8fa.png, trimmed and resized to 256x256; SHA-256: 9a8c94e475f9e4fb"
     },
@@ -1754,7 +1754,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-camera.png",
+      "src": "/assets/themes/internet/theme-internet-sym-camera.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303864250_6884ed7d.png, trimmed and resized to 256x256; SHA-256: 4006dc942f28e46f"
     },
@@ -1763,7 +1763,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-rainbow.png",
+      "src": "/assets/themes/internet/theme-internet-sym-rainbow.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303869913_86b27fd6.png, trimmed and resized to 256x256; SHA-256: 1ebd0dcb9357fae0"
     },
@@ -1772,7 +1772,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-chat.png",
+      "src": "/assets/themes/internet/theme-internet-sym-chat.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303874543_241e09c1.png, trimmed and resized to 256x256; SHA-256: 0b4dd1f9d06a5443"
     },
@@ -1781,7 +1781,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-floppy.png",
+      "src": "/assets/themes/internet/theme-internet-sym-floppy.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303879133_f1b92657.png, trimmed and resized to 256x256; SHA-256: 3be7f3d1d76c9e09"
     },
@@ -1790,7 +1790,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-vhs.png",
+      "src": "/assets/themes/internet/theme-internet-sym-vhs.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303882663_1b6a118a.png, trimmed and resized to 256x256; SHA-256: 4d13943267a861e1"
     },
@@ -1799,7 +1799,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-phone.png",
+      "src": "/assets/themes/internet/theme-internet-sym-phone.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303887142_e4b243c0.png, trimmed and resized to 256x256; SHA-256: 76d25637a3cf3e30"
     },
@@ -1808,7 +1808,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-books.png",
+      "src": "/assets/themes/internet/theme-internet-sym-books.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303897689_abb13f45.png, trimmed and resized to 256x256; SHA-256: f1abe8a1730e045c"
     },
@@ -1817,7 +1817,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-flashcam.png",
+      "src": "/assets/themes/internet/theme-internet-sym-flashcam.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303902652_609d7c9d.png, trimmed and resized to 256x256; SHA-256: 0f6dcd55fe5684f3"
     },
@@ -1826,7 +1826,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-internet-sym-wild.png",
+      "src": "/assets/themes/internet/theme-internet-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303909344_2ce09f3e.png, trimmed and resized to 256x256; SHA-256: d836795cd66445e9"
     },
@@ -1835,7 +1835,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-filmreel.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-filmreel.png",
       "status": "production",
       "provenance": "Owner supplied media_1797304981411_a21cdfa2.png, trimmed and resized to 256x256; SHA-256: 047a6c31f45576af"
     },
@@ -1844,7 +1844,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-studio.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-studio.png",
       "status": "production",
       "provenance": "Owner supplied media_1797304992525_4f9ba473.png, trimmed and resized to 256x256; SHA-256: bade141d6d515edd"
     },
@@ -1853,7 +1853,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-tv.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-tv.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305007632_176e94a2.png, trimmed and resized to 256x256; SHA-256: 5429c69371b49395"
     },
@@ -1862,7 +1862,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-controller.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-controller.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305017722_55bd3793.png, trimmed and resized to 256x256; SHA-256: a2822fb336d957e3"
     },
@@ -1871,7 +1871,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-ticket.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-ticket.png",
       "status": "production",
       "provenance": "Owner supplied media_1797304975124_e2def5dd.png, trimmed and resized to 256x256; SHA-256: d33f6eec95978e91"
     },
@@ -1880,7 +1880,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-joystick.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-joystick.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305398594_13cc5aa9.png, trimmed and resized to 256x256; SHA-256: 182b2f17fe9757e4"
     },
@@ -1889,7 +1889,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-alien.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-alien.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305402353_6edca9e3.png, trimmed and resized to 256x256; SHA-256: bb99cc70a30f343a"
     },
@@ -1898,7 +1898,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-puzzle.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-puzzle.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305406732_3280e5ed.png, trimmed and resized to 256x256; SHA-256: 3131b094a20b08ed"
     },
@@ -1907,7 +1907,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-gem.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-gem.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305411370_e7fde41d.png, trimmed and resized to 256x256; SHA-256: c0856a9cdc5105a9"
     },
@@ -1916,7 +1916,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-rocket.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-rocket.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305415544_d40f2ebe.png, trimmed and resized to 256x256; SHA-256: 28a5813297402449"
     },
@@ -1925,7 +1925,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-entertainment-sym-wild.png",
+      "src": "/assets/themes/entertainment/theme-entertainment-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305021409_70ffd828.png, trimmed and resized to 256x256; SHA-256: 15b095f7aea244f0"
     },
@@ -1934,7 +1934,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-sunflower.png",
+      "src": "/assets/themes/garden/theme-garden-sym-sunflower.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302964355_4f1bab21.png, trimmed and resized to 256x256; SHA-256: 8c8817884c79f2bc"
     },
@@ -1943,7 +1943,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-butterfly.png",
+      "src": "/assets/themes/garden/theme-garden-sym-butterfly.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302978387_073261b7.png, trimmed and resized to 256x256; SHA-256: 2531f54a7d6a8bbb"
     },
@@ -1952,7 +1952,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-tulip.png",
+      "src": "/assets/themes/garden/theme-garden-sym-tulip.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303912474_dcb4bd36.png, trimmed and resized to 256x256; SHA-256: d34e148818d425cc"
     },
@@ -1961,7 +1961,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-bee.png",
+      "src": "/assets/themes/garden/theme-garden-sym-bee.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303916171_894d50fc.png, trimmed and resized to 256x256; SHA-256: 32b4df27d1ca113c"
     },
@@ -1970,7 +1970,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-herb.png",
+      "src": "/assets/themes/garden/theme-garden-sym-herb.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303920065_db7cb120.png, trimmed and resized to 256x256; SHA-256: fd2703fb1474cc8c"
     },
@@ -1979,7 +1979,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-blossom.png",
+      "src": "/assets/themes/garden/theme-garden-sym-blossom.png",
       "status": "production",
       "provenance": "Owner supplied media_1797303924489_e4bb16bd.png, trimmed and resized to 256x256; SHA-256: 3f89ba30d9b0b3e5"
     },
@@ -1988,7 +1988,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-leaves.png",
+      "src": "/assets/themes/garden/theme-garden-sym-leaves.png",
       "status": "production",
       "provenance": "Owner supplied media_1797304091731_d451ffb3.png, trimmed and resized to 256x256; SHA-256: b1c9c4d7b503a1ed"
     },
@@ -1997,7 +1997,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-hibiscus.png",
+      "src": "/assets/themes/garden/theme-garden-sym-hibiscus.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302968280_b1bb88d5.png, trimmed and resized to 256x256; SHA-256: 662c916378eb3b94"
     },
@@ -2006,7 +2006,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-garden-sym-wild.png",
+      "src": "/assets/themes/garden/theme-garden-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302990427_466b0297.png, trimmed and resized to 256x256; SHA-256: fe087e480d1d7789"
     },
@@ -2015,7 +2015,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-car.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-car.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305025900_912794e0.png, trimmed and resized to 256x256; SHA-256: aefbbcdb019ce305"
     },
@@ -2024,7 +2024,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-gaspump.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-gaspump.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305062279_c491f775.png, trimmed and resized to 256x256; SHA-256: ea363732634a0405"
     },
@@ -2033,7 +2033,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-mountain.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-mountain.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305131396_821d265c.png, trimmed and resized to 256x256; SHA-256: 9377f765ba4a4276"
     },
@@ -2042,7 +2042,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-roadsign.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-roadsign.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305068224_de135bc3.png, trimmed and resized to 256x256; SHA-256: 6620ffdc68a58ab4"
     },
@@ -2051,7 +2051,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-cactus.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-cactus.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305434454_93d04147.png, trimmed and resized to 256x256; SHA-256: abd1a2361eab8cd0"
     },
@@ -2060,7 +2060,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-hotel.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-hotel.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305418758_9aba7386.png, trimmed and resized to 256x256; SHA-256: cce5c4159f64b0ba"
     },
@@ -2069,7 +2069,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-bell.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-bell.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305422000_bc1c7c92.png, trimmed and resized to 256x256; SHA-256: 0dfb84182d63b278"
     },
@@ -2078,7 +2078,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-key.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-key.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305426495_8d0affde.png, trimmed and resized to 256x256; SHA-256: 4d4f17a453ebadb5"
     },
@@ -2087,7 +2087,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-moon.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-moon.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305430316_7c8828be.png, trimmed and resized to 256x256; SHA-256: 4854c62a326201f1"
     },
@@ -2096,7 +2096,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-wild.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-wild.png",
       "status": "production",
       "provenance": "Owner supplied media_1797305135221_97549a4d.png, trimmed and resized to 256x256; SHA-256: cbd5c66157cfc6e0"
     },
@@ -2105,7 +2105,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-roadtrip-sym-map.png",
+      "src": "/assets/themes/roadtrip/theme-roadtrip-sym-map.png",
       "status": "production",
       "provenance": "Owner supplied map_prop_clue_marker.png, trimmed and resized to 256x256; SHA-256: 7f0cbb7961f5792c"
     },
@@ -2114,7 +2114,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-space-sym-telescope.png",
+      "src": "/assets/themes/space/theme-space-sym-telescope.png",
       "status": "production",
       "provenance": "Owner supplied media_1797302002064_76ce1205.png, trimmed and resized to 256x256; SHA-256: 8ab6f95300c633ab"
     },
@@ -2123,7 +2123,7 @@
         256,
         256
       ],
-      "src": "/assets/production/theme-technology-sym-idea.png",
+      "src": "/assets/themes/technology/theme-technology-sym-idea.png",
       "status": "production",
       "provenance": "Owner supplied media_1797301958389_8daf385c.png, trimmed and resized to 256x256; SHA-256: 49c7127f35f04ffb"
     },
@@ -2132,7 +2132,7 @@
         1920,
         1080
       ],
-      "src": "/assets/production/menu-cruise.jpg",
+      "src": "/assets/story/menu-cruise.jpg",
       "status": "production",
       "provenance": "Resized from the owner art masters"
     },
@@ -2141,7 +2141,7 @@
         96,
         96
       ],
-      "src": "/assets/production/ui-bread-coin.png",
+      "src": "/assets/story/ui-bread-coin.png",
       "status": "production",
       "provenance": "Resized from the owner art masters"
     },
@@ -2150,7 +2150,7 @@
         96,
         96
       ],
-      "src": "/assets/production/ui-ticket.png",
+      "src": "/assets/story/ui-ticket.png",
       "status": "production",
       "provenance": "Resized from the owner art masters"
     },
@@ -2159,7 +2159,7 @@
         96,
         96
       ],
-      "src": "/assets/production/ui-story-star.png",
+      "src": "/assets/story/ui-story-star.png",
       "status": "production",
       "provenance": "Resized from the owner art masters"
     }

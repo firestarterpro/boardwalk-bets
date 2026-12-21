@@ -1,11 +1,11 @@
-import { playVoice } from './voice.js';
-import { setMusic } from './music.js';
-import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from './content.js';
-import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextBonusTier, nextStory, simulate } from './game.js';
-import { getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
-import { getStoryLeadProfile } from './npcs.js';
-import { DEFAULT_PROGRESSIVES } from './storage.js';
-import { playSound } from './audio.js';
+import { playVoice } from '../audio/voice.js';
+import { setMusic } from '../audio/music.js';
+import { BONUS_EFFECTS, CABINET_RULES, CABINET_SUBTYPES, CORE_BONUS_TIERS, CORE_FEATURES, STORY, getBonusTiers } from '../core/content.js';
+import { CABINETS, GRIDS, getModeLabel, isWildSymbol, nextBonusTier, nextStory, simulate } from '../core/game.js';
+import { getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
+import { getStoryLeadProfile } from '../world/npcs.js';
+import { DEFAULT_PROGRESSIVES } from '../core/storage.js';
+import { playSound } from '../audio/audio.js';
 import { getSymbolLabel, renderCharacterPortraitSVG, renderSymbolHTML, resolveThemeSymbolSrc } from './symbols.js';
 import { renderBonusOverlay } from './bonus-ui.js';
 import { TENNESSEE_STORY_ROLE, TENNESSEE_TALES, getTennesseeStage, pickTennesseeLine } from './tennessee.js';
@@ -930,7 +930,7 @@ export function createCabinetController({
         </div>
         <div class="egg-stage-body">
           <button type="button" class="egg-crack-btn" id="egg-crack-btn" aria-label="Crack Golden Egg">
-            <img class="egg-art-img" src="/assets/production/tennessee-sym-golden-egg.png" alt="Golden Egg">
+            <img class="egg-art-img" src="/assets/themes/tennessee/tennessee-sym-golden-egg.png" alt="Golden Egg">
             <span class="egg-crack-overlay"></span>
           </button>
           <p class="egg-reward-banner hidden" id="egg-reward-banner">${egg.label}</p>

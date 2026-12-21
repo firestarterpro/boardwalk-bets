@@ -1,5 +1,5 @@
-import { playVoice, stopVoice } from './voice.js';
-import { setMusic } from './music.js';
+import { playVoice, stopVoice } from '../audio/voice.js';
+import { setMusic } from '../audio/music.js';
 import {
   BOARDS,
   CABINETS,
@@ -13,8 +13,8 @@ import {
 } from './game.js';
 import { STORY, THEMES, VENUES, getBonusTiers } from './content.js';
 import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
-import { playSound } from './audio.js';
-import { createCabinetController } from './cabinet-ui.js';
+import { playSound } from '../audio/audio.js';
+import { createCabinetController } from '../slots/cabinet-ui.js';
 import {
   WORLD_FOOTPATHS,
   cabinetBox,
@@ -25,10 +25,10 @@ import {
   fitWorldRect,
   hasLineOfAccess,
   pickTapTarget,
-} from './world-maps.js';
-import { getActiveSceneNpcs, stepSceneNpcs } from './npcs.js';
-import { openLiveBrawl } from './brawl.js';
-import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from './heroes.js';
+} from '../world/world-maps.js';
+import { getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
+import { openLiveBrawl } from '../brawl/brawl.js';
+import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
 import {
   drawWorldStoryLayer,
   getWorldStoryProps,
@@ -37,7 +37,7 @@ import {
   openLuckyLetterWheel,
   openStagedStoryScene,
   openTennesseeStoryScene,
-} from './world-campaign.js';
+} from '../world/world-campaign.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world-canvas');
@@ -846,7 +846,7 @@ function refreshWorldHeading() {
   if ($('venue-label')) $('venue-label').textContent = `${board.label} · ${hero.name.toUpperCase()}`;
   const mmStatus = $('mm-status');
   if (mmStatus) {
-    const chip = (icon, label, amount) => `<span class="mm-chip"><img src="/assets/production/ui-${icon}.png" alt=""><b>${amount.toLocaleString()}</b> ${label}</span>`;
+    const chip = (icon, label, amount) => `<span class="mm-chip"><img src="/assets/story/ui-${icon}.png" alt=""><b>${amount.toLocaleString()}</b> ${label}</span>`;
     mmStatus.innerHTML = chip('bread-coin', 'Bread', save.credits) + chip('ticket', 'Tickets', save.tickets) + chip('story-star', 'Story', save.storyPoints);
     $('mm-star-img').src = hero.brawlCutout;
     $('mm-star-name').textContent = hero.name;
@@ -2167,7 +2167,7 @@ async function startGame() {
 async function showWelcomeCard() {
   try {
     const card = await Promise.race([
-      import('./christmas.js'),
+      import('../world/christmas.js'),
       new Promise((resolve) => { window.setTimeout(resolve, 8000); }),
     ]);
     if (!card) return;
@@ -2301,8 +2301,8 @@ function spinLuckyWheel(winFrom, ticketFrom, isVip) {
 
 function openPitTableModal(table) {
   const artHtml = table.game === 'blackjack'
-    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/production/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
-    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/production/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
+    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
+    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/world/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
   const isDeal = table.game === 'blackjack';
   const isVip = table.game === 'vip';
   const winFrom = isVip ? 8 : 13;

@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 const scratch = mkdtempSync(join(tmpdir(), 'boardwalk-sim-'));
 const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   globalThis.localStorage = { data: {}, getItem(key) { return this.data[key] ?? null; }, setItem(key, value) { this.data[key] = value; } };
-  const game = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/game.js')).href)});
-  const storage = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/storage.js')).href)});
-  const content = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/content.js')).href)});
+  const game = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/core/game.js')).href)});
+  const storage = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/core/storage.js')).href)});
+  const content = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/core/content.js')).href)});
 
   // 1. Legacy v1 -> v2 migration
   const sample = storage.emptySave();
@@ -203,7 +203,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
     }
   }
 
-  const worldMaps = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/world-maps.js')).href)});
+  const worldMaps = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/world/world-maps.js')).href)});
 
   // 16. Distinct Tier 5 mechanics across all 6 core families
   const tier5Mechanics = new Set(Object.values(content.CORE_BONUS_TIERS).map(tiers => tiers[4].mechanic));
@@ -272,7 +272,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
       }
     }
   }
-  const npcsMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/npcs.js')).href)});
+  const npcsMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/world/npcs.js')).href)});
   const seenScenes = new Set();
   for (let ts = 0; ts < 300000; ts += 5000) {
     for (const sc of ['boardwalk', 'corridor', 'casino', 'lounge', 'deck']) {
@@ -290,7 +290,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   assert.equal(frozen1.y, frozen2.y, 'frozen NPC y does not drift');
 
   // 22. Subtypes, Hero RPG stats, & Progressive Jackpot meters
-  const heroesMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/heroes.js')).href)});
+  const heroesMod = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/world/heroes.js')).href)});
   assert.equal(heroesMod.PLAYABLE_HEROES.length, 16);
   assert.deepEqual(heroesMod.PLAYABLE_HEROES.slice(0, 5).map(h => h.id), ['contender', 'tourist', 'businessman', 'soccer-mom', 'nurse'], 'old saves keep their star');
   assert.deepEqual([...heroesMod.HERO_ORDER].sort(), heroesMod.PLAYABLE_HEROES.map(h => h.id).sort(), 'the picker shows every star once');
@@ -392,7 +392,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
   });
   let drawn = [];
   globalThis.document = { createElement: anyElement };
-  const bonusUi = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/bonus-ui.js')).href)});
+  const bonusUi = await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/slots/bonus-ui.js')).href)});
   const pendingAt = (id, tier, sequence, streak) => {
     const player = storage.emptySave();
     Object.assign(player.bonuses[id], { tier: tier - 1, charge: 3, streak });
@@ -450,7 +450,7 @@ const output = spawnSync(process.execPath, ['--input-type=module', '-e', `
 
   // The full storybook pool is paid, and a placed booster lands on the reel that was tapped
   const tales = pendingAt('tennessee', 4, 1, 0);
-  const pages = (await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/tennessee.js')).href)})).TENNESSEE_TALES[0].pages.reduce((sum, page) => sum + page.amount, 0);
+  const pages = (await import(${JSON.stringify(pathToFileURL(join(process.cwd(), 'public/src/slots/tennessee.js')).href)})).TENNESSEE_TALES[0].pages.reduce((sum, page) => sum + page.amount, 0);
   const talesPrize = tales.bonuses.tennessee.pendingPrize;
   assert.equal(game.revealBonus(tales, 'tennessee', talesPrize.options.findIndex(option => option.effect), { bonusCredits: pages }).amount, talesPrize.amount + pages);
   const placed = pendingAt('signal', 2, 1, 0);

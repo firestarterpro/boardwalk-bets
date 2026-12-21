@@ -8,11 +8,26 @@ Import and follow `firestarterpro/stacks-attacks/AGENTS.md`. These additions are
 1. `docs/MASTER_PLAN.md` is authoritative.
 2. `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md` is the execution artifact.
 3. `docs/DECISIONS.md` records locked decisions and supersessions.
-4. `docs/HYBRID_EXECUTION_PLAN.md` records hybrid execution and hosting context (website stack superseded by `docs/DECISIONS.md`).
-5. `README.md` is the concise entry point.
-6. Older handoffs are historical and cannot override the files above.
+4. `docs/WEBSITE_STACK.md` records the website stack decision.
+5. `README.md` is the concise entry point and directory map.
+6. Older handoffs and `docs/archive/` are historical and cannot override the files above.
 
 If sources conflict, follow the higher authority and correct the stale source. Do not silently average incompatible plans.
+
+## Collaboration: firestarterpro and flipklick
+
+- Canonical GitHub repository: `firestarterpro/boardwalk-bets`.
+- Branches:
+  - `main`: live, organized playable game (default branch for browsing, Copilot 365, and ChatGPT).
+  - `feat/gameplay-reconstruction`: owner (`firestarterpro`, `admin`) active development branch (local checkout: `C:\Templar Archives\Boardwalk Bets`).
+  - `flipklick`: collaborator (`flipklick`, `write` push access) development branch. Use a separate clone or worktree; open PRs back for review.
+- Before editing, fetch and inspect remote branches, current checkout, `git status`, recent commits, and open PRs. Never reset, force-push, clean, discard, or overwrite someone else's uncommitted work.
+- Identify the actual GitHub account, branch, machine, and worktree being used. Keep human decisions distinct from AI proposals and work.
+- Run `npm run check && npm run simulate` once when work is complete. Do not trigger GitHub Actions or CI. No unapproved deployments, repository transfers, permission changes, or secrets in Git.
+- Open product items to keep visible (do not silently delete code):
+  - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** vs. `docs/MASTER_PLAN.md` §19 combat exclusion — pending owner decision.
+  - **`Word Dice`** (listed in `docs/MASTER_PLAN.md` §19) — planned, not yet implemented.
+- Collaborator onboarding prompts for OpenCode, Copilot 365, and ChatGPT live in `docs/FLIPKLICK_START.md`.
 
 ## Product rules
 
@@ -21,7 +36,7 @@ If sources conflict, follow the higher authority and correct the stale source. D
 - Android packaging begins around 20+ distinct playable cabinets after compatibility, migration, signed-update, and tablet validation.
 - The game contains no real money, cash-out, purchases, ads, payment fields, or public-distribution requirement.
 - Slots are the main attraction. Exploration, story, and side games support them rather than displace them.
-- Ship at least 10 distinct themes and scale toward approximately 20 distinct playable cabinets. Cabinets are physical/playable presentations of themes; a theme may support multiple variants.
+- Ship at least 10 distinct themes and scale toward approximately 20 distinct playable cabinets (currently 22 cabinets implemented).
 - Preserve the six-core-cabinet, five-tier-each, 30-tier campaign backbone.
 - Preserve named directions including Americana/service, NASA/space, AI/tech, general sports, Dallas Cowboys, Internet/social trends, movies/music/TV/games, and Dolly Parton/country/older stars.
 - Quick Hit Casino Slots is a feel reference only. Do not copy protected art, names, sounds, layouts, text, or proprietary content.
@@ -33,6 +48,6 @@ If sources conflict, follow the higher authority and correct the stale source. D
 - Preserve committed outcomes and exactly-once rewards across interruptions and updates.
 - Story completion must not require lucky wins, credits, wagers, jackpots, or word-game victories.
 - Target readable touch-first use on a modest 2020-era Android tablet while preserving keyboard and touch website controls.
-- Engine/stack selection is open until a documented compatibility comparison covers website-first delivery, cached offline play, export/import, world systems, responsive slot UI, deterministic recovery, 20+ cabinet scaling, and eventual Android packaging.
-- Do not assume Godot, React/TypeScript/Vite, GDevelop, Flutter/Flame, or any recovered stack before that decision.
+- Website stack is locked in `docs/DECISIONS.md` and `docs/WEBSITE_STACK.md` (dependency-free native ES-module JS, HTML5 Canvas, CSS, Web Audio, Service Worker, Cloudflare Workers); Android packaging remains open until compatibility, migration, signed-update, and tablet validation around 20+ cabinets.
+- Do not assume Godot, React/TypeScript/Vite, GDevelop, Flutter/Flame, or any unapproved Android wrapper before that Android packaging decision.
 - No secrets in the repository. Do not trigger GitHub Actions or CI.

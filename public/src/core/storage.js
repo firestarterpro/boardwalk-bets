@@ -1,4 +1,4 @@
-import { PLAYABLE_HEROES } from './heroes.js';
+import { PLAYABLE_HEROES } from '../world/heroes.js';
 import { BONUS_EFFECTS, CABINET_RULES, CORE_CABINETS, EXPANSION_CABINETS, STORY } from './content.js';
 
 export const SAVE_KEY = 'boardwalk-bets-save';

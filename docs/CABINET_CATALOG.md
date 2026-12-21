@@ -84,3 +84,11 @@
   4. **Mother Goose Tales** (`storybook_collector` — *The Golden Goose* playable end-to-end + 4 data-defined planned slots)
   5. **Cinderella Finale** (`cinderella_finale` — 3-act crystal stage finale)
 - **Bounded Story Role:** `The Backstage Storybook Page` (5 ordinary spins on `tennessee`, including misses and Free Play; 2 active choices + 1 passive default all unlock the permanent Promenade Stage Marquee & golden spotlights).
+
+---
+
+## 6. Open Product Items (2026-12-21)
+
+- **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`) vs. `docs/MASTER_PLAN.md` §19:** `MASTER_PLAN.md` §19 excludes combat and character stats, while the current build includes optional live Funk Brawls and 16 hero perks. Status: **pending owner decision** (do not delete without explicit approval).
+- **`Word Dice`:** Listed in `docs/MASTER_PLAN.md` §19 as a 4th optional word/puzzle activity alongside `Boardwalk Words`, `Lucky Letter Wheel`, and `Cargo Shuffle`. Status: **planned / not yet implemented**.
+- **`tennessee-encore` (22nd cabinet):** Added alongside `tennessee`, bringing the playable total to **22 cabinets**.

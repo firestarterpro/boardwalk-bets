@@ -1,7 +1,7 @@
 // Authoritative cabinet, theme, 30-tier bonus, story, and rule definitions for Boardwalk Bets.
 // Aligned with docs/MASTER_PLAN.md (owner-approved baseline 2026-12-12, commit 21e0961)
 // while remaining 100% backward-compatible with v1/v2 saves.
-import { TENNESSEE_BONUS_TIERS, TENNESSEE_REEL_SYMBOLS } from './tennessee.js';
+import { TENNESSEE_BONUS_TIERS, TENNESSEE_REEL_SYMBOLS } from '../slots/tennessee.js';
 
 export const CAMPAIGN = [
   {

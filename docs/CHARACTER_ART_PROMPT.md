@@ -80,7 +80,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B1_REF1_identity_velvet_vanessa.png
 - REF2, final skin color: B1_REF2_skin_tone_velvet_vanessa.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-velvet-vanessa.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-velvet-vanessa.png
 - REF3, layout and style only: B1_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old velvet_vanessa_walk_sheet.png in Drive. It shows a different person.
 
@@ -118,7 +118,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B2_REF1_identity_sailor_sam.png
 - REF2, final skin color: B2_REF2_skin_tone_sailor_sam.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-sailor-sam.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-sailor-sam.png
 - REF3, layout and style only: B2_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old sailor_sam_walk_sheet.png in Drive. It shows a different person.
 
@@ -156,7 +156,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B3_REF1_identity_lucky_larry.png
 - REF2, final skin color: B3_REF2_skin_tone_lucky_larry.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-lucky-larry.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-lucky-larry.png
 - REF3, layout and style only: B3_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old lucky_larry_walk_sheet.png in Drive. It shows a different person.
 
@@ -194,7 +194,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B4_REF1_identity_dice_rolling_duke.png
 - REF2, final skin color: B4_REF2_skin_tone_dice_rolling_duke.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-dice-duke.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-dice-duke.png
 - REF3, layout and style only: B4_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old dice_rolling_duke_walk_sheet.png in Drive. It shows a different person.
 
@@ -232,7 +232,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B5_REF1_identity_coin_cup_charlie.png
 - REF2, final skin color: B5_REF2_skin_tone_coin_cup_charlie.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-coin-charlie.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-coin-charlie.png
 - REF3, layout and style only: B5_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old coin_cup_charlie_walk_sheet.png in Drive. It shows a different person.
 
@@ -271,7 +271,7 @@ Follow the master rules. Make one new picture.
 REFERENCES (attached)
 - REF1, identity and outfit: B6_REF1_identity_roulette_rita.png
 - REF2, final skin color: B6_REF2_skin_tone_roulette_rita.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/brawl-roulette-rita.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/characters/brawl/brawl-roulette-rita.png
 - REF3, layout and style only: B6_REF3_walk_layout_slick_velvet.png
 DO NOT USE the old roulette_rita_walk_sheet.png in Drive. It shows a different person.
 
@@ -309,7 +309,7 @@ Follow the master rules, but not the walking sheet rules. Edit REF1 and change o
 REFERENCES (attached)
 - REF1, pose, face, outfit, crop and painted style: B7a_REF1_pose_outfit_master.png
 - REF2, blonde color guide only: B7a_REF2_blonde_color_master.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/tennessee-character-master.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/themes/tennessee/tennessee-character-master.png
   REF2 is a quick recolor with rough edges. Copy its golden color, not its flaws.
 
 CHARACTER
@@ -348,7 +348,7 @@ Follow the master rules, but not the walking sheet rules. Edit REF1 and change o
 REFERENCES (attached)
 - REF1, pose, face, outfit, crop and painted style: B7b_REF1_pose_outfit_backwoods.png
 - REF2, blonde color guide only: B7b_REF2_blonde_color_backwoods.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/tennessee-character-backwoods.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/themes/tennessee/tennessee-character-backwoods.png
   REF2 is a quick recolor with rough edges. Copy its golden color, not its flaws.
 
 CHARACTER
@@ -387,7 +387,7 @@ Follow the master rules, but not the walking sheet rules. Edit REF1 and change o
 REFERENCES (attached)
 - REF1, pose, face, outfit, crop and painted style: B7c_REF1_pose_outfit_cinderella.png
 - REF2, blonde color guide only: B7c_REF2_blonde_color_cinderella.png
-  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/production/tennessee-character-cinderella.png
+  GitHub: https://raw.githubusercontent.com/firestarterpro/boardwalk-bets/0ed02afa6e6e16adf733e9a74d61b0233e40b04e/public/assets/themes/tennessee/tennessee-character-cinderella.png
   REF2 is a quick recolor with rough edges. Copy its golden color, not its flaws.
 
 CHARACTER

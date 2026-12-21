@@ -32,7 +32,7 @@ function help() {
   process.stdout.write('Boardwalk Bets asset slots\n\n');
   process.stdout.write('  node tools/asset-pipeline.mjs list\n');
   process.stdout.write('  node tools/asset-pipeline.mjs stage <slot-id> <source-image>\n\n');
-  process.stdout.write('Staging copies the image under public/assets/production, updates slots.json, and preserves the source file.\n');
+  process.stdout.write('Staging copies the image into the matching public/assets/ subfolder, updates slots.json, and preserves the source file.\n');
 }
 
 if (command === 'list') {
@@ -53,12 +53,20 @@ if (command === 'list') {
     throw new Error(`${basename(sourcePath)} is ${size[0]}x${size[1]}. Resize reel symbols to ${targetWidth}x${targetHeight} before staging ${slotId}. Nothing was changed.`);
   }
   const safeName = slotId.replace(/[^a-z0-9-]/gi, '-');
-  const outputDirectory = join(root, 'public', 'assets', 'production');
+  const subFolder = slotId.startsWith('cabinet.') ? 'cabinets'
+    : slotId.startsWith('theme.') ? `themes/${slotId.split('.')[1]}`
+    : slotId.startsWith('tennessee.') ? 'themes/tennessee'
+    : slotId.startsWith('portrait.') ? 'characters/portraits'
+    : slotId.startsWith('walk.') ? 'characters/walking'
+    : slotId.startsWith('brawl.') ? 'characters/brawl'
+    : slotId.startsWith('world.') ? 'world'
+    : 'story';
+  const outputDirectory = join(root, 'public', 'assets', ...subFolder.split('/'));
   const outputName = `${safeName}${extension}`;
   const outputPath = join(outputDirectory, outputName);
   mkdirSync(outputDirectory, { recursive: true });
   copyFileSync(sourcePath, outputPath);
-  slot.src = `/assets/production/${outputName}`;
+  slot.src = `/assets/${subFolder}/${outputName}`;
   slot.status = 'staged';
   slot.provenance = `Staged from ${basename(sourcePath)}; source retained outside generated slot.`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');

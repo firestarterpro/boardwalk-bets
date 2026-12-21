@@ -1,6 +1,6 @@
-import { BONUS_EFFECTS, getBonusTiers } from './content.js';
-import { GRIDS, getStreakOnTop, hash32 } from './game.js';
-import { playSound } from './audio.js';
+import { BONUS_EFFECTS, getBonusTiers } from '../core/content.js';
+import { GRIDS, getStreakOnTop, hash32 } from '../core/game.js';
+import { playSound } from '../audio/audio.js';
 import { TENNESSEE_TALES } from './tennessee.js';
 
 // Dedicated interactive Bonus Overlay controller for the required `bonus_overlay` anchor.
@@ -735,7 +735,7 @@ function mountStorybookCollector(body, prize, settings, reduced, finish) {
   body.innerHTML = `
     <div class="storybook-collector-stage">
       <div class="storybook-hero">
-        <img class="storybook-cover-img" src="/assets/production/tennessee-sym-storybook.png" alt="Mother Goose Storybook">
+        <img class="storybook-cover-img" src="/assets/themes/tennessee/tennessee-sym-storybook.png" alt="Mother Goose Storybook">
         <div>
           <strong>Now Playing: ${goldenGoose.title}</strong>
           <p>${goldenGoose.summary}</p>
@@ -786,7 +786,7 @@ function mountCinderellaFinale(body, tierDef, prize, settings, reduced, finish) 
   body.innerHTML = `
     <div class="cinderella-finale-stage">
       <div class="cinderella-finale-hero">
-        <img class="cinderella-finale-char" src="/assets/production/tennessee-character-cinderella.png" alt="Cinderella Finale">
+        <img class="cinderella-finale-char" src="/assets/themes/tennessee/tennessee-character-cinderella.png" alt="Cinderella Finale">
         <div>
           <strong>Cinderella Crystal Stage</strong>
           <p>Reveal all three crystal acts for your grand finale celebration!</p>

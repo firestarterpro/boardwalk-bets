@@ -1,11 +1,11 @@
-import { STORY, STORY_CONTACTS, STORY_SCENES } from './content.js';
-import { completeStory, completeTennesseeStory, nextStory } from './game.js';
-import { persistSave } from './storage.js';
-import { playSound } from './audio.js';
-import { renderCharacterPortraitSVG } from './symbols.js';
-import { TENNESSEE_STORY_ROLE } from './tennessee.js';
+import { STORY, STORY_CONTACTS, STORY_SCENES } from '../core/content.js';
+import { completeStory, completeTennesseeStory, nextStory } from '../core/game.js';
+import { persistSave } from '../core/storage.js';
+import { playSound } from '../audio/audio.js';
+import { renderCharacterPortraitSVG } from '../slots/symbols.js';
+import { TENNESSEE_STORY_ROLE } from '../slots/tennessee.js';
 import { getStoryLeadProfile } from './npcs.js';
-import { openLiveBrawl } from './brawl.js';
+import { openLiveBrawl } from '../brawl/brawl.js';
 
 // In-world campaign props and NPCs that visibly change the boardwalk/ship world as chapters complete.
 export function getWorldStoryProps(scene, save) {

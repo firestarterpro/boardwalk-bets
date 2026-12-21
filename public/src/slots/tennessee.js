@@ -53,7 +53,7 @@ export const TENNESSEE_STAGES = [
     id: 'backwoods',
     label: 'Backwoods',
     subtitle: 'Porch strings & homespun charm',
-    characterSrc: '/assets/production/tennessee-character-backwoods.png',
+    characterSrc: '/assets/themes/tennessee/tennessee-character-backwoods.png',
     slotId: 'tennessee.character.backwoods',
   },
   {
@@ -61,7 +61,7 @@ export const TENNESSEE_STAGES = [
     id: 'honky-tonk',
     label: 'Honky-Tonk',
     subtitle: 'Neon lights & warm applause',
-    characterSrc: '/assets/production/tennessee-character-master.png',
+    characterSrc: '/assets/themes/tennessee/tennessee-character-master.png',
     slotId: 'tennessee.character.master',
   },
   {
@@ -69,7 +69,7 @@ export const TENNESSEE_STAGES = [
     id: 'rhinestone',
     label: 'Rhinestone',
     subtitle: 'Full sparkle & spotlight encore',
-    characterSrc: '/assets/production/tennessee-character-master.png',
+    characterSrc: '/assets/themes/tennessee/tennessee-character-master.png',
     slotId: 'tennessee.character.master',
   },
   {
@@ -77,7 +77,7 @@ export const TENNESSEE_STAGES = [
     id: 'cinderella',
     label: 'Cinderella',
     subtitle: 'Crystal stage & grand finale',
-    characterSrc: '/assets/production/tennessee-character-cinderella.png',
+    characterSrc: '/assets/themes/tennessee/tennessee-character-cinderella.png',
     slotId: 'tennessee.character.cinderella',
   },
 ];

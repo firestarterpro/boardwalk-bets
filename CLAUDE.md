@@ -1,7 +1,11 @@
-# Claude instructions
+# Coding-agent instructions
 
-Read and follow `AGENTS.md` first. It imports the shared Stacks Attacks rules and defines the Boardwalk Bets authority order.
+Read and follow `AGENTS.md` first (including **Collaboration: firestarterpro and flipklick**). It imports `firestarterpro/stacks-attacks/AGENTS.md`. These instructions apply to Claude, OpenCode, Codex, Copilot 365, and other coding agents working on this repo.
 
-The authoritative product specification is `docs/MASTER_PLAN.md`; the execution artifact is `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
+- **Authoritative spec:** `docs/MASTER_PLAN.md`
+- **Build artifact:** `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`
+- **Locked decisions:** `docs/DECISIONS.md`
+- **Repo map & quick start:** `README.md`
+- **Collaborator prompts (OpenCode / Copilot 365 / ChatGPT):** `docs/FLIPKLICK_START.md`
 
-Do not infer Android-first delivery, Godot, or any other engine from historical handoffs. The locked path is website first with cached offline play and save export/import, followed by Android around 20+ cabinets after a documented compatibility decision and migration/update validation.
+Website-first delivery, cached offline play, and save export/import are locked. Android packaging waits until 20+ cabinet validation. Do not trigger GitHub Actions or CI.
