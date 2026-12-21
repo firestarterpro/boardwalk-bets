@@ -67,8 +67,6 @@ Boardwalk Bets may use the owner's shared development ecosystem while remaining 
 - Patch Probe: deterministic, approval-gated changes when applicable.
 - Observatory: model usage and build-resource visibility.
 
-## Start here
-
 ## Run the local website
 
 Run this from PowerShell and open the URL printed by the server. Leave PowerShell running while you play.
@@ -77,13 +75,15 @@ Run this from PowerShell and open the URL printed by the server. Leave PowerShel
 node 'C:\Templar Archives\Boardwalk Bets\tools\serve.mjs'
 ```
 
-Walk north from the boardwalk to board the ship. The corridor connects Seafarer Casino and Promenade Casino. Use the journal to continue the six-chapter mystery, revisit discovered destinations, and launch favorite cabinets. Story progress comes from completed spins, including misses in Free Play. Boardwalk Words and Lucky Letter award optional Spin Tickets.
+Walk north from the boardwalk to board the ship. The corridor connects Seafarer Casino and Promenade Casino. Use the journal to continue the six-chapter mystery, revisit discovered destinations, and launch favorite cabinets. Story progress comes from completed spins, including misses in Free Play. Boardwalk Words, Lucky Letter Wheel, and Cargo Shuffle award optional Spin Tickets.
 
-The website has 20 cabinets across 10 themes, 30 core bonus tiers, and three reel grids. Use the save controls to download or import a portable save. Export a save before changing the local server port, because browser storage is scoped to the exact address and port.
+The website has 22 cabinets across 10 themes, 30 core bonus tiers, and three reel grids. Use the save controls to download or import a portable save. Export a save before changing the local server port, because browser storage is scoped to the exact address and port.
+
+## Start here
 
 1. Read `AGENTS.md`.
 2. Read `docs/MASTER_PLAN.md`.
 3. Read `artifacts/BOARDWALK_BETS_DEVELOPER_BUILD_ARTIFACT.md`.
 4. Read `docs/DECISIONS.md`.
 5. Treat `handoffs/2026-12-06-autonomous-bootstrap.md` as superseded historical context only.
-6. Perform the engine/stack compatibility decision before implementation locks in a technology.
+6. Website stack is documented in `docs/WEBSITE_STACK.md` and `docs/DECISIONS.md`; keep Android packaging open until 20+ cabinet validation.
