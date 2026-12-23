@@ -3215,9 +3215,9 @@ button.play-card { cursor: pointer; }
 @media (max-width: 440px) {
   .cabinet-top { gap: 4px; }
   .back-short { display: none; }
-  .back-button { min-width: 38px; padding: 0 6px; }
+  .back-button { min-width: 34px; padding: 0 4px; }
   .cabinet-top .grid-pill { min-width: 34px; padding: 0 3px; font-size: 12px; }
-  .mode-quick-btn { padding: 0 5px; font-size: 10px; }
+  .mode-quick-btn { padding: 0 4px; font-size: 11px; }
   .cabinet-top-icons { gap: 3px; }
   .cabinet-top .icon-button, .cabinet-top .labeled-icon-btn { width: 34px; padding: 0; justify-content: center; }
 }
