@@ -99,7 +99,7 @@ Checked against this clone on 2026-12-23: `npm run check` and `npm run simulate`
 | Ship exploration, 6-chapter story, playable stars | working | `public/src/world/`; `simulate` (story finishes at 0 credits) |
 | Word puzzles: Boardwalk Words, Lucky Letter Wheel, Cargo Shuffle | working | `public/src/world/world-campaign.js` |
 | Word Dice | planned | `docs/MASTER_PLAN.md` §19 |
-| Funk Brawls | working; owner decision pending (MASTER_PLAN §19 excludes combat) | `public/src/brawl/brawl.js` |
+| Funk Brawls | working; owner-approved optional side game (2026-12-23, MASTER_PLAN §19) | `public/src/brawl/brawl.js` |
 | Music and voices | working; some voices are temporary synthesized clips | `public/src/audio/`, [audio notes](docs/AUDIO_PLAYBACK.md) |
 | Saves (v2) with export/import and recovery | working | `public/src/core/storage.js`; `simulate` |
 | Offline play (service worker) | working | `public/sw.js`; `check`, v0.3.0 note |
