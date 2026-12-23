@@ -145,6 +145,40 @@ const worldArt = {};
 const cabinetSprites = {};
 const npcWalkSheets = {};
 const dizzyNpcs = new Map();
+
+// Live Velvet Vault Roulette state initialized before renderWorld() runs.
+const vaultFeltImg = new Image();
+vaultFeltImg.src = '/assets/world/roulette-felt-speakeasy.jpg';
+const vaultWheelImg = new Image();
+vaultWheelImg.src = '/assets/world/roulette-wheel-pro.png';
+const VAULT_DEALER_LINES = ['Place your bets!', 'Step right up, darling!', 'Free House Chips welcome!'];
+const VAULT_PATRON_LINES = [
+  ['Black feels hot!', 'Come on 17!', 'High roller mood!'],
+  ['Red all the way!', 'Lucky spin, baby!', 'Oh, I like this table!'],
+  ['1st 12, let’s roll!', 'Don’t blink now!', 'Speakeasy magic!'],
+];
+const PATRON_CHIP_COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'];
+const vaultRoulette = {
+  open: false,
+  spinning: false,
+  spinStart: 0,
+  spinDuration: 2200,
+  wheelAngle: 0,
+  startAngle: 0,
+  targetAngle: 0,
+  ballAngle: 0,
+  lastResult: null,
+  lastWinnerLine: 'Place your bets!',
+  betType: 'red',
+  straightNum: 7,
+  chipAmount: 0,
+  patronBets: [
+    { spotX: 0.42, spotY: 0.34, color: '#e74c3c', quote: 'Black feels hot!', until: 0 },
+    { spotX: 0.62, spotY: 0.62, color: '#f1c40f', quote: 'Red all the way!', until: 0 },
+    { spotX: 0.78, spotY: 0.44, color: '#2ecc71', quote: '1st 12, let’s roll!', until: 0 },
+  ],
+  pendingFinish: null,
+};
 let artwork = {};
 let walkingFrames;
 let legacyNpcFrames;
@@ -2868,41 +2902,6 @@ document.querySelectorAll('.mm-mode-btn').forEach(btn => {
 syncMainMenuMode();
 
 // ── Live In-World Velvet Vault Roulette Table, Dealer & Patrons ──────────────
-const vaultFeltImg = new Image();
-vaultFeltImg.src = '/assets/world/roulette-felt-speakeasy.jpg';
-const vaultWheelImg = new Image();
-vaultWheelImg.src = '/assets/world/roulette-wheel-pro.png';
-
-const VAULT_DEALER_LINES = ['Place your bets!', 'Step right up, darling!', 'Free House Chips welcome!'];
-const VAULT_PATRON_LINES = [
-  ['Black feels hot!', 'Come on 17!', 'High roller mood!'],
-  ['Red all the way!', 'Lucky spin, baby!', 'Oh, I like this table!'],
-  ['1st 12, let’s roll!', 'Don’t blink now!', 'Speakeasy magic!'],
-];
-const PATRON_CHIP_COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'];
-
-const vaultRoulette = {
-  open: false,
-  spinning: false,
-  spinStart: 0,
-  spinDuration: 2200,
-  wheelAngle: 0,
-  startAngle: 0,
-  targetAngle: 0,
-  ballAngle: 0,
-  lastResult: null,
-  lastWinnerLine: 'Place your bets!',
-  betType: 'red',
-  straightNum: 7,
-  chipAmount: 0,
-  patronBets: [
-    { spotX: 0.42, spotY: 0.34, color: '#e74c3c', quote: 'Black feels hot!', until: 0 },
-    { spotX: 0.62, spotY: 0.62, color: '#f1c40f', quote: 'Red all the way!', until: 0 },
-    { spotX: 0.78, spotY: 0.44, color: '#2ecc71', quote: '1st 12, let’s roll!', until: 0 },
-  ],
-  pendingFinish: null,
-};
-
 function getVaultRouletteActors() {
   return [
     { id: 'dealer-rita', name: 'Roulette Rita', role: 'Croupier', x: 9.0, y: 4.55, facing: 'down', avatarIndex: 0, walkSheet: 'roulette-rita', isDealer: true },
