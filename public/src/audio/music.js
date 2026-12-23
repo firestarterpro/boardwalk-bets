@@ -22,21 +22,52 @@ const rooms = {
   casino: 'boardwalk_02_casino_floor_explore_E_blues',
   lounge: 'boardwalk_07_lounge_soul_jazz_breakdown',
   deck: 'boardwalk_08_deck_night_blues_halftime',
-  vip: 13
+  vip: 13,
+  emporium: 11,
+  boutique: 'boardwalk_10_bar_shop_organ_groove',
 };
+
+export const MUSIC_VIBES = Object.freeze([
+  { id: 'auto', label: 'Machine Default (Per-Cabinet Identity)' },
+  { id: 'soul', label: 'Boardwalk Soul & Funk' },
+  { id: 'jazz', label: 'Smooth Lounge Jazz' },
+  { id: 'blues', label: 'Late-Night Blues' },
+  { id: 'arcade', label: 'High-Energy Arcade' },
+  { id: 'chill', label: 'Calm & Low-Distraction' },
+]);
+
+const VIBE_POOLS = {
+  soul: ['boardwalk_01_title_menu_soul_92', 'sunday_soul_garden_ringtone', 'boardwalk_04_bonus_groove_leslie_organ', 'cool_cat_theme', 'mamas_theme', 'whole_crew_theme'],
+  jazz: ['boardwalk_07_lounge_soul_jazz_breakdown', '26_jazz_breakdown_16bar_loop', '27_extended_32bar_trading_fours', '28_jazz_breakdown_half_time', '29_jazz_breakdown_16bar_backing_no_solo'],
+  blues: ['boardwalk_02_casino_floor_explore_E_blues', 'boardwalk_06_showdown_F_blues_112', 'boardwalk_08_deck_night_blues_halftime', 'midnight_rain_groove_ringtone'],
+  arcade: ['05_level2_combat_A_dorian', '07_boss_F_dorian_faster', '09_combat_B_lead_variation', '19_chase_escape', '24_original_combat_into_jazz_breakdown'],
+  chill: ['11_shop_half_time', '14_pause_filtered', '15_underwater_room', '17_ice_sky_lydian', '25_explore_into_piano_breakdown'],
+};
+
+function stablePick(pool, key) {
+  let h = 0;
+  const str = String(key ?? 'default');
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length];
+}
+
 let ctx, bus, active, desired = null, revision = 0, unlocked = false, ducked = false;
 const buffers = new Map();
 function nameOf(track) { return typeof track === 'number' ? numbered[track - 1] : track; }
-export function musicSelection(mode, id, tier = 0) {
+export function musicSelection(mode, id, tier = 0, vibe = 'auto') {
   const safeTier = Math.max(0, Math.min(5, Number(tier) || 0));
+  const pool = VIBE_POOLS[vibe];
   const track = mode === 'cabinet'
-    ? (safeTier >= 5 ? 'boardwalk_09_jackpot_big_win_major' : safeTier >= 2 ? 'boardwalk_04_bonus_groove_leslie_organ' : (cabinetTracks[id] ?? 'boardwalk_03_cabinet_tension_near_miss'))
+    ? (safeTier >= 5 ? 'boardwalk_09_jackpot_big_win_major'
+      : safeTier >= 2 ? 'boardwalk_04_bonus_groove_leslie_organ'
+      : pool ? stablePick(pool, id)
+      : (cabinetTracks[id] ?? 'boardwalk_03_cabinet_tension_near_miss'))
     : mode === 'fight'
     ? (safeTier >= 2 ? 'boardwalk_06_showdown_F_blues_112' : 'boardwalk_05_brawl_funk')
     : mode === 'menu'
     ? 'boardwalk_01_title_menu_soul_92'
-    : (rooms[id] ?? 'boardwalk_02_casino_floor_explore_E_blues');
-  return { track: nameOf(track), tier: safeTier, mode };
+    : (pool && vibe === 'chill' ? stablePick(pool, id) : (rooms[id] ?? 'boardwalk_02_casino_floor_explore_E_blues'));
+  return { track: nameOf(track), tier: safeTier, mode, vibe };
 }
 async function apply() {
   if (!unlocked || !desired) return;
@@ -85,7 +116,7 @@ async function apply() {
   }
 }
 export function setMusic(mode, id, tier, settings) {
-  desired = { selection: musicSelection(mode, id, tier), settings: { ...settings } };
+  desired = { selection: musicSelection(mode, id, tier, settings?.musicVibe ?? 'auto'), settings: { ...settings } };
   if (typeof window !== 'undefined') void apply().catch(() => {});
 }
 if (typeof window !== 'undefined') {

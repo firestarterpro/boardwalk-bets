@@ -106,3 +106,44 @@
 - **Suggested filename:** `public/assets/story/cabinet-power-beam.png`
 - **Copy-ready Gemini AI prompt:**
   > Vertical warm golden and amber arcade cabinet power-on light flare rising from the bottom center, soft volumetric glow with delicate golden dust sparkles, clean minimalist light effect on pure solid black background, no machine, no text, no logos.
+
+---
+
+## Part 3 — Round 2 Currency HUD & Ornamentation Prompts (Meta AI)
+
+> **Audit note:** Gemini Batch 17 already delivered high-res `256×256` transparent icons for `ui-bread-coin.png`, `ui-ticket.png`, and `ui-story-star.png`, which are now live in the top Currency HUD. Keep them as-is unless you want an alternate Meta AI cohesive set below. **Bread and Credits are the exact same single balance (`save.credits`)** — do not create separate conflicting currencies.
+
+### 9. Bread Currency Icon (Alternate / Upgrade)
+- **Intended use:** Top Currency HUD & Cabinet balance icon representing virtual Bread (Credits)
+- **Dimensions / Aspect:** `256 × 256` (1:1) | **Background:** Transparent PNG (or solid white)
+- **Suggested filename:** `public/assets/story/ui-bread-coin.png`
+- **Copy-ready Meta AI prompt:**
+  > Crisp 2.5D jeweled gold casino coin icon with a subtle embossed boardwalk sun-and-wave emblem in the center, warm brass rim highlights, clean thick dark brown ink outline, centered with generous padding on pure solid white background, no text, no dollar sign, no numbers, no watermark.
+
+### 10. Credit / Spin Stake Indicator Badge
+- **Intended use:** Optional graphic emblem beside `SPIN · 9/15/25 CREDITS` and stake bar
+- **Dimensions / Aspect:** `256 × 256` (1:1) | **Background:** Transparent PNG (or solid white)
+- **Suggested filename:** `public/assets/story/ui-credit-chip.png`
+- **Copy-ready Meta AI prompt:**
+  > Upscale retro 1970s boardwalk casino chip icon in deep navy and brushed gold with ivory edge stripes, warm painterly 2.5D sheen and crisp ink outline, isolated on pure solid white background, no numbers, no text, no watermark.
+
+### 11. Spin Ticket Icon (Alternate / Upgrade)
+- **Intended use:** Top Currency HUD & Super Spin button icon
+- **Dimensions / Aspect:** `256 × 256` (1:1) | **Background:** Transparent PNG (or solid white)
+- **Suggested filename:** `public/assets/story/ui-ticket.png`
+- **Copy-ready Meta AI prompt:**
+  > Ornate gilded vintage carnival-and-cruise admission ticket icon in warm gold and crimson with scalloped stub edges and a small embossed star in the center, 2.5D jeweled game UI style with crisp dark outline, isolated on pure solid white background, no text, no numbers, no watermark.
+
+### 12. Story Progress Compass-Star Icon (Alternate / Upgrade)
+- **Intended use:** Top Currency HUD & Chapter progress indicator
+- **Dimensions / Aspect:** `256 × 256` (1:1) | **Background:** Transparent PNG (or solid white)
+- **Suggested filename:** `public/assets/story/ui-story-star.png`
+- **Copy-ready Meta AI prompt:**
+  > Glowing golden nautical compass rose star icon inlaid with warm turquoise enamel accents, 2.5D jeweled game UI badge style with clean dark outline, isolated on pure solid white background, no text, no watermark.
+
+### 13. Coordinated HUD Ornamentation Bar
+- **Intended use:** Optional decorative brass/art-deco corner trim for the top Currency HUD pill
+- **Dimensions / Aspect:** `1024 × 128` (8:1) | **Background:** Transparent PNG (or pure black for screen blend)
+- **Suggested filename:** `public/assets/story/hud-trim-artdeco.png`
+- **Copy-ready Meta AI prompt:**
+  > Sleek horizontal vintage art-deco brushed gold and warm brass filigree border frame with subtle corner flourishes, symmetrical and minimal with an empty transparent center band for live UI text, upscale 1970s cruise-ship casino aesthetic, isolated on pure black background, no text, no logos.

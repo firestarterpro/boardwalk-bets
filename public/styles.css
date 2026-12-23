@@ -3039,3 +3039,60 @@ body.reduce-motion #pro-roulette-wheel { transition: none; }
 .felt-straight input[type="number"] { width: 4rem; padding: .2rem .35rem; border-radius: 6px; }
 .shop-modal-wrap { padding: .85rem; border-radius: 14px; background-size: cover; background-position: center; }
 .shop-item-icon { width: 64px; height: 64px; object-fit: contain; margin: 0 auto; display: block; }
+
+/* ── Round 2 UX: Unified Currency HUD, Quick Mode Switch, Button Clarity & Win Feedback ── */
+.wallet-hud-btn {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  background: rgba(16, 28, 36, .82); border: 1px solid rgba(212, 169, 79, .45);
+  border-radius: 999px; padding: .28rem .75rem; color: inherit;
+}
+.wallet-hud-btn:hover { border-color: #f7dc6f; }
+.hud-chip { display: inline-flex; align-items: center; gap: .3rem; }
+.hud-icon { width: 20px; height: 20px; object-fit: contain; }
+.hud-lbl { font-size: .78rem; opacity: .82; }
+
+.labeled-icon-btn { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; padding: .35rem .65rem; }
+.mode-quick-btn {
+  cursor: pointer; border: 1px solid rgba(247, 220, 111, .55);
+  background: rgba(20, 32, 42, .88); color: #f7dc6f; border-radius: 999px;
+  padding: .25rem .75rem; font-weight: 800; letter-spacing: .04em;
+}
+.mode-quick-btn:hover { background: rgba(247, 220, 111, .16); }
+
+.mm-mode-box {
+  margin: .65rem 0; padding: .65rem; border-radius: 12px;
+  background: rgba(12, 22, 30, .78); border: 1px solid rgba(212, 169, 79, .38);
+}
+.mm-mode-heading { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: #f7dc6f; margin-bottom: .45rem; }
+.mm-mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.mm-mode-btn { display: grid; gap: .12rem; padding: .5rem .4rem; text-align: center; font-weight: 800; }
+.mm-mode-btn small { font-weight: 500; font-size: .72rem; opacity: .82; }
+.mm-mode-btn.active { border-color: #f7dc6f; background: rgba(212, 169, 79, .24); color: #fff6dc; }
+.mm-local-note { font-size: .78rem; opacity: .78; margin-top: .5rem; text-align: center; }
+
+#spin.insufficient-credits { opacity: .82; border: 2px dashed #f5b041; }
+
+/* Enhanced Winning Visual Feedback (color + outline + motion, reduced-motion safe) */
+.reel-cell.win-cell {
+  outline: 3px solid #f7dc6f;
+  box-shadow: 0 0 18px rgba(247, 220, 111, .75), inset 0 0 12px rgba(88, 214, 141, .45);
+  animation: winPop .55s ease-in-out infinite alternate;
+}
+@keyframes winPop {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+body.reduce-motion .reel-cell.win-cell { animation: none; transform: none; }
+.win-message.positive {
+  border-left: 4px solid #58d68d; padding-left: .65rem; font-weight: 800;
+}
+.win-message.jackpot, .win-message.bonus {
+  border-left: 4px solid #f7dc6f; padding-left: .65rem; font-weight: 900; color: #f7dc6f;
+}
+
+@media (max-width: 640px) {
+  .hud-lbl { display: none; }
+  .labeled-icon-btn span { display: none; }
+  .mm-mode-pills { grid-template-columns: 1fr; }
+  .grid-pill, .mode-quick-btn, .spin-button { min-height: 44px; }
+}

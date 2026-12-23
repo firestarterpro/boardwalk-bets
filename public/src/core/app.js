@@ -1,5 +1,5 @@
 import { playVoice, stopVoice } from '../audio/voice.js';
-import { setMusic } from '../audio/music.js';
+import { setMusic, MUSIC_VIBES } from '../audio/music.js';
 import {
   BOARDS,
   CABINETS,
@@ -11,7 +11,7 @@ import {
   revealGoldenEgg,
   settleRound,
 } from './game.js';
-import { STORY, THEMES, VENUES, getBonusTiers } from './content.js';
+import { STORY, THEMES, VENUES, getBonusTiers, gridSpinCost } from './content.js';
 import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
 import { playSound } from '../audio/audio.js';
 import { createCabinetController } from '../slots/cabinet-ui.js';
@@ -294,7 +294,7 @@ function updateWallet() {
     : 'Playing offline · progress saves on this device';
   document.body.classList.toggle('reduce-motion', Boolean(save.settings.reducedMotion));
   $('sound-toggle').classList.toggle('selected', Boolean(save.settings.sound));
-  $('sound-toggle').textContent = save.settings.sound ? '♪' : '🔇';
+  $('sound-toggle').innerHTML = save.settings.sound ? '♪ <span>Music</span>' : '🔇 <span>Muted</span>';
 }
 
 function resizeCanvas() {
@@ -1052,10 +1052,12 @@ function openCabinet(id, placement, recovering = false) {
     if (CABINETS[id]?.isTennesseeTheme && !recovering) {
       next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
     }
+    const activeGrid = next.cabinets[id].grid ?? CABINETS[id]?.defaultGrid ?? 'classic';
+    bet = gridSpinCost(activeGrid);
+    next.cabinets[id].bet = bet;
     if (!writeSave(() => persistSave(next, save))) return;
     Object.assign(save, next);
     keys.clear();
-    bet = save.cabinets[id].bet ?? 10;
     $('world-screen').classList.add('hidden');
     $('cabinet-screen').classList.remove('hidden');
     $('cabinet-screen').classList.toggle('speakeasy-mode', Boolean(placement?.speakeasy || world.scene === 'vip'));
@@ -1156,12 +1158,13 @@ function spin(useTicket = false) {
   }
   if (!useTicket && save.settings.creditRisk === 'virtual' && save.credits < bet) {
     openModal(
-      'Ready for another spin?',
-      '<p class="modal-lede">Add 100 free virtual credits or switch to Free Play.</p>',
+      `Need ${bet} Credits to Spin`,
+      `<p class="modal-lede">This layout costs <strong>${bet} Credits</strong> per spin and you currently have <strong>${save.credits} Bread (Credits)</strong>. Add 100 free virtual credits or switch to Free Play—your story and progress stay intact.</p>`,
       [
-        { label: 'Add 100 free credits', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
-        { label: 'Switch to Free Play', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free' } }) },
-      ]
+        { label: 'Add 100 free credits', className: 'bonus-button', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
+        { label: 'Switch to Free Play', className: 'spin-button', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' } }) },
+      ],
+      'LOW VIRTUAL CREDITS'
     );
     return;
   }
@@ -1399,6 +1402,11 @@ function openSettings() {
       <label class="toggle-row">Skip all cabinet entry cutscenes<input id="skip-cutscenes-toggle" type="checkbox" ${save.settings.skipCutscenesGlobal ? 'checked' : ''}></label>
       <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
       <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
+      <label>Music Vibe
+        <select id="music-vibe-select">
+          ${MUSIC_VIBES.map(v => `<option value="${v.id}" ${(save.settings.musicVibe ?? 'auto') === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}
+        </select>
+      </label>
       <label class="toggle-row">Character voices<input id="voice-pref" type="checkbox"></label>
       <label class="volume-row"><span>Volume (<span id="vol-readout">${volPct}%</span>)</span>
         <input id="volume-slider" type="range" min="0" max="100" step="5" value="${volPct}">
@@ -1418,6 +1426,7 @@ function openSettings() {
             skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
             sound: $('sound-pref').checked,
             music: $('music-pref').checked,
+            musicVibe: $('music-vibe-select')?.value ?? 'auto',
             voice: $('voice-pref').checked,
             volume: Number($('volume-slider').value) / 100,
             portrait: $('orientation-toggle').checked,
@@ -1463,13 +1472,17 @@ function selectGrid(gridId) {
   const phase = cabinetUI.getPhase();
   if (phase === 'spinning' || phase === 'stopping' || phase === 'cascading') return;
   const state = save.cabinets[id];
-  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId } } };
+  const gridCost = gridSpinCost(gridId);
+  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId, bet: gridCost } } };
   if (writeSave(() => persistSave(next, save))) {
     Object.assign(save, next);
+    bet = gridCost;
     playSound('uiClick', save.settings);
     cabinetUI.renderIdleReels(save);
     cabinetUI.renderBonusTrack(save);
-    cabinetUI.showWinMessage(`Switched to ${gridId === 'classic' ? '3×3 Classic' : gridId === 'tower' ? '3×5 Tower' : '5×5 Grand Tower'}.`, 'soft');
+    cabinetUI.renderModeAndStake(save, bet);
+    const label = gridId === 'classic' ? '3×3 Classic (9 Credits)' : gridId === 'tower' ? '3×5 Tower (15 Credits)' : '5×5 Grand Tower (25 Credits)';
+    cabinetUI.showWinMessage(`Switched to ${label}.`, 'soft');
   }
 }
 
@@ -2722,3 +2735,118 @@ export function openPrizeShop(storeFilter = null) {
     });
   });
 }
+
+// ── Game Mode Selector & Quick Mode Switching (FREE PLAY / BONUS / CASINO) ───
+const GAME_MODES = Object.freeze({
+  free: {
+    id: 'free',
+    title: 'FREE PLAY',
+    short: 'No credits at risk',
+    detail: 'Spins cost 0 Credits while still awarding Bread, Bonus charge, and Story progress. Uses the Easy Win match profile for frequent, relaxing matches.',
+    patch: { creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' },
+  },
+  bonus: {
+    id: 'bonus',
+    title: 'BONUS',
+    short: 'Faster bonus trails (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with the Super Bonus profile and Quick bonus trail so you reach bonus rounds faster.',
+    patch: { creditRisk: 'virtual', matchProfile: 'super', bonusIntensity: 'quick' },
+  },
+  casino: {
+    id: 'casino',
+    title: 'CASINO',
+    short: 'Classic swings (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with Casino Real Feel odds for wider payout swings. Free virtual credits are always available if you run low.',
+    patch: { creditRisk: 'virtual', matchProfile: 'real', bonusIntensity: 'standard' },
+  },
+});
+
+function getActiveGameModeId() {
+  if (save.settings?.creditRisk === 'free') return 'free';
+  if (save.settings?.bonusIntensity === 'quick' || save.settings?.matchProfile === 'super') return 'bonus';
+  return 'casino';
+}
+
+function syncMainMenuMode() {
+  const activeId = getActiveGameModeId();
+  const label = $('mm-mode-active');
+  if (label) label.textContent = `Active: ${GAME_MODES[activeId].title}`;
+  document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+    const isAct = btn.dataset.mode === activeId;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-pressed', String(isAct));
+  });
+}
+
+function openModeSelectorModal(preselect = null) {
+  const currentId = getActiveGameModeId();
+  let chosenId = GAME_MODES[preselect] ? preselect : currentId;
+
+  const renderModeModal = () => {
+    const chosen = GAME_MODES[chosenId];
+    const isSame = chosenId === currentId;
+    const body = `
+      <div class="mm-mode-pills" role="radiogroup" aria-label="Choose game mode">
+        ${Object.values(GAME_MODES).map(m => `
+          <button type="button" class="quiet-button mm-mode-btn ${m.id === chosenId ? 'active' : ''}" data-pick-mode="${m.id}">
+            ${m.title}${m.id === currentId ? ' ★' : ''}
+            <small>${m.short}</small>
+          </button>`).join('')}
+      </div>
+      <div class="journal-entry" style="margin-top:.75rem">
+        <span>🎰</span>
+        <div>
+          <strong>${chosen.title} Mode${isSame ? ' (Currently Active)' : ''}</strong>
+          <p>${chosen.detail}</p>
+          <p style="margin-top:.35rem;opacity:.85">Switching modes applies to future spins and keeps all your Bread, Tickets, Story progress, and saves intact.</p>
+        </div>
+      </div>
+    `;
+    openModal(
+      'Choose Game Mode',
+      body,
+      [
+        ...(isSame ? [] : [{
+          label: `Confirm Switch to ${chosen.title}`,
+          className: 'spin-button',
+          run: () => {
+            const next = { ...save, settings: { ...save.settings, ...chosen.patch } };
+            if (!writeSave(() => persistSave(next, save))) return;
+            Object.assign(save, next);
+            closeModal();
+            syncMainMenuMode();
+            cabinetUI.renderModeAndStake(save, bet);
+            updateWallet();
+          },
+        }]),
+        { label: isSame ? 'Keep Current Mode' : 'Cancel', className: 'quiet-button', run: closeModal },
+      ],
+      'GAME MODE'
+    );
+    $('modal-content')?.querySelectorAll('[data-pick-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chosenId = btn.dataset.pickMode;
+        renderModeModal();
+      });
+    });
+  };
+  renderModeModal();
+}
+
+function openCurrencyHudInfo() {
+  openModal(
+    'Your Balances & Progress',
+    `<div class="journal-entry"><span>🪙</span><div><strong>Bread (Credits): ${save.credits ?? 0}</strong><p>Bread and Credits are the same single virtual balance. Use them for slot spins (9 on 3×3, 15 on 3×5, 25 on 5×5), Roulette, and optional Pier Shop keepsakes. Zero real money—never purchasable.</p></div></div>
+     <div class="journal-entry"><span>🎟</span><div><strong>Spin Tickets: ${save.tickets ?? 0}</strong><p>Earned from word puzzles, Funk Brawls, and bonus rounds. Spend 1 Ticket for a boosted Super Spin.</p></div></div>
+     <div class="journal-entry"><span>⭐</span><div><strong>Story Progress: ${save.storyPoints ?? 0}</strong><p>Ordinary slot spins (including misses) advance your 6-chapter mystery automatically—no lucky wins or credits required.</p></div></div>`,
+    [{ label: 'Got It', className: 'spin-button', run: closeModal }],
+    'CURRENCY & PROGRESS'
+  );
+}
+
+$('round-label')?.addEventListener('click', () => openModeSelectorModal());
+$('wallet-hud')?.addEventListener('click', openCurrencyHudInfo);
+document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => openModeSelectorModal(btn.dataset.mode));
+});
+syncMainMenuMode();

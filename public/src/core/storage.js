@@ -43,6 +43,7 @@ export function emptySave() {
       reducedMotion: false,
       sound: true,
       volume: 0.7,
+      musicVibe: 'auto',
       matchProfile: 'easy',
       bonusIntensity: 'standard',
       creditRisk: 'free',
@@ -83,6 +84,9 @@ export function validateSave(candidate) {
     migrated.settings.avatarIndex = 0;
   }
   migrated.settings.skipCutscenesGlobal = Boolean(migrated.settings.skipCutscenesGlobal);
+  if (!['auto', 'soul', 'jazz', 'blues', 'arcade', 'chill'].includes(migrated.settings.musicVibe)) {
+    migrated.settings.musicVibe = 'auto';
+  }
   if (!isRecord(migrated.settings.skipCutscenesByMachine)) {
     migrated.settings.skipCutscenesByMachine = {};
   } else {

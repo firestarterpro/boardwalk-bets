@@ -271,8 +271,16 @@ export function createCabinetController({
 
   function renderModeAndStake(save, bet) {
     const modeLabel = $('round-label');
-    if (modeLabel) modeLabel.textContent = getModeLabel(save.settings);
     const isFree = save.settings.creditRisk === 'free';
+    const modeShort = isFree
+      ? 'FREE PLAY'
+      : save.settings.bonusIntensity === 'quick' || save.settings.matchProfile === 'super'
+      ? 'BONUS'
+      : 'CASINO';
+    if (modeLabel) {
+      modeLabel.textContent = `${modeShort} ▾`;
+      modeLabel.setAttribute('aria-label', `Active game mode: ${modeShort}. Click to change mode.`);
+    }
     const stakeBox = $('stake-control');
     if (stakeBox) {
       stakeBox.classList.toggle('hidden', isFree);
@@ -283,6 +291,19 @@ export function createCabinetController({
     }
     const betVal = $('bet-value');
     if (betVal) betVal.textContent = String(bet);
+    const spinBtn = $('spin');
+    if (spinBtn) {
+      const lowFunds = !isFree && (save.credits ?? 0) < bet;
+      spinBtn.innerHTML = isFree
+        ? 'SPIN · FREE PLAY <span>↻</span>'
+        : `SPIN · ${bet} CREDITS <span>↻</span>`;
+      spinBtn.classList.toggle('insufficient-credits', lowFunds);
+      spinBtn.title = isFree
+        ? 'Free Play: 0 credits spent, full rewards and story progress'
+        : lowFunds
+        ? `Need ${bet} Credits (you have ${save.credits ?? 0}) — click for free virtual credits or Free Play`
+        : `Spin this reel layout for ${bet} virtual Credits`;
+    }
   }
 
   function renderStoryPanel(save) {
