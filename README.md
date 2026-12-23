@@ -71,7 +71,7 @@ boardwalk-bets/
         │   └── brawl/         # 16 fighter cutouts
         ├── world/             # 6 room/ship backgrounds, pit felt, brawl arena, banner
         ├── story/             # Story illustrations, overlays, menu cruise backdrop, UI icons
-        ├── music/             # 42 OGG tracks + tracks.json
+        ├── music/             # 52 OGG tracks + tracks.json
         ├── voices/            # 44 OGG voice clips + manifest.json
         ├── fonts/ / icons/ / reference/
         └── slots.json         # Art-slot catalog mapping logical IDs → asset files
