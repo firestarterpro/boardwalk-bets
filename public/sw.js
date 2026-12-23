@@ -1,5 +1,5 @@
 // Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
-const CACHE = 'boardwalk-bets-shell-v49';
+const CACHE = 'boardwalk-bets-shell-v50';
 const SHELL = [
   './',
   './styles.css',
@@ -26,6 +26,11 @@ const SHELL = [
   './src/world/world-maps.js',
   './src/world/pier-shop.js',
   './src/world/christmas.js',
+  './src/world/card-games.js',
+  './src/world/card-tables.js',
+  './src/world/ship-bar.js',
+  './src/world/vault-roulette.js',
+  './src/core/focus-nav.js',
   './assets/slots.json',
   './assets/fonts/dm-sans-latin-400-normal.woff2',
   './assets/fonts/dm-sans-latin-500-normal.woff2',
@@ -37,6 +42,7 @@ const SHELL = [
 ];
 // Art that code or CSS names directly instead of through slots.json.
 const EXTRA_ART = [
+  '/assets/world/roulette-wheel-pro.png',
   '/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',

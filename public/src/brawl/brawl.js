@@ -251,7 +251,11 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     if (ended) return;
     paused = nextPaused;
     pauseOverlay.classList.toggle('hidden', !paused);
-    if (!paused) lastTs = performance.now();
+    if (paused) pauseOverlay.querySelector('#brawl-resume').focus({ preventScroll: true });
+    else {
+      lastTs = performance.now();
+      document.activeElement?.blur?.();
+    }
     syncBars();
   }
 
@@ -260,6 +264,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     const loserName = won ? opponent.name : hero.name;
     const quote = won ? sig.victoryLine : sig.defeatLine;
     const netCredits = creditsEarned; // Losses never deduct virtual credits.
+    overlay.querySelector('.brawl-card').classList.add('is-over'); // the result takes the fight's place
     resultsEl.innerHTML = `
       <div class="brawl-results-banner ${won ? 'win' : 'loss'}">${reason} — ${winnerName.toUpperCase()} WINS!</div>
       <div class="brawl-results-portraits">
@@ -283,16 +288,21 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
         ${won && !saved ? '<div class="brawl-vault-note">⚠️ Save could not be written—reload to verify.</div>' : ''}
       </div>
       <div class="brawl-results-actions">
-        <button type="button" class="spin-button" id="brawl-rematch">🔁 REMATCH</button>
-        <button type="button" class="bonus-button" id="brawl-return">↩ RETURN</button>
+        <button type="button" class="spin-button" id="brawl-return">RETURN</button>
+        <button type="button" class="spin-button brawl-rematch" id="brawl-rematch">REMATCH</button>
       </div>
       <p class="brawl-results-meta">${loserName} can rematch anytime with no Bread lost.</p>
     `;
     resultsEl.classList.remove('hidden');
+    // Punches still being mashed when the fight ends must not press these
+    const readyAt = performance.now() + 700;
+    resultsEl.querySelector('#brawl-return').focus({ preventScroll: true });
     resultsEl.querySelector('#brawl-rematch').addEventListener('click', () => {
+      if (performance.now() < readyAt) return;
       openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateWallet, artwork });
     });
     resultsEl.querySelector('#brawl-return').addEventListener('click', () => {
+      if (performance.now() < readyAt) return;
       overlay.classList.add('hidden');
       onComplete?.({ won, retreated: false, opponentId: opponent.id });
     });

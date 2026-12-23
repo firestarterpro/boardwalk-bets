@@ -3097,25 +3097,88 @@ body.reduce-motion .reel-cell.win-cell { animation: none; transform: none; }
   .grid-pill, .mode-quick-btn, .spin-button { min-height: 44px; }
 }
 
-/* ── Live Docked In-World Velvet Vault Roulette Bar ── */
-.vault-roulette-hud {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 40;
-  padding: .65rem .85rem; border-radius: 14px;
-  background: linear-gradient(180deg, rgba(42, 16, 28, .94), rgba(16, 12, 18, .97));
-  border: 2px solid #d4a94f; box-shadow: 0 12px 32px rgba(0, 0, 0, .6);
-  display: grid; gap: .5rem;
+/* ── Velvet Vault roulette: two slim rows under the picture, never over it ── */
+.vault-bar { flex-shrink: 0; display: grid; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 12px; background: #24101a; border: 1px solid #b98f42; }
+.vault-row { display: flex; gap: 6px; }
+.vault-row > * { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
+.vault-row .vault-close { flex: 0 0 44px; }
+.vault-row .vault-spin { flex: 2 1 0; min-height: 44px; font-size: 16px; }
+.vault-bar .selected { border-color: #fff; background: #f3cf74; color: #1a130a; }
+.vault-bar .felt-btn.red.selected { background: #d8323e; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.vault-bar .felt-btn.black.selected { background: #000; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.vault-bar button:disabled { opacity: .5; cursor: default; }
+.vault-number { display: flex; align-items: center; justify-content: center; gap: 3px; border: 1px solid rgba(255, 224, 130, .45); border-radius: 8px; color: #fff6dc; font-weight: 700; }
+.vault-number input { width: 100%; max-width: 42px; min-height: 32px; border: 0; border-radius: 5px; background: #0d0a0f; color: #fff; font: inherit; text-align: center; appearance: textfield; }
+.vault-number input::-webkit-inner-spin-button { display: none; }
+.vault-notice { margin: 0; color: #ffe8a3; font-size: 14px; text-align: center; }
+.at-roulette .world-prompt, .at-roulette #interact-button, .at-roulette .hud-controls-pill, .at-roulette .mobile-control-deck, .at-roulette .virtual-stick, .at-roulette .mobile-deck-right, .at-roulette .world-footer { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) and (orientation: landscape) {
+  .world-screen.at-roulette { display: flex; gap: 0; }
+  .at-roulette .vault-bar { grid-template-columns: 1.2fr 1fr; margin-top: 6px; padding: 6px; }
+  .at-roulette .vault-notice { grid-column: 1 / -1; }
 }
-.vr-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
-.vr-dealer { display: flex; align-items: center; gap: .5rem; font-size: .88rem; color: #ffe8a3; }
-.vr-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
-.vr-bets { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
-.vr-straight {
-  display: inline-flex; align-items: center; gap: .25rem;
-  padding: .25rem .45rem; border-radius: 8px;
-  background: rgba(10, 14, 20, .82); border: 1px solid rgba(212, 169, 79, .45);
-  color: #ffe8a3; font-size: .82rem; font-weight: 700;
+
+/* ── Keyboard highlight ── */
+body.kb-nav :focus, :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#world-canvas:focus { outline: none; }
+.import-button:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ── Fight result: takes the place of the fight, with both buttons always in view ── */
+.brawl-card.is-over > :not(.brawl-results) { display: none !important; }
+.brawl-card.is-over { padding: 0; overflow: hidden; }
+.brawl-card.is-over .brawl-results { display: flex; flex-direction: column; min-height: 0; max-height: 92dvh; margin: 0; padding: 16px; border: 0; }
+.brawl-card.is-over .brawl-results-actions { order: 9; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex-shrink: 0; margin-top: 14px; }
+.brawl-results-actions .spin-button { min-height: 72px; padding: 0 8px; font-size: 20px; }
+.brawl-results-actions .brawl-rematch { background: #2b3440; border-color: #9fb0c0; }
+.brawl-results-actions .spin-button:focus { outline: 4px solid #fff; outline-offset: 2px; }
+@media (max-height: 640px) {
+  .brawl-card.is-over .brawl-result-quote, .brawl-card.is-over .brawl-results-meta { display: none; }
+  .brawl-card.is-over .brawl-result-fighter .brawl-cutout-img { width: 52px; height: 52px; }
+  .brawl-card.is-over .brawl-results { padding: 10px; }
+  .brawl-results-actions .spin-button { min-height: 60px; }
 }
-.vr-straight input { width: 3.1rem; padding: .18rem .3rem; border-radius: 6px; }
-.vr-actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
-.vr-chips { display: flex; gap: .25rem; }
-.vr-spin { min-height: 40px; padding: .45rem .95rem; font-weight: 900; }
+@media (max-height: 440px) {
+  .brawl-card.is-over .brawl-results-portraits { display: none; }
+}
+
+/* ── Longer, steadier touch stick ── */
+.virtual-stick { width: 120px; height: 120px; }
+.virtual-stick-ring { width: 80px; height: 80px; }
+.virtual-stick-knob { width: 50px; height: 50px; }
+
+/* ── Card tables and bars ── */
+.card-table { padding: 12px; border-radius: 12px; background: #17543c; border: 2px solid #b98f42; }
+.card-row { margin-bottom: 10px; }
+.card-row small { display: block; margin-bottom: 4px; color: #e9f3e6; font-size: 14px; font-weight: 700; }
+.card-row > div { display: flex; flex-wrap: wrap; gap: 6px; min-height: 84px; }
+.play-card {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 4px;
+  width: calc((100% - 24px) / 5); max-width: 66px; height: 84px; padding: 0; border: 2px solid #cbbd9c; border-radius: 8px;
+  background: #fffaf0; color: #1c1c22; font: 700 24px/1 Georgia, serif;
+}
+.play-card.red { color: #b3202c; }
+.play-card.back { background: repeating-linear-gradient(45deg, #7c2333 0 6px, #96303f 6px 12px); border-color: #fffaf0; }
+button.play-card { cursor: pointer; }
+.play-card.held { border-color: #ffd34d; box-shadow: 0 0 0 3px #ffd34d; transform: translateY(-4px); }
+.play-card em { position: absolute; bottom: 2px; font: 800 11px/1 "DM Sans", sans-serif; color: #6b4a00; }
+.card-result { margin: 8px 0; color: #fff; font-size: 16px; }
+.card-result strong { color: #ffe08a; }
+.card-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.card-chips .chip-btn { min-height: 44px; }
+.card-chips .chip-btn:disabled { opacity: .45; cursor: default; }
+.card-actions { display: flex; gap: 8px; margin-top: 10px; }
+.card-actions button { flex: 1; min-height: 52px; padding: 0 8px; font-size: 16px; letter-spacing: .02em; }
+.card-rules { margin: 10px 0 0; color: #d5e6d6; font-size: 13px; line-height: 1.45; }
+.bar-host { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.bar-host img { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 2px solid #ffd36b; }
+.bar-host .modal-lede { margin: 4px 0 0; min-height: 3em; font-size: 15px; }
+.bar-menu { display: grid; gap: 8px; }
+.bar-menu button { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: left; }
+.bar-menu small { margin-left: auto; font-size: 14px; }
+.bar-menu button:disabled { opacity: .5; cursor: default; }
+.brawl-results-ledger > div { gap: 18px; }
+.brawl-card.is-over { display: block; }
+.brawl-card.is-over .brawl-results-ledger { width: min(100%, 420px); margin-inline: auto; }
+/* The gift badge must not sit on SPIN or over an open card hand */
+body:has(.at-roulette) .reward-inbox-badge, body:has(#modal-layer:not(.hidden)) .reward-inbox-badge, body:has(#brawl-overlay:not(.hidden)) .reward-inbox-badge { display: none; }

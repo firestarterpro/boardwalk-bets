@@ -26,9 +26,13 @@ import {
   hasLineOfAccess,
   pickTapTarget,
 } from '../world/world-maps.js';
-import { getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
+import { SHIP_NPCS, getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
 import { openLiveBrawl } from '../brawl/brawl.js';
 import { SHOP_CATEGORIES, SHOP_ITEMS, purchaseShopItem } from '../world/pier-shop.js';
+import { ROULETTE_RED, VAULT_WHEEL, createVaultRoulette, rouletteHistory } from '../world/vault-roulette.js';
+import { openBlackjack, openFiveCardDraw } from '../world/card-tables.js';
+import { BARS, openBar } from '../world/ship-bar.js';
+import { installFocusNav } from './focus-nav.js';
 import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
 import {
   drawWorldStoryLayer,
@@ -68,16 +72,23 @@ const palette = {
   boutique: ['#2d1b26', '#613448', '#8d4c63', '#e5c17d'],
 };
 
+// Tables, bars and shop counters. box is the solid furniture: standing within reach of its edge, or
+// tapping it, uses it. sign is the label above it, at [x, y].
 const PIT_TABLES = {
   casino: [
-    { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
-    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Play Seafarer Roulette', title: 'Seafarer Roulette' },
+    { id: 'seafarer-blackjack', kind: 'pit-table', game: 'blackjack', x: 6.7, y: 5.3, box: { x1: 4.9, y1: 4.2, x2: 7.9, y2: 6.45 }, sign: ['BLACKJACK', 6.75, 4.5], prompt: 'Play Blackjack', title: 'Seafarer Blackjack' },
+    { id: 'seafarer-21', kind: 'pit-table', game: 'high-card', x: 6.7, y: 7.4, box: { x1: 4.9, y1: 6.45, x2: 7.9, y2: 8.7 }, sign: ['LUCKY DEAL', 6.75, 6.7], prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
+    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, box: { x1: 10.1, y1: 4.2, x2: 13.1, y2: 8.7 }, prompt: 'Play Seafarer Roulette', title: 'Seafarer Roulette' },
+    { id: 'seafarer-bar', kind: 'pit-table', game: 'bar', bar: 'seafarer', x: 14.5, y: 2.3, box: { x1: 12.2, y1: 1, x2: 16.4, y2: 3.4 }, sign: ['BAR', 14.6, 2.6], prompt: 'Order at the Seafarer Bar', title: 'Seafarer Bar' },
   ],
   lounge: [
-    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Play Promenade Roulette', title: 'Promenade Roulette' },
+    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, box: { x1: 10, y1: 5.2, x2: 12.9, y2: 7.4 }, prompt: 'Play Promenade Roulette', title: 'Promenade Roulette' },
+    { id: 'promenade-poker', kind: 'pit-table', game: 'poker', x: 15.57, y: 6.3, box: { x1: 13.8, y1: 5.2, x2: 16.9, y2: 7.4 }, sign: ['POKER', 15.57, 5.2], drawn: true, prompt: 'Play Five-Card Draw', title: 'Promenade Five-Card Draw' },
   ],
   vip: [
-    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Play Velvet Vault Roulette', title: 'Velvet Vault Speakeasy Roulette' },
+    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: VAULT_WHEEL.x, y: VAULT_WHEEL.y, tapRadius: VAULT_WHEEL.r, box: { x1: 7, y1: 5.05, x2: 11, y2: 9.05 }, prompt: 'Play Velvet Vault Roulette', title: 'Velvet Vault Roulette' },
+    { id: 'velvet-vault-blackjack', kind: 'pit-table', game: 'blackjack', x: 14, y: 8.1, box: { x1: 12.75, y1: 7.5, x2: 15.25, y2: 8.8 }, sign: ['BLACKJACK', 14, 7.3], drawn: true, prompt: 'Play Vault Blackjack', title: 'Velvet Vault Blackjack' },
+    { id: 'velvet-vault-bar', kind: 'pit-table', game: 'bar', bar: 'vault', x: 8.93, y: 2.3, box: { x1: 6.75, y1: 1, x2: 11.15, y2: 3.25 }, sign: ['BAR', 8.93, 2.75], prompt: 'Order at the Vault Bar', title: 'Velvet Vault Bar' },
   ],
   emporium: [
     { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9.0, y: 4.9, prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
@@ -130,7 +141,12 @@ let offlineTimer = 0;
 let welcomeCard = null; // the christmas.js module while its card is on screen
 let menuIsHome = true; // false when the menu was opened on top of a game in progress
 
-function getWorldViewRect(width, height) {
+function getWorldViewRect(width, height, dtMs = 0) {
+  const rect = roomViewRect(width, height);
+  return world.scene === 'vip' ? vaultRoulette.view(rect, width, height, dtMs) : rect;
+}
+
+function roomViewRect(width, height) {
   if (height > width) {
     const h = height;
     const w = h * (18 / 12);
@@ -146,39 +162,21 @@ const cabinetSprites = {};
 const npcWalkSheets = {};
 const dizzyNpcs = new Map();
 
-// Live Velvet Vault Roulette state initialized before renderWorld() runs.
-const vaultFeltImg = new Image();
-vaultFeltImg.src = '/assets/world/roulette-felt-speakeasy.jpg';
-const vaultWheelImg = new Image();
-vaultWheelImg.src = '/assets/world/roulette-wheel-pro.png';
-const VAULT_DEALER_LINES = ['Place your bets!', 'Step right up, darling!', 'Free House Chips welcome!'];
-const VAULT_PATRON_LINES = [
-  ['Black feels hot!', 'Come on 17!', 'High roller mood!'],
-  ['Red all the way!', 'Lucky spin, baby!', 'Oh, I like this table!'],
-  ['1st 12, let’s roll!', 'Don’t blink now!', 'Speakeasy magic!'],
-];
-const PATRON_CHIP_COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'];
-const vaultRoulette = {
-  open: false,
-  spinning: false,
-  spinStart: 0,
-  spinDuration: 2200,
-  wheelAngle: 0,
-  startAngle: 0,
-  targetAngle: 0,
-  ballAngle: 0,
-  lastResult: null,
-  lastWinnerLine: 'Place your bets!',
-  betType: 'red',
-  straightNum: 7,
-  chipAmount: 0,
-  patronBets: [
-    { spotX: 0.42, spotY: 0.34, color: '#e74c3c', quote: 'Black feels hot!', until: 0 },
-    { spotX: 0.62, spotY: 0.62, color: '#f1c40f', quote: 'Red all the way!', until: 0 },
-    { spotX: 0.78, spotY: 0.44, color: '#2ecc71', quote: '1st 12, let’s roll!', until: 0 },
-  ],
-  pendingFinish: null,
-};
+// Saves the changed copy and adopts it. False means nothing changed.
+function commitSave(next) {
+  if (!writeSave(() => persistSave(next, save))) return false;
+  Object.assign(save, next);
+  return true;
+}
+
+// Made before renderWorld() first runs, which draws it
+const vaultRoulette = createVaultRoulette({
+  context,
+  getSave: () => save,
+  commit: commitSave,
+  onUpdate: () => updateWallet(),
+  onResize: () => resizeCanvas(),
+});
 let artwork = {};
 let walkingFrames;
 let legacyNpcFrames;
@@ -349,19 +347,24 @@ function renderWorld(timestamp = 0) {
 
   const board = BOARDS[world.scene];
   const base = palette[world.scene];
+  const dtMs = lastRenderTs ? Math.min(80, Math.max(0, timestamp - lastRenderTs)) : 16;
+  lastRenderTs = timestamp;
 
   if (avatar.scene !== world.scene || save.settings.reducedMotion || Math.hypot(avatar.x - world.x, avatar.y - world.y) > 1.5) {
     Object.assign(avatar, world);
   } else {
-    avatar.x += (world.x - avatar.x) * 0.22;
-    avatar.y += (world.y - avatar.y) * 0.22;
+    // Same glide on every screen, whether it draws 60 or 120 times a second
+    const glide = 1 - Math.exp(-dtMs / 65);
+    avatar.x += (world.x - avatar.x) * glide;
+    avatar.y += (world.y - avatar.y) * glide;
   }
 
   context.clearRect(0, 0, width, height);
   context.fillStyle = '#0e171d';
   context.fillRect(0, 0, width, height);
 
-  const rect = getWorldViewRect(width, height);
+  if (world.scene !== 'vip') vaultRoulette.leave();
+  const rect = getWorldViewRect(width, height, dtMs);
   const sceneArt = worldArt[world.scene];
 
   if (sceneArt?.complete && sceneArt.naturalWidth) {
@@ -370,8 +373,6 @@ function renderWorld(timestamp = 0) {
     renderProceduralWorld(rect, board, base);
   }
 
-  const dtMs = lastRenderTs ? Math.min(80, Math.max(0, timestamp - lastRenderTs)) : 16;
-  lastRenderTs = timestamp;
   activeSceneNpcs = stepSceneNpcs(world.scene, dtMs, world);
 
   const target = getInteractable();
@@ -379,11 +380,14 @@ function renderWorld(timestamp = 0) {
   drawDoorIndicators(rect);
   drawCabinetMats(rect, target, timestamp);
   drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
-  drawVelvetVaultRoulette(rect, timestamp, target);
+  drawCodeTables(rect, target);
+  if (world.scene === 'vip') vaultRoulette.draw(rect, timestamp, target?.game === 'vip');
   drawStandingThings(rect, target);
   drawWorldSigns(rect);
+  drawTableSigns(rect, target);
   drawCabinetPlates(rect, target);
   drawNpcTags(rect, timestamp);
+  if (world.scene === 'vip') vaultRoulette.drawBubbles(rect, getPlayableHero(save.settings.avatarIndex ?? 0).id, width);
   if (showCollisionDebug) {
     drawCollisionDebug(context, rect, world.scene, world, target);
   }
@@ -522,6 +526,81 @@ function drawWorldSigns(rect) {
   }
 }
 
+// Name tags for the card tables and bars. Tapping one uses the table.
+function drawTableSigns(rect, target) {
+  for (const table of PIT_TABLES[world.scene] ?? []) {
+    if (!table.sign || vaultRoulette.isOpen()) continue;
+    const [text, x, y] = table.sign;
+    const cx = rect.x + x * rect.unit;
+    const box = labelBox(text, cx, rect.y + y * rect.unit, labelSize(rect), ...labelEdges(rect, cx));
+    drawLabel(box, 'rgba(24, 16, 12, 0.9)', '#ffe8a3', target?.id === table.id ? '#ffe082' : '#8d7a5a');
+    labelHits.push({ ...box, target: table });
+  }
+}
+
+// The tables the room paintings do not have: an oval for poker, a half-moon for blackjack
+function drawCodeTables(rect, target) {
+  const u = rect.unit;
+  for (const table of PIT_TABLES[world.scene] ?? []) {
+    if (!table.drawn) continue;
+    const poker = table.game === 'poker';
+    const cx = rect.x + table.x * u;
+    const cy = rect.y + table.y * u;
+    const shape = (grow, drop = 0) => {
+      context.beginPath();
+      if (poker) context.ellipse(cx, cy + drop, 1.58 * u + grow, 0.86 * u + grow, 0, 0, Math.PI * 2);
+      else {
+        const w = 1.2 * u + grow;
+        context.moveTo(cx - w, cy - 0.45 * u - grow + drop);
+        context.lineTo(cx + w, cy - 0.45 * u - grow + drop);
+        context.bezierCurveTo(cx + w, cy + 0.85 * u + grow + drop, cx - w, cy + 0.85 * u + grow + drop, cx - w, cy - 0.45 * u - grow + drop);
+        context.closePath();
+      }
+    };
+    context.save();
+    context.fillStyle = 'rgba(0, 0, 0, 0.4)';
+    shape(u * 0.06, u * 0.3);
+    context.fill();
+    context.fillStyle = '#3d1a10';
+    shape(0, u * 0.2);
+    context.fill();
+    context.fillStyle = '#7b3f22';
+    shape(0);
+    context.fill();
+    context.strokeStyle = target?.id === table.id ? '#ffe082' : '#d4a94f';
+    context.lineWidth = target?.id === table.id ? 3.5 : 2;
+    context.stroke();
+    context.fillStyle = poker ? '#1d6b4a' : '#1f5f6b';
+    shape(-u * 0.15);
+    context.fill();
+    context.strokeStyle = 'rgba(247, 220, 111, 0.55)';
+    context.lineWidth = 1.2;
+    shape(-u * 0.24);
+    context.stroke();
+    const spots = poker
+      ? [[-0.95, 0], [-0.75, 0], [0.75, 0], [0.95, 0], [-0.2, 0.36], [0, 0.36], [0.2, 0.36]]
+      : [[-0.12, -0.2], [0.12, -0.2], [-0.66, 0.02], [-0.48, 0.07], [0.48, 0.07], [0.66, 0.02]];
+    spots.forEach(([dx, dy], i) => {
+      context.fillStyle = i % 3 === 1 ? '#a3303c' : '#fdf6e4';
+      context.strokeStyle = 'rgba(30, 20, 10, 0.6)';
+      context.lineWidth = 0.8;
+      context.beginPath();
+      context.roundRect(cx + dx * u - u * 0.075, cy + dy * u - u * 0.11, u * 0.15, u * 0.22, 2);
+      context.fill();
+      context.stroke();
+    });
+    ['#e74c3c', '#f1c40f', '#3498db'].forEach((color, i) => {
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(cx + (i - 1) * u * 0.17, cy + (poker ? -0.15 : 0.22) * u, u * 0.07, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = '#fff6dc';
+      context.stroke();
+    });
+    context.restore();
+  }
+}
+
 function drawCabinetMats(rect, target, timestamp) {
   const machines = BOARDS[world.scene]?.machines;
   if (!machines?.length) return;
@@ -619,17 +698,23 @@ function drawStandingThings(rect, target) {
   }));
   for (const npc of sceneNpcs()) {
     const step = npc.isMoving ? (npc.walkStep ?? 0) : 0;
-    things.push({ y: npc.y, draw: () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step) });
+    const draw = () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step);
+    things.push({
+      y: npc.y,
+      draw: npc.counterY === undefined ? draw : () => {
+        // A bartender shows only above the painted counter
+        context.save();
+        context.beginPath();
+        context.rect(rect.x, rect.y, rect.w, npc.counterY * rect.unit);
+        context.clip();
+        draw();
+        context.restore();
+      },
+    });
   }
   if (world.scene === 'vip') {
-    for (const actor of getVaultRouletteActors()) {
-      things.push({
-        y: actor.y,
-        draw: () => {
-          drawSpriteAt(rect, actor.x, actor.y, actor.facing, actor.avatarIndex, actor.walkSheet, false, 0);
-          drawVaultActorBubble(rect, actor);
-        },
-      });
+    for (const actor of vaultRoulette.actors(getPlayableHero(save.settings.avatarIndex ?? 0).id)) {
+      things.push({ y: actor.y, draw: () => drawSpriteAt(rect, actor.x, actor.y, actor.facing, actor.avatarIndex, actor.walkSheet, false, 0) });
     }
   }
   things.push({ y: avatar.y + 0.01, draw: () => drawPlayer(rect) });
@@ -820,8 +905,8 @@ function sceneGuidance() {
   }
   if (world.scene === 'vip') {
     return touch
-      ? 'Welcome to The Velvet Vault! Tap the big table to play.'
-      : 'Welcome to The Velvet Vault! Spin the High-Roller Table or return east.';
+      ? 'Welcome to The Velvet Vault! Tap the big wheel to play.'
+      : 'Welcome to The Velvet Vault! Walk up to the big wheel, the bar or the blackjack table.';
   }
   if (world.scene === 'deck') return `Welcome to the Observation Deck! ${touch ? 'Tap' : 'Approach'} Lady Starlight.`;
   if (touch) return 'Tap where you want to walk. Tap a machine to play.';
@@ -844,8 +929,11 @@ function getInteractable() {
   const exit = board.exits.find(item => isExitOpen(item) && nearAndClear(item.x, item.y, 1.35));
   if (exit) return { ...exit, kind: 'exit' };
 
-  const pit = (PIT_TABLES[world.scene] ?? []).find(t => Math.hypot(world.x - t.x, world.y - t.y) < 1.95);
-  if (pit) return pit;
+  const pit = (PIT_TABLES[world.scene] ?? [])
+    .map(table => ({ table, far: distanceToTable(table) }))
+    .filter(({ table, far }) => far < (table.box ? 0.8 : 1.95))
+    .sort((a, b) => a.far - b.far)[0];
+  if (pit) return pit.table;
 
   if (world.scene === 'boardwalk' && nearAndClear(WORDS_BOOTH.x, WORDS_BOOTH.y, 1.8)) return WORDS_BOOTH;
 
@@ -859,6 +947,11 @@ function getInteractable() {
   if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
 
   return null;
+}
+
+function distanceToTable({ x, y, box }) {
+  if (!box) return Math.hypot(world.x - x, world.y - y);
+  return Math.hypot(Math.max(box.x1 - world.x, 0, world.x - box.x2), Math.max(box.y1 - world.y, 0, world.y - box.y2));
 }
 
 // The machine whose front mat is closest to the hero, out of those that pass the test
@@ -916,8 +1009,10 @@ function refreshWorldHeading() {
 function move(dx, dy, speedMult = 1) {
   if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden') || document.activeElement?.tagName === 'INPUT') return;
   if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
-  const direction = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-  world.facing = direction;
+  // On a diagonal keep facing the way she already is, so the sprite does not flicker between two sides
+  const wasSideways = world.facing === 'left' || world.facing === 'right';
+  const sideways = Math.abs(dx) * (wasSideways ? 1.3 : 1) >= Math.abs(dy) * (wasSideways ? 1 : 1.3);
+  world.facing = sideways ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   stepFrame++;
   const stepSize = 0.48 * speedMult;
   const nextX = world.x + dx * stepSize;
@@ -931,7 +1026,8 @@ function move(dx, dy, speedMult = 1) {
     world.y = nextY;
   }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-  writeSave(() => persistSave(save), true);
+  if (!unsavedSince) unsavedSince = performance.now();
+  else if (performance.now() - unsavedSince > 1000) saveSteps();
 
   // Fluid walk-through doors (no Enter needed)
   const now = performance.now();
@@ -960,8 +1056,16 @@ function move(dx, dy, speedMult = 1) {
   }
 }
 
+// Walking saves about once a second, when she stops, and when the game is put away
+let unsavedSince = 0;
+function saveSteps() {
+  if (!unsavedSince) return;
+  unsavedSince = 0;
+  writeSave(() => persistSave(save), true);
+}
+
 function interact() {
-  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
+  if (entryScene || vaultRoulette.isOpen() || cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
   const target = getInteractable();
   if (target) activateTarget(target);
 }
@@ -1032,6 +1136,8 @@ function showWorld() {
   resizeCanvas();
 }
 
+let entryScene = false; // true while a machine's power-up scene plays, so she cannot walk or open anything
+
 function shouldSkipCutscene(id) {
   return Boolean(save.settings?.reducedMotion || save.settings?.skipCutscenesGlobal || save.settings?.skipCutscenesByMachine?.[id]);
 }
@@ -1058,19 +1164,27 @@ function playCabinetEntryCutscene(id, onReady) {
     </div>
   `;
   document.body.append(overlay);
+  keys.clear();
+  entryScene = true;
   let done = false;
+  // The key or tap that skips the scene must not also press what is underneath
+  const skipKey = (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) finish();
+  };
   const finish = () => {
     if (done) return;
     done = true;
     clearTimeout(timer);
-    overlay.removeEventListener('pointerdown', finish);
-    window.removeEventListener('keydown', finish, true);
+    entryScene = false;
+    window.removeEventListener('keydown', skipKey, true);
     overlay.remove();
     onReady();
   };
   const timer = window.setTimeout(finish, 1200);
-  overlay.addEventListener('pointerdown', finish);
-  window.addEventListener('keydown', finish, true);
+  overlay.addEventListener('click', finish);
+  window.addEventListener('keydown', skipKey, true);
 }
 
 function openCabinet(id, placement, recovering = false) {
@@ -1271,6 +1385,10 @@ function resumeCabinet(id) {
 }
 
 function openModal(title, content, actions = [], kicker = 'BOARDWALK DYNAMITE') {
+  // Another pop-up taking over counts as leaving this one, so a card hand is settled before it goes
+  const unfinished = pendingClose;
+  pendingClose = null;
+  unfinished?.();
   keys.clear();
   $('modal-title').textContent = title;
   $('modal-kicker').textContent = kicker;
@@ -1285,16 +1403,19 @@ function openModal(title, content, actions = [], kicker = 'BOARDWALK DYNAMITE') 
       return button;
     })
   );
+  // Enter presses the main button: the first one that is not a quiet way out
+  const main = [...$('modal-actions').children].find(button => !button.classList.contains('quiet-button'));
+  main?.setAttribute('data-main', '');
   $('modal-layer').classList.remove('hidden');
-  $('modal-close').focus();
+  (main ?? $('modal-actions').firstElementChild ?? $('modal-close')).focus({ preventScroll: true });
+  document.querySelector('.modal-card').scrollTop = 0;
 }
 
 function closeModal() {
-  if (pendingClose) {
-    pendingClose();
-    pendingClose = null;
-  }
+  const after = pendingClose;
+  pendingClose = null;
   $('modal-layer').classList.add('hidden');
+  after?.();
 }
 
 function openJournal() {
@@ -1693,6 +1814,9 @@ window.addEventListener('keydown', (event) => {
 window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener('blur', () => { keys.clear(); playerIsMoving = false; });
 
+const STICK_DEAD_ZONE = 0.12;
+const STICK_TOP_SPEED = 0.68; // share of keyboard walking speed
+const stickWalk = { x: 0, y: 0 };
 let lastTickTs = 0;
 function tick(timestamp) {
   const dt = lastTickTs ? Math.min(50, Math.max(0, timestamp - lastTickTs)) : 16;
@@ -1702,9 +1826,16 @@ function tick(timestamp) {
   if (dx || dy || stickVec.active) {
     tapWalkTarget = null;
   }
-  if (!dx && !dy && stickVec.active && Math.hypot(stickVec.x, stickVec.y) > 0.14) {
-    dx = stickVec.x;
-    dy = stickVec.y;
+  // The stick eases in and out. A small push strolls, a full push tops out below keyboard speed.
+  const push = stickVec.active ? Math.hypot(stickVec.x, stickVec.y) : 0;
+  const pace = push > STICK_DEAD_ZONE ? STICK_TOP_SPEED * ((push - STICK_DEAD_ZONE) / (1 - STICK_DEAD_ZONE)) ** 1.2 / push : 0;
+  const settle = 1 - Math.exp(-dt / (pace ? 110 : 70));
+  stickWalk.x += (stickVec.x * pace - stickWalk.x) * settle;
+  stickWalk.y += (stickVec.y * pace - stickWalk.y) * settle;
+  if (dx || dy) stickWalk.x = stickWalk.y = 0;
+  else if (Math.hypot(stickWalk.x, stickWalk.y) > 0.04) {
+    dx = stickWalk.x;
+    dy = stickWalk.y;
   } else if (!dx && !dy && tapWalkTarget) {
     const tdx = tapWalkTarget.x - world.x;
     const tdy = tapWalkTarget.y - world.y;
@@ -1716,7 +1847,7 @@ function tick(timestamp) {
       dy = tdy / dist;
     }
   }
-  const canMove = !welcomeCard && !cabinetUI.getActiveId() && $('brawl-overlay').classList.contains('hidden') && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
+  const canMove = !welcomeCard && !entryScene && !vaultRoulette.isOpen() && !cabinetUI.getActiveId() && $('brawl-overlay').classList.contains('hidden') && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
   if (canMove && (dx || dy)) {
     const mag = Math.hypot(dx, dy);
     const nx = mag > 1 ? dx / mag : dx;
@@ -1724,13 +1855,15 @@ function tick(timestamp) {
     const prevX = world.x;
     const prevY = world.y;
     playerIsMoving = true;
-    playerWalkClock += dt;
+    playerWalkClock += dt * Math.max(0.5, Math.min(1, mag)); // slower feet on a stroll
     move(nx, ny, (dt / 1000) * 9.5);
     if (tapWalkTarget && Math.hypot(world.x - prevX, world.y - prevY) < 0.005) {
       tapWalkTarget = null;
     }
   } else {
     playerIsMoving = false;
+    if (!canMove) stickWalk.x = stickWalk.y = 0; // otherwise a gentle push could never build up
+    saveSteps();
   }
   requestAnimationFrame(tick);
 }
@@ -1738,7 +1871,7 @@ function tick(timestamp) {
 const stickEl = $('virtual-stick');
 const stickKnob = $('virtual-stick-knob');
 if (stickEl && stickKnob) {
-  const maxR = 30;
+  const maxR = 40;
   const updateStick = (clientX, clientY) => {
     const r = stickEl.getBoundingClientRect();
     const cx = r.left + r.width / 2;
@@ -1791,6 +1924,10 @@ canvas.addEventListener('click', (event) => {
   const py = event.clientY - bounds.top;
   const gx = ((px - rect.x) / rect.w) * 18;
   const gy = ((py - rect.y) / rect.h) * 12;
+  if (vaultRoulette.isOpen()) {
+    if (vaultRoulette.isOnWheel(gx, gy)) vaultRoulette.spin();
+    return;
+  }
 
   const board = BOARDS[world.scene];
   const label = labelHits.find(s => px >= s.x1 && px <= s.x2 && py >= s.y1 && py <= s.y2);
@@ -1817,6 +1954,24 @@ canvas.addEventListener('click', (event) => {
 });
 
 window.addEventListener('resize', resizeCanvas);
+new ResizeObserver(resizeCanvas).observe(canvas); // the bet bar and touch layouts change its size too
+window.addEventListener('pagehide', saveSteps);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveSteps(); });
+
+// What the keyboard is steering: the top layer that is open
+installFocusNav(() => {
+  if (welcomeCard || entryScene) return null;
+  if (isShown('brawl-overlay')) {
+    if ($('brawl-return')) return { root: $('brawl-results'), main: $('brawl-return'), escape: () => $('brawl-return').click() };
+    return isShown('brawl-pause-overlay') ? { root: $('brawl-pause-overlay'), main: $('brawl-resume') } : null;
+  }
+  if (isShown('modal-layer')) return { root: $('modal-layer'), main: $('modal-layer').querySelector('[data-main]') };
+  if (isShown('main-menu')) return { root: $('main-menu'), main: $('mm-continue') };
+  if (vaultRoulette.isOpen() && !cabinetUI.getActiveId()) {
+    return { root: vaultRoulette.bar, main: vaultRoulette.bar.querySelector('[data-main]'), escape: vaultRoulette.close };
+  }
+  return null;
+});
 window.addEventListener('online', updateWallet);
 window.addEventListener('offline', updateWallet);
 window.addEventListener('focus', reloadIfSavedElsewhere);
@@ -1865,6 +2020,7 @@ function layerDepth() {
   }
   depth++;
   if (cabinetUI.getActiveId()) depth += 1 + Number(isShown('bonus-overlay'));
+  else if (vaultRoulette.isOpen()) depth++;
   return depth;
 }
 
@@ -1873,13 +2029,15 @@ function closeTopLayer() {
     if (welcomeCard.closeWelcome) welcomeCard.closeWelcome();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   } else if (isShown('brawl-overlay')) {
-    $('brawl-retreat')?.click(); // does nothing once the last punch has landed
+    ($('brawl-return') ?? $('brawl-retreat'))?.click();
   } else if (isShown('modal-layer')) {
     closeModal();
   } else if (isShown('main-menu')) {
     if (!menuIsHome) closeMainMenu();
   } else if (cabinetUI.getActiveId()) {
     if (!cabinetUI.closeBonusOverlay?.()) returnToWorld();
+  } else if (vaultRoulette.isOpen()) {
+    vaultRoulette.close();
   } else {
     openMainMenu();
   }
@@ -1925,7 +2083,7 @@ window.addEventListener('popstate', () => {
   syncBackEntries();
 });
 const layerObserver = new MutationObserver(syncBackEntries);
-for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen']) {
+for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen', 'world-screen']) {
   layerObserver.observe($(id), { attributes: true, attributeFilter: ['class'] });
 }
 for (const type of ['pointerup', 'click', 'keyup']) window.addEventListener(type, syncBackEntries);
@@ -2430,7 +2588,36 @@ function openPitTableModal(table) {
     return;
   }
   if (table.game === 'vip') {
-    openVaultRouletteHud();
+    vaultRoulette.open();
+    return;
+  }
+  if (table.game === 'blackjack' || table.game === 'poker') {
+    const openTable = table.game === 'poker' ? openFiveCardDraw : openBlackjack;
+    openTable({
+      title: table.title,
+      kicker: table.game === 'poker' ? 'FIVE-CARD DRAW' : 'BLACKJACK',
+      getSave: () => save,
+      commit: commitSave,
+      openModal,
+      closeModal,
+      onLeave: (finishHand) => { pendingClose = finishHand; },
+      onUpdate: updateWallet,
+    });
+    return;
+  }
+  if (table.game === 'bar') {
+    const bartender = SHIP_NPCS.find(npc => npc.id === BARS[table.bar].bartenderId);
+    openBar({
+      bar: table.bar,
+      title: table.title,
+      bartender,
+      getSave: () => save,
+      commit: commitSave,
+      openModal,
+      closeModal,
+      onUpdate: updateWallet,
+      onProfile: () => openNpcProfileModal({ ...bartender, task: bartender.route[0].task }),
+    });
     return;
   }
   if (table.game === 'roulette') {
@@ -2438,7 +2625,7 @@ function openPitTableModal(table) {
     return;
   }
   const artHtml = `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`;
-  const isDeal = table.game === 'blackjack';
+  const isDeal = table.game === 'high-card';
   const isVip = table.game === 'vip';
   const winFrom = isVip ? 8 : 13;
   const ticketFrom = isVip ? 28 : 30;
@@ -2574,8 +2761,6 @@ export function getEffectiveNpcRadius(npc) {
 }
 
 // ── Professional Casino Roulette UI (Emerald & Velvet Speakeasy) ─────────────
-const ROULETTE_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-const rouletteHistory = [];
 
 function openProRouletteModal(table) {
   const isVip = table.game === 'vip';
@@ -2900,306 +3085,3 @@ document.querySelectorAll('.mm-mode-btn').forEach(btn => {
   btn.addEventListener('click', () => openModeSelectorModal(btn.dataset.mode));
 });
 syncMainMenuMode();
-
-// ── Live In-World Velvet Vault Roulette Table, Dealer & Patrons ──────────────
-function getVaultRouletteActors() {
-  return [
-    { id: 'dealer-rita', name: 'Roulette Rita', role: 'Croupier', x: 9.0, y: 4.55, facing: 'down', avatarIndex: 0, walkSheet: 'roulette-rita', isDealer: true },
-    { id: 'patron-duke', name: 'Dice Duke', x: 6.72, y: 5.75, facing: 'right', avatarIndex: 1, walkSheet: 'dice-duke', idx: 0 },
-    { id: 'patron-vanessa', name: 'Velvet Vanessa', x: 11.28, y: 5.75, facing: 'left', avatarIndex: 2, walkSheet: 'velvet-vanessa', idx: 1 },
-    { id: 'patron-larry', name: 'Lucky Larry', x: 8.25, y: 7.55, facing: 'up', avatarIndex: 3, walkSheet: 'lucky-larry', idx: 2 },
-  ];
-}
-
-function drawVaultActorBubble(rect, actor) {
-  const now = performance.now();
-  let text = '';
-  if (actor.isDealer) {
-    text = vaultRoulette.spinning ? 'No more bets!' : vaultRoulette.lastWinnerLine;
-  } else {
-    const p = vaultRoulette.patronBets[actor.idx];
-    if (p && now < p.until) text = p.quote;
-  }
-  if (!text) return;
-  const px = rect.x + actor.x * rect.unit;
-  const py = rect.y + (actor.y - 1.25) * rect.unit;
-  context.save();
-  context.font = `700 ${Math.max(10, Math.min(12, Math.round(rect.unit * 0.16)))}px "DM Sans", sans-serif`;
-  const w = context.measureText(text).width + 14;
-  const h = 20;
-  context.fillStyle = actor.isDealer ? 'rgba(38, 14, 24, 0.92)' : 'rgba(18, 22, 30, 0.88)';
-  context.strokeStyle = actor.isDealer ? '#f7dc6f' : 'rgba(212, 169, 79, 0.55)';
-  context.lineWidth = 1.25;
-  context.beginPath();
-  context.roundRect(px - w / 2, py - h / 2, w, h, 8);
-  context.fill();
-  context.stroke();
-  context.fillStyle = actor.isDealer ? '#ffe8a3' : '#f4eee2';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText(text, px, py + 0.5);
-  context.restore();
-}
-
-function randomizePatronBets(isWin = null) {
-  const now = performance.now();
-  vaultRoulette.patronBets.forEach((p, idx) => {
-    p.spotX = 0.42 + Math.random() * 0.45;
-    p.spotY = 0.25 + Math.random() * 0.52;
-    p.color = PATRON_CHIP_COLORS[Math.floor(Math.random() * PATRON_CHIP_COLORS.length)];
-    if (isWin === true) {
-      p.quote = ['Nice hit!', 'Boom! Drinks on you!', 'What a spin!'][idx % 3];
-    } else if (isWin === false) {
-      p.quote = ['Close one!', 'Next spin is ours!', 'Ooh, tough bounce!'][idx % 3];
-    } else {
-      const pool = VAULT_PATRON_LINES[idx];
-      p.quote = pool[Math.floor(Math.random() * pool.length)];
-    }
-    p.until = now + (isWin === null ? 2400 : 2800);
-  });
-}
-
-function drawVelvetVaultRoulette(rect, timestamp, target) {
-  if (world.scene !== 'vip') {
-    if (vaultRoulette.open) closeVaultRouletteHud();
-    return;
-  }
-
-  // Advance live spin physics right in the world loop
-  if (vaultRoulette.spinning) {
-    const duration = save.settings.reducedMotion ? 120 : vaultRoulette.spinDuration;
-    const t = Math.min(1, (timestamp - vaultRoulette.spinStart) / duration);
-    const ease = 1 - Math.pow(1 - t, 3);
-    vaultRoulette.wheelAngle = vaultRoulette.startAngle + (vaultRoulette.targetAngle - vaultRoulette.startAngle) * ease;
-    vaultRoulette.ballAngle = -ease * Math.PI * 10;
-    if (t >= 1) {
-      vaultRoulette.spinning = false;
-      const done = vaultRoulette.pendingFinish;
-      vaultRoulette.pendingFinish = null;
-      done?.();
-    }
-  }
-
-  const tx = rect.x + 7.25 * rect.unit;
-  const ty = rect.y + 4.7 * rect.unit;
-  const tw = 3.5 * rect.unit;
-  const th = 2.35 * rect.unit;
-  const isTarget = target?.kind === 'pit-table' && target.game === 'vip';
-
-  context.save();
-  // Ground shadow under the speakeasy table
-  context.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  context.beginPath();
-  context.roundRect(tx - 6, ty + 6, tw + 12, th + 10, 18);
-  context.fill();
-
-  // Table felt surface (uses Gemini production speakeasy felt!)
-  context.save();
-  context.beginPath();
-  context.roundRect(tx, ty, tw, th, 14);
-  context.clip();
-  if (vaultFeltImg.complete && vaultFeltImg.naturalWidth) {
-    context.drawImage(vaultFeltImg, tx, ty, tw, th);
-  } else {
-    context.fillStyle = '#5a162b';
-    context.fillRect(tx, ty, tw, th);
-  }
-  context.restore();
-
-  // Brushed brass double rim + interact highlight
-  context.strokeStyle = isTarget || vaultRoulette.open ? '#ffe082' : '#d4a94f';
-  context.lineWidth = isTarget || vaultRoulette.open ? 3.5 : 2.5;
-  context.shadowColor = isTarget || vaultRoulette.open ? '#ffe082' : 'transparent';
-  context.shadowBlur = isTarget || vaultRoulette.open ? 14 : 0;
-  context.beginPath();
-  context.roundRect(tx, ty, tw, th, 14);
-  context.stroke();
-  context.shadowBlur = 0;
-
-  // Mini felt betting grid painted on the right half of the live table
-  const gx = tx + tw * 0.41;
-  const gy = ty + th * 0.22;
-  const gw = tw * 0.52;
-  const gh = th * 0.56;
-  const gridCols = 4;
-  const gridRows = 3;
-  const cw = gw / gridCols;
-  const ch = gh / gridRows;
-  for (let r = 0; r < gridRows; r++) {
-    for (let c = 0; c < gridCols; c++) {
-      context.fillStyle = (r + c) % 2 === 0 ? 'rgba(155, 28, 28, 0.72)' : 'rgba(18, 20, 26, 0.72)';
-      context.fillRect(gx + c * cw, gy + r * ch, cw - 1, ch - 1);
-      context.strokeStyle = 'rgba(247, 220, 111, 0.45)';
-      context.lineWidth = 0.8;
-      context.strokeRect(gx + c * cw, gy + r * ch, cw - 1, ch - 1);
-    }
-  }
-
-  // Ambient patron chips sitting on the live felt
-  for (const p of vaultRoulette.patronBets) {
-    const cx = tx + tw * p.spotX;
-    const cy = ty + th * p.spotY;
-    context.fillStyle = p.color;
-    context.beginPath();
-    context.arc(cx, cy, Math.max(4, rect.unit * 0.085), 0, Math.PI * 2);
-    context.fill();
-    context.strokeStyle = '#fff6dc';
-    context.lineWidth = 1.2;
-    context.stroke();
-  }
-
-  // Spinning top-down Roulette Wheel (Gemini production asset!)
-  const wx = tx + tw * 0.22;
-  const wy = ty + th * 0.5;
-  const wr = Math.min(tw * 0.19, th * 0.42);
-  context.save();
-  context.translate(wx, wy);
-  context.rotate(vaultRoulette.wheelAngle);
-  if (vaultWheelImg.complete && vaultWheelImg.naturalWidth) {
-    context.drawImage(vaultWheelImg, -wr, -wr, wr * 2, wr * 2);
-  } else {
-    context.fillStyle = '#3a1a12';
-    context.beginPath();
-    context.arc(0, 0, wr, 0, Math.PI * 2);
-    context.fill();
-  }
-  context.restore();
-
-  // Animated ivory ball orbiting counter-clockwise inside the rim
-  const ballR = wr * (vaultRoulette.spinning ? 0.78 : 0.62);
-  const bx = wx + Math.cos(vaultRoulette.ballAngle) * ballR;
-  const by = wy + Math.sin(vaultRoulette.ballAngle) * ballR;
-  context.fillStyle = '#fffef2';
-  context.beginPath();
-  context.arc(bx, by, Math.max(2.6, rect.unit * 0.055), 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = '#241a08';
-  context.lineWidth = 0.8;
-  context.stroke();
-
-  // Gold pointer triangle at top of wheel
-  context.fillStyle = '#f7dc6f';
-  context.beginPath();
-  context.moveTo(wx, wy - wr + 3);
-  context.lineTo(wx - 4, wy - wr - 5);
-  context.lineTo(wx + 4, wy - wr - 5);
-  context.closePath();
-  context.fill();
-
-  context.restore();
-}
-
-function evalVaultBet(n, betType, straightNum) {
-  const isRed = ROULETTE_RED.has(n);
-  const isBlack = n > 0 && !isRed;
-  if (betType === 'red') return { hit: isRed, mult: 2 };
-  if (betType === 'black') return { hit: isBlack, mult: 2 };
-  if (betType === 'even') return { hit: n > 0 && n % 2 === 0, mult: 2 };
-  if (betType === 'odd') return { hit: n > 0 && n % 2 === 1, mult: 2 };
-  if (betType === 'low') return { hit: n >= 1 && n <= 18, mult: 2 };
-  if (betType === 'high') return { hit: n >= 19 && n <= 36, mult: 2 };
-  if (betType === 'd1') return { hit: n >= 1 && n <= 12, mult: 3 };
-  if (betType === 'd2') return { hit: n >= 13 && n <= 24, mult: 3 };
-  if (betType === 'd3') return { hit: n >= 25 && n <= 36, mult: 3 };
-  if (betType === 'straight') return { hit: n === straightNum, mult: 12 };
-  return { hit: false, mult: 0 };
-}
-
-function closeVaultRouletteHud() {
-  vaultRoulette.open = false;
-  document.getElementById('vault-roulette-hud')?.classList.add('hidden');
-}
-
-function openVaultRouletteHud() {
-  vaultRoulette.open = true;
-  let hud = document.getElementById('vault-roulette-hud');
-  if (!hud) {
-    hud = document.createElement('div');
-    hud.id = 'vault-roulette-hud';
-    hud.className = 'vault-roulette-hud';
-    hud.setAttribute('role', 'region');
-    hud.setAttribute('aria-label', 'Velvet Vault Live Roulette Controls');
-    document.getElementById('world-screen')?.append(hud);
-  }
-
-  const renderHist = () => rouletteHistory.slice(0, 8).map(n => {
-    const cls = n === 0 ? 'green' : ROULETTE_RED.has(n) ? 'red' : 'black';
-    return `<span class="roulette-pill ${cls}">${n}</span>`;
-  }).join('') || '<span class="roulette-pill muted">First spin!</span>';
-
-  const renderHud = () => {
-    hud.innerHTML = `
-      <div class="vr-top">
-        <div class="vr-dealer"><strong>🎰 Velvet Vault Roulette</strong> <span id="vr-status">${vaultRoulette.lastWinnerLine}</span></div>
-        <div class="roulette-marquee">${renderHist()}</div>
-        <button type="button" class="quiet-button" id="vr-close">Done (Esc)</button>
-      </div>
-      <div class="vr-row">
-        <div class="vr-bets">
-          ${[['red','RED 2×'],['black','BLACK 2×'],['even','EVEN 2×'],['odd','ODD 2×'],['low','1–18 2×'],['high','19–36 2×'],['d1','1st 12 3×'],['d2','2nd 12 3×'],['d3','3rd 12 3×']].map(([id,lbl]) =>
-            `<button type="button" class="felt-btn ${id==='red'||id==='black'?id:''} ${vaultRoulette.betType===id?'selected':''}" data-vbet="${id}">${lbl}</button>`
-          ).join('')}
-          <label class="vr-straight"><span>#</span><input type="number" id="vr-num" min="0" max="36" value="${vaultRoulette.straightNum}"></label>
-        </div>
-        <div class="vr-actions">
-          <div class="vr-chips">
-            ${[[0,'Free'],[25,'25'],[50,'50'],[100,'100']].map(([amt,lbl]) =>
-              `<button type="button" class="chip-btn ${vaultRoulette.chipAmount===amt?'selected':''}" data-vchip="${amt}">${lbl}</button>`
-            ).join('')}
-          </div>
-          <button type="button" class="spin-button vr-spin" id="vr-spin" ${vaultRoulette.spinning ? 'disabled' : ''}>${vaultRoulette.spinning ? 'SPINNING…' : '🎡 SPIN TABLE'}</button>
-        </div>
-      </div>
-    `;
-    hud.querySelector('#vr-close')?.addEventListener('click', closeVaultRouletteHud);
-    hud.querySelectorAll('[data-vbet]').forEach(btn => btn.addEventListener('click', () => {
-      vaultRoulette.betType = btn.dataset.vbet;
-      renderHud();
-    }));
-    hud.querySelector('#vr-num')?.addEventListener('input', e => {
-      vaultRoulette.straightNum = Math.max(0, Math.min(36, Number(e.target.value) || 0));
-      vaultRoulette.betType = 'straight';
-    });
-    hud.querySelectorAll('[data-vchip]').forEach(btn => btn.addEventListener('click', () => {
-      vaultRoulette.chipAmount = Number(btn.dataset.vchip) || 0;
-      renderHud();
-    }));
-    hud.querySelector('#vr-spin')?.addEventListener('click', () => {
-      if (vaultRoulette.spinning) return;
-      const wager = vaultRoulette.chipAmount > 0 && (save.credits ?? 0) >= vaultRoulette.chipAmount ? vaultRoulette.chipAmount : 0;
-      const landed = Math.floor(Math.random() * 37);
-      const { hit, mult } = evalVaultBet(landed, vaultRoulette.betType, vaultRoulette.straightNum);
-      const payout = hit ? (wager > 0 ? wager * mult : 95) : (wager === 0 ? 15 : 0);
-      const ticket = hit && (landed >= 28 || vaultRoulette.betType === 'straight') ? 1 : 0;
-
-      const next = structuredClone(save);
-      next.credits = Math.max(0, (next.credits ?? 0) - wager + payout);
-      next.tickets = (next.tickets ?? 0) + ticket;
-      if (!writeSave(() => persistSave(next, save))) return;
-      Object.assign(save, next);
-
-      vaultRoulette.spinning = true;
-      vaultRoulette.spinStart = performance.now();
-      vaultRoulette.startAngle = vaultRoulette.wheelAngle;
-      vaultRoulette.targetAngle = vaultRoulette.wheelAngle + Math.PI * 8 + (landed / 37) * Math.PI * 2;
-      randomizePatronBets(null);
-      playSound('uiClick', save.settings);
-      renderHud();
-
-      vaultRoulette.pendingFinish = () => {
-        rouletteHistory.unshift(landed);
-        const colorName = landed === 0 ? 'GREEN 0' : ROULETTE_RED.has(landed) ? `RED ${landed}` : `BLACK ${landed}`;
-        vaultRoulette.lastResult = landed;
-        vaultRoulette.lastWinnerLine = hit
-          ? `${colorName} — WIN +${payout} Bread${ticket ? ' & +1 🎟' : ''}!`
-          : `${colorName}${payout ? ` (+${payout} House Bread)` : ' — Try again!'}`;
-        randomizePatronBets(hit);
-        playSound(hit ? 'brawlKo' : 'uiClick', save.settings);
-        updateWallet();
-        renderHud();
-      };
-    });
-  };
-  hud.classList.remove('hidden');
-  renderHud();
-}
