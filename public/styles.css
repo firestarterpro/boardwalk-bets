@@ -2879,3 +2879,97 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   .strike-punch .strike-arm, .strike-kick .strike-leg { animation:none; opacity:1; }
 }
 body:has(.in-cabinet) .brawl-fighter .fighter-sprite { pointer-events:none; }
+
+/* ── Phase 1 & 2: Cutscenes, Reward Inbox, Brawl Controls/Results & Prize Shop ── */
+.cabinet-cutscene-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at center, rgba(34, 24, 16, .88), rgba(8, 10, 14, .96));
+  cursor: pointer;
+}
+.cabinet-cutscene-card {
+  position: relative; overflow: hidden;
+  padding: 2rem 2.5rem; border-radius: 18px;
+  border: 2px solid rgba(255, 210, 96, .7);
+  background: rgba(18, 22, 30, .92);
+  text-align: center; color: #fff6dc;
+  box-shadow: 0 0 48px rgba(255, 198, 70, .28);
+}
+.cabinet-cutscene-hint { margin-top: .75rem; font-size: .88rem; opacity: .82; }
+.cabinet-power-beam {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255, 215, 100, .22), transparent);
+}
+
+.reward-inbox-badge {
+  position: fixed; right: 16px; bottom: 16px; z-index: 800;
+  padding: .65rem .95rem; border-radius: 999px;
+  border: 2px solid #f7dc6f; background: #1e2430; color: #fff;
+  font-weight: 700; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+.reward-inbox-list { display: grid; gap: .65rem; }
+.reward-inbox-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem .9rem; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 224, 130, .28);
+}
+
+.brawl-header-actions { display: flex; align-items: center; gap: .6rem; }
+.brawl-timer {
+  min-width: 2.6rem; text-align: center; padding: .35rem .55rem;
+  border-radius: 10px; font-weight: 800; font-size: 1.25rem;
+  background: #141821; border: 2px solid #f7dc6f; color: #f7dc6f;
+}
+.brawl-btn-pause { font-size: .78rem; padding: .4rem .65rem; }
+.brawl-controls-grid {
+  display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 1fr;
+  gap: .55rem; margin-top: .75rem;
+}
+.brawl-btn-punch, .brawl-btn-kick { min-height: 3.6rem; font-size: 1.02rem; font-weight: 800; }
+.brawl-btn-dodge, .brawl-btn-run { min-height: 2.9rem; font-size: .9rem; }
+.brawl-btn-finisher {
+  grid-column: 1 / -1; min-height: 3.35rem; font-size: 1.05rem; font-weight: 800;
+  border: 2px solid var(--sig-color, #f5b041);
+}
+.brawl-callout {
+  margin: .4rem auto; padding: .4rem .9rem; width: fit-content;
+  border-radius: 999px; border: 2px solid #f5b041;
+  background: rgba(16, 18, 24, .92); font-weight: 900; letter-spacing: .04em;
+}
+.brawl-fallback-avatar {
+  display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto;
+  border-radius: 14px; background: linear-gradient(135deg, #2d3748, #1a202c);
+  border: 2px solid rgba(255, 224, 130, .45); color: #f7dc6f; font-weight: 900; font-size: 1.8rem;
+}
+.brawl-pause-overlay {
+  position: absolute; inset: 0; z-index: 20;
+  display: grid; place-content: center; gap: .75rem; text-align: center;
+  background: rgba(10, 14, 22, .88); border-radius: 14px;
+}
+.brawl-pause-buttons { display: flex; gap: .6rem; justify-content: center; }
+.brawl-results {
+  margin-top: .75rem; padding: 1rem; border-radius: 14px;
+  border: 2px solid rgba(255, 215, 100, .6);
+  background: radial-gradient(circle at top, rgba(46, 34, 20, .96), rgba(14, 18, 26, .98));
+  text-align: center;
+}
+.brawl-results-banner { font-size: 1.25rem; font-weight: 900; margin-bottom: .75rem; color: #f7dc6f; }
+.brawl-results-banner.loss { color: #f1948a; }
+.brawl-results-portraits { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: .6rem; }
+.brawl-result-fighter { display: grid; justify-items: center; gap: .25rem; }
+.brawl-result-fighter.defeated { opacity: .6; }
+.brawl-result-fighter .brawl-cutout-img { width: 84px; height: 84px; object-fit: contain; }
+.brawl-result-quote { font-style: italic; margin: .5rem 0; color: #fff6dc; }
+.brawl-results-ledger { display: grid; gap: .35rem; max-width: 340px; margin: .6rem auto; text-align: left; }
+.brawl-results-ledger > div { display: flex; justify-content: space-between; font-size: .92rem; }
+.brawl-results-actions { display: flex; gap: .75rem; justify-content: center; margin-top: .75rem; }
+
+.shop-section { margin-top: .9rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .65rem; margin-top: .45rem; }
+.shop-card {
+  padding: .75rem; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 224, 130, .25);
+  display: grid; gap: .4rem;
+}
+.shop-card.owned { border-color: rgba(88, 214, 141, .55); }
+.shop-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .25rem; }

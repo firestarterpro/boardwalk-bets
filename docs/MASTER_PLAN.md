@@ -122,7 +122,7 @@ All core cabinets support:
 Keep four systems separate:
 
 1. **Story points:** ordinary completed rounds advance chapters, including misses. Never spent or wagered.
-2. **Virtual credits:** earned from matches, milestones, bonuses, jackpots, and word games. Never purchasable, transferable, or redeemable. Zero balance cannot strand the player.
+2. **Virtual credits:** earned from matches, milestones, bonuses, jackpots, and word games. Never purchasable, transferable, or redeemable. Optional bounded prize-shop purchases spend virtual credits only without affecting story points, bonus charge, or Spin Tickets. Zero balance cannot strand the player.
 3. **Bonus charge:** banked progress through the five-tier cabinet ladder. Qualifying streaks accelerate charge and may grow the displayed reward. A miss may end the streak multiplier but never removes banked charge or earned tiers.
 4. **Spin Tickets:** primarily earned through optional word activities and redeemed for special spins such as Super Spins, wild-boosted spins, or previewed-pattern spins.
 
@@ -219,7 +219,7 @@ Core asset references:
 
 Required anchors: `topper_center`, `reel_window`, `character_anchor`, `bonus_overlay`, `primary_control`, `story_panel`.
 
-Buttons, live text, dynamic values, reel outcomes, meters, and win highlights remain live UI and are not baked into artwork. Guides, dots, centerlines, safe zones, and bounds are non-exported production layers. Provide readable text, large touch targets, contrast, mute/volume controls, and reduced-motion behavior.
+Buttons, live text, dynamic values, reel outcomes, meters, fight announcements, and win highlights remain live UI and are not baked into artwork. Guides, dots, centerlines, safe zones, and bounds are non-exported production layers. Provide readable text, large differentiated touch targets, contrast, mute/volume controls, and reduced-motion behavior.
 
 ## 13. Engine and implementation decision
 
@@ -296,6 +296,7 @@ Track accepted work with recorded evidence. Shared systems count once; cabinet-s
 - **Spin Tickets & Zero-Credit Replenishment:** Spin Tickets are earned from optional word/puzzle activities (`Boardwalk Words`, `Lucky Letter Wheel`, `Cargo Shuffle`, `Word Dice`) and bonus-tier ticket rewards. At zero credits in virtual-bet mode, free credit replenishment prevents any dead end.
 - **Slice vs Website Scope:** The vertical slice proves a representative 5-tier flow on two contrasting core cabinets (`mission` and `harbor`); full website acceptance includes all 6 core cabinets, 20 distinct cabinets, offline PWA caching, export/import, and recovery.
 - **World & Sprite Reference Contract:** Character collision footprint is `40x28` around the feet with bottom-center ground-contact anchor; directional sprite sheet order is `down, left, right, up` (`512x384`, 8 frames x 4 directions).
-- **Scope Exclusions & Optional Concepts:** Combat, creature collection, character stats, equipment, extensive inventories, clothing shops, extra currencies, online multiplayer, and real-money behavior remain excluded. Named real-world references retain explicit provenance/rights-review notes.
+- **Scope Exclusions & Optional Concepts (Updated 2026-12-23):** Optional **Funk Brawls** (`public/src/brawl/brawl.js`) and **bounded virtual-credit prize shops** (cosmetics, cabin decorations, collectible souvenirs using existing credits only) are **OWNER-APPROVED** side experiences. Neither gates story completion, core slot play, or zero-credit recovery. Extensive RPG character stats, equipment economies, extra currencies, creature collection, online multiplayer, and real-money behavior remain excluded. Named real-world references retain explicit provenance/rights-review notes.
+- **December 25 Milestone:** The 2026-12-14 pre-Christmas scope limitation remains historical; the December 23 Funk Brawls, UX, and pier-shop expansions are **not** automatically required before December 25.
 - **AI Stop Conditions:** Stop only for spending money, adding/exposing secrets, destructive data loss, public deployment/distribution, merging to `main`, or physical hardware requirements.
 - **December 25 Milestone:** Deliver the playable private website slice + Christmas gift reveal by Dec 25, with full catalog polish and personal Android packaging continuing after.

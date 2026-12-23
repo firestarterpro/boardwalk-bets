@@ -50,7 +50,7 @@ Read:
 
 Then give me a clear summary of:
 1. All 22 playable slot cabinets grouped by theme family, and where each cabinet's face image and symbols live under public/assets/.
-2. All 6 ship/boardwalk scenes, the 6-chapter mystery story, the 3 built word puzzles (+ Word Dice still planned), the music/voice systems, and Funk Brawls (noting it conflicts with MASTER_PLAN.md §19 and is pending owner decision).
+2. All ship/boardwalk scenes (including pier and prize shop), the 6-chapter mystery story, the 3 built word puzzles (+ Word Dice still planned), the music/voice systems, and Funk Brawls (owner-approved 2026-12-23 as an optional side game).
 3. The exact folder map so I can talk through updates (like redesigning slot machine faces, symbols, or bonus screens) with firestarterpro accurately.
 
 Remember: this is a private, noncommercial website-first Christmas gift for Mom (no real money, no ads, no GitHub Actions).
@@ -69,7 +69,7 @@ Current verified project facts (GitHub: firestarterpro/boardwalk-bets, branches 
 - Stack: dependency-free native ES-module JS, HTML5 Canvas, CSS, Web Audio, offline Service Worker (`public/sw.js`), Cloudflare Worker password gate (`worker/index.js`). Android packaging waits until after website stability at 20+ cabinets.
 - Scale: 22 playable slot cabinets across 10 themes (6 owner-locked core families + expansion themes + Tennessee Talkin' & Encore), 3 grids (3×3 Classic, 3×5 Tower, 5×5 Grand Tower), 30 core interactive bonus tiers + Tennessee 5-tier ladder.
 - World & extras: 6 connected scenes (boardwalk, corridor, casino, lounge, deck, vip), 6-chapter boat mystery finishable at 0 credits, 16 playable stars, 3 word puzzles (Boardwalk Words, Lucky Letter Wheel, Cargo Shuffle; Word Dice is planned), music (42 tracks) & voice (44 clips) systems, Christmas welcome card.
-- Open decision: Funk Brawls (`public/src/brawl/brawl.js`) exists in the build, while `docs/MASTER_PLAN.md` §19 excludes combat/character stats — flag any brawl ideas as pending owner approval.
+- Owner-approved 2026-12-23: Funk Brawls (`public/src/brawl/brawl.js`) is an approved optional side game, and bounded virtual-credit prize shops are approved (reconciled in `docs/MASTER_PLAN.md` §19).
 - Key rules: Quick Hit Casino Slots is a feel reference only (no copied IP). No real money, ads, purchases, or GitHub Actions. Slots are the main attraction.
 
 Folder layout:

@@ -28,6 +28,7 @@ import {
 } from '../world/world-maps.js';
 import { getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
 import { openLiveBrawl } from '../brawl/brawl.js';
+import { SHOP_CATEGORIES, SHOP_ITEMS, purchaseShopItem } from '../world/pier-shop.js';
 import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
 import {
   drawWorldStoryLayer,
@@ -973,6 +974,47 @@ function showWorld() {
   resizeCanvas();
 }
 
+function shouldSkipCutscene(id) {
+  return Boolean(save.settings?.reducedMotion || save.settings?.skipCutscenesGlobal || save.settings?.skipCutscenesByMachine?.[id]);
+}
+
+function playCabinetEntryCutscene(id, onReady) {
+  if (shouldSkipCutscene(id)) {
+    onReady();
+    return;
+  }
+  const existing = document.getElementById('cabinet-cutscene-overlay');
+  existing?.remove();
+  const title = CABINETS[id]?.title ?? id;
+  const overlay = document.createElement('div');
+  overlay.id = 'cabinet-cutscene-overlay';
+  overlay.className = 'cabinet-cutscene-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', `Entering ${title}`);
+  overlay.innerHTML = `
+    <div class="cabinet-cutscene-card">
+      <div class="cabinet-power-beam" aria-hidden="true"></div>
+      <p class="eyebrow">APPROACHING CABINET</p>
+      <h2>${title}</h2>
+      <p class="cabinet-cutscene-hint">Powering up… Tap, click, or press any key to skip</p>
+    </div>
+  `;
+  document.body.append(overlay);
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    overlay.removeEventListener('pointerdown', finish);
+    window.removeEventListener('keydown', finish, true);
+    overlay.remove();
+    onReady();
+  };
+  const timer = window.setTimeout(finish, 1200);
+  overlay.addEventListener('pointerdown', finish);
+  window.addEventListener('keydown', finish, true);
+}
+
 function openCabinet(id, placement, recovering = false) {
   if (save.pendingRound && save.pendingRound.cabinetId !== id) {
     openModal(
@@ -983,33 +1025,38 @@ function openCabinet(id, placement, recovering = false) {
     );
     return;
   }
-  const next = structuredClone(save);
-  if (!recovering && placement) {
-    next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
-  }
-  next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
-  let hotHandsApplied = false;
-  if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
-    next.bonuses[id].charge = 2;
-    next.hotHands = false;
-    hotHandsApplied = true;
-  }
-  if (CABINETS[id]?.isTennesseeTheme && !recovering) {
-    next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
-  }
-  if (!writeSave(() => persistSave(next, save))) return;
-  Object.assign(save, next);
-  keys.clear();
-  bet = save.cabinets[id].bet ?? 10;
-  $('world-screen').classList.add('hidden');
-  $('cabinet-screen').classList.remove('hidden');
-  cabinetUI.open(id, save, bet, artwork);
-  syncMusic();
-  if (hotHandsApplied) {
-    cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
-  }
-  refreshFavorite();
-  updateWallet();
+  const launch = () => {
+    const next = structuredClone(save);
+    if (!recovering && placement) {
+      next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
+    }
+    next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
+    let hotHandsApplied = false;
+    if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
+      next.bonuses[id].charge = 2;
+      next.hotHands = false;
+      hotHandsApplied = true;
+    }
+    if (CABINETS[id]?.isTennesseeTheme && !recovering) {
+      next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
+    }
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    keys.clear();
+    bet = save.cabinets[id].bet ?? 10;
+    $('world-screen').classList.add('hidden');
+    $('cabinet-screen').classList.remove('hidden');
+    cabinetUI.open(id, save, bet, artwork);
+    syncMusic();
+    if (hotHandsApplied) {
+      cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
+    }
+    refreshFavorite();
+    refreshRewardInbox();
+    updateWallet();
+  };
+  if (recovering) launch();
+  else playCabinetEntryCutscene(id, launch);
 }
 
 function writeSave(action, quiet = false) {
@@ -1336,6 +1383,7 @@ function openSettings() {
         </select>
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
+      <label class="toggle-row">Skip all cabinet entry cutscenes<input id="skip-cutscenes-toggle" type="checkbox" ${save.settings.skipCutscenesGlobal ? 'checked' : ''}></label>
       <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
       <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
       <label class="toggle-row">Character voices<input id="voice-pref" type="checkbox"></label>
@@ -1354,6 +1402,7 @@ function openSettings() {
             bonusIntensity: $('intensity-select').value,
             creditRisk: $('risk-select').value,
             reducedMotion: $('motion-toggle').checked,
+            skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
             sound: $('sound-pref').checked,
             music: $('music-pref').checked,
             voice: $('voice-pref').checked,
@@ -2351,4 +2400,130 @@ function openPitTableModal(table) {
     table.game === 'vip' ? 'THE VELVET VAULT' : 'CASINO PIT TABLE'
   );
   $('modal-actions')?.querySelector('.bonus-button')?.focus?.();
+}
+
+// ── Nonblocking Reward Inbox (Phase 1B) ───────────────────────────────────────
+function getPendingRewards() {
+  const list = [];
+  for (const [cabinetId, bonus] of Object.entries(save.bonuses ?? {})) {
+    const prize = bonus?.pendingPrize;
+    if (prize && !save.settledAwards?.includes(prize.id)) {
+      list.push({ cabinetId, title: CABINETS[cabinetId]?.title ?? cabinetId, prize });
+    }
+  }
+  return list;
+}
+
+function claimRewardFromInbox(cabinetId, prizeId) {
+  const bonus = save.bonuses?.[cabinetId];
+  const prize = bonus?.pendingPrize;
+  if (!prize || prize.id !== prizeId || save.settledAwards?.includes(prize.id)) {
+    refreshRewardInbox();
+    return;
+  }
+  const next = structuredClone(save);
+  const amount = prize.amount ?? 0;
+  next.credits = (next.credits ?? 0) + amount;
+  next.settledAwards ??= [];
+  next.settledAwards.push(prize.id);
+  next.bonuses[cabinetId].pendingPrize = null;
+  if (prize.tier > (next.bonuses[cabinetId].tier ?? 0)) {
+    next.bonuses[cabinetId].tier = Math.min(5, prize.tier);
+  }
+  if (!writeSave(() => persistSave(next, save))) return;
+  Object.assign(save, next);
+  updateWallet();
+  refreshRewardInbox();
+}
+
+function openRewardInboxTray() {
+  const pending = getPendingRewards();
+  const body = pending.length
+    ? `<div class="reward-inbox-list">${pending.map(({ cabinetId, title, prize }) => `
+        <div class="reward-inbox-item">
+          <div>
+            <strong>${title} — Tier ${prize.tier}</strong>
+            <p>${prize.title ?? 'Earned bonus reward'} · +${prize.amount ?? 0} Bread</p>
+          </div>
+          <button type="button" class="bonus-button" data-claim-cab="${cabinetId}" data-claim-id="${prize.id}">Claim</button>
+        </div>`).join('')}</div>`
+    : '<p class="modal-lede">No unclaimed rewards right now. Earned bonus tiers appear here automatically.</p>';
+  openModal('Reward Inbox', body, [{ label: 'Close', className: 'quiet-button', run: closeModal }], 'PENDING REWARDS');
+  $('modal-body')?.querySelectorAll('[data-claim-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      claimRewardFromInbox(btn.dataset.claimCab, btn.dataset.claimId);
+      openRewardInboxTray();
+    });
+  });
+}
+
+function refreshRewardInbox() {
+  let badge = document.getElementById('reward-inbox-badge');
+  if (!badge) {
+    badge = document.createElement('button');
+    badge.id = 'reward-inbox-badge';
+    badge.type = 'button';
+    badge.className = 'reward-inbox-badge hidden';
+    badge.addEventListener('click', openRewardInboxTray);
+    document.body.append(badge);
+  }
+  const count = getPendingRewards().length;
+  badge.textContent = `🎁 ${count}`;
+  badge.setAttribute('aria-label', `Reward inbox: ${count} pending rewards`);
+  badge.classList.toggle('hidden', count === 0);
+}
+
+// ── Per-machine cutscene skip preference (Phase 1A) ───────────────────────────
+export function setMachineCutsceneSkip(cabinetId, skip) {
+  const next = structuredClone(save);
+  next.settings.skipCutscenesByMachine ??= {};
+  if (skip) next.settings.skipCutscenesByMachine[cabinetId] = true;
+  else delete next.settings.skipCutscenesByMachine[cabinetId];
+  if (!writeSave(() => persistSave(next, save))) return false;
+  Object.assign(save, next);
+  return true;
+}
+
+// ── Kung Fu Carl priority helper (Phase 1C) ───────────────────────────────────
+export function getEffectiveNpcRadius(npc) {
+  return npc?.id === 'kung-fu-carl' ? 2.4 : 1.35;
+}
+
+// ── Pier Prize Shop Modal (Phase 2) ───────────────────────────────────────────
+export function openPrizeShop() {
+  const owned = new Set(save.inventory?.owned ?? []);
+  const sections = SHOP_CATEGORIES.map(cat => {
+    const items = SHOP_ITEMS.filter(item => item.category === cat.id);
+    return `<section class="shop-section">
+      <h3>${cat.label}</h3>
+      <div class="shop-grid">${items.map(item => {
+        const isOwned = owned.has(item.id);
+        const canAfford = (save.credits ?? 0) >= item.price;
+        return `<div class="shop-card ${isOwned ? 'owned' : ''}">
+          <strong>${item.name}</strong>
+          <p>${item.desc}</p>
+          <div class="shop-card-foot">
+            <span>${item.price} Bread</span>
+            <button type="button" class="${isOwned ? 'quiet-button' : 'bonus-button'}" data-buy-id="${item.id}" ${isOwned || !canAfford ? 'disabled' : ''}>${isOwned ? 'Owned' : canAfford ? 'Buy' : 'Need Bread'}</button>
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
+  openModal(
+    'Boardwalk Pier Prize Shop',
+    `<p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). Nothing here is required for slots or story.</p>${sections}`,
+    [{ label: 'Back to Pier', className: 'quiet-button', run: closeModal }],
+    'PRIZE SHOP'
+  );
+  $('modal-body')?.querySelectorAll('[data-buy-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const res = purchaseShopItem(save, btn.dataset.buyId);
+      if (!res.ok) return;
+      if (!writeSave(() => persistSave(res.nextSave, save))) return;
+      Object.assign(save, res.nextSave);
+      updateWallet();
+      openPrizeShop();
+    });
+  });
 }
