@@ -1,5 +1,5 @@
 // Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
-const CACHE = 'boardwalk-bets-shell-v45';
+const CACHE = 'boardwalk-bets-shell-v46';
 const SHELL = [
   './',
   './styles.css',

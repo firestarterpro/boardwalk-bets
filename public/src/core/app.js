@@ -2483,7 +2483,7 @@ function openRewardInboxTray() {
         </div>`).join('')}</div>`
     : '<p class="modal-lede">No unclaimed rewards right now. Earned bonus tiers appear here automatically.</p>';
   openModal('Reward Inbox', body, [{ label: 'Close', className: 'quiet-button', run: closeModal }], 'PENDING REWARDS');
-  $('modal-body')?.querySelectorAll('[data-claim-id]').forEach(btn => {
+  $('modal-content')?.querySelectorAll('[data-claim-id]').forEach(btn => {
     btn.addEventListener('click', () => {
       claimRewardFromInbox(btn.dataset.claimCab, btn.dataset.claimId);
       openRewardInboxTray();
@@ -2651,7 +2651,7 @@ function openProRouletteModal(table) {
     isVip ? 'THE VELVET VAULT · SPEAKEASY' : 'CASINO ROULETTE'
   );
 
-  const root = $('modal-body');
+  const root = $('modal-content');
   root?.querySelectorAll('[data-bet]').forEach(btn => {
     btn.addEventListener('click', () => {
       betType = btn.dataset.bet;
@@ -2724,7 +2724,7 @@ export function openPrizeShop(storeFilter = null) {
     ],
     'PIER PRIZE SHOP'
   );
-  $('modal-body')?.querySelectorAll('[data-buy-id]').forEach(btn => {
+  $('modal-content')?.querySelectorAll('[data-buy-id]').forEach(btn => {
     btn.addEventListener('click', () => {
       const res = purchaseShopItem(save, btn.dataset.buyId);
       if (!res.ok) return;
