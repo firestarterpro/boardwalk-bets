@@ -34,11 +34,11 @@ boardwalk-bets/
 │   ├── CABINET_CATALOG.md     # All 22 slot machines, bonus ladders & open gaps
 │   ├── WEBSITE_STACK.md       # Website stack comparison & rationale
 │   ├── ASSET_PIPELINE.md      # How art slots map to files
-│   ├── CHARACTER_ART_PROMPT.md
 │   ├── AUDIO_PLAYBACK.md
 │   ├── VOICE_CAST_SCRIPT.md
 │   ├── FLIPKLICK_START.md     # Copy-paste prompts for OpenCode, Copilot 365 & ChatGPT
-│   └── archive/               # Superseded docs (HYBRID_EXECUTION_PLAN, ASSET_INVENTORY)
+│   └── archive/               # Superseded docs, listed in INDEX.md
+├── CHANGELOG.md               # Short release history
 ├── handoffs/                  # Latest release handoffs (+ archive/ for older snapshots)
 └── public/
     ├── index.html             # Single-page shell
@@ -71,7 +71,7 @@ boardwalk-bets/
         │   └── brawl/         # 16 fighter cutouts
         ├── world/             # 6 room/ship backgrounds, pit felt, brawl arena, banner
         ├── story/             # Story illustrations, overlays, menu cruise backdrop, UI icons
-        ├── music/             # 42 OGG tracks + tracks.json
+        ├── music/             # 52 OGG tracks + tracks.json
         ├── voices/            # 44 OGG voice clips + manifest.json
         ├── fonts/ / icons/ / reference/
         └── slots.json         # Art-slot catalog mapping logical IDs → asset files
@@ -85,6 +85,27 @@ boardwalk-bets/
 - **Word puzzles & 6-chapter story:** `public/src/world/world-campaign.js`
 - **Music & character voices:** `public/assets/music/`, `public/assets/voices/`, `public/src/audio/`
 - **Christmas card copy:** `public/src/world/christmas.js`
+
+---
+
+## Features and status
+
+Checked against this clone on 2026-12-23: `npm run check` and `npm run simulate` both passed. Neither plays the game in a browser; browser and touch checks are the dated ones in [the v0.3.0 release note](handoffs/2026-12-15-release-v0.3.0.md), and no real Android device has been tested.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| 22 slot cabinets on 3 grids, payouts and progressives | working | `public/src/core/`, `public/src/slots/`; `simulate` |
+| Bonus ladders: 30 core tiers plus the Tennessee 5-tier ladder | working | `public/src/core/content.js`; `simulate` |
+| Ship exploration, 6-chapter story, playable stars | working | `public/src/world/`; `simulate` (story finishes at 0 credits) |
+| Word puzzles: Boardwalk Words, Lucky Letter Wheel, Cargo Shuffle | working | `public/src/world/world-campaign.js` |
+| Word Dice | planned | `docs/MASTER_PLAN.md` §19 |
+| Funk Brawls | working; owner-approved optional side game (2026-12-23, MASTER_PLAN §19) | `public/src/brawl/brawl.js` |
+| Music and voices | working; some voices are temporary synthesized clips | `public/src/audio/`, [audio notes](docs/AUDIO_PLAYBACK.md) |
+| Saves (v2) with export/import and recovery | working | `public/src/core/storage.js`; `simulate` |
+| Offline play (service worker) | working | `public/sw.js`; `check`, v0.3.0 note |
+| Shared-password website gate | working in code; live site not checked here | `worker/index.js`, [decisions](docs/DECISIONS.md) |
+| Christmas welcome card | working | `public/src/world/christmas.js` |
+| Android app | parked until 20+ cabinets are validated on a device | [decisions](docs/DECISIONS.md) |
 
 ---
 
