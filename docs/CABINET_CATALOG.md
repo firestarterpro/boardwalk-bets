@@ -6,7 +6,7 @@
 
 ## 1. Shared Engine & Presentation Contract
 
-- **Grids Supported (all 20 cabinets):** `3×3 Classic` (3 horizontal slots), `3×5 Tower` (5 horizontal slots), `5×5 Grand Tower` (15 horizontal slots).
+- **Grids Supported (all 22 cabinets):** `3×3 Classic` (3 horizontal slots), `3×5 Tower` (5 horizontal slots), `5×5 Grand Tower` (15 horizontal slots).
 - **Round Phases:** `idle` → `committing` → `spinning` (visible reel strip scroll) → `stopping` (staggered reel-by-reel stops with early-match anticipation) → `evaluating` (SVG pattern tracing + per-pattern breakdown) → `cascading` (clear, drop, refill, 2× re-eval) → `celebrating` / `feature-pending` / `feature-playing` → `idle`.
 - **Award Precedence:**
   1. Ordinary line triples (horizontal, diagonal, vertical, V-wave)
