@@ -240,9 +240,7 @@ export const SHIP_NPCS = [
     bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him or earn a Tier 3+ Slot Pass to get inside!',
     line: 'Hold it, cat! Beat me in a friendly spar or flash a Tier 3+ VIP Pass to enter The Velvet Vault!',
     route: [
-      { scene: 'corridor', x: 2.35, y: 5.8, pauseMs: 55000, task: 'Guarding Velvet Vault Door' },
-      { scene: 'corridor', x: 5.2, y: 5.8, pauseMs: 22000, task: 'Patrolling West Corridor' },
-      { scene: 'corridor', x: 13.5, y: 5.8, pauseMs: 22000, task: 'Patrolling East Corridor' },
+      { scene: 'corridor', x: 2.35, y: 5.8, pauseMs: 60000, task: 'Guarding Velvet Vault Door' },
     ],
   },
   {

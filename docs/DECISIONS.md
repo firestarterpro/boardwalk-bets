@@ -1,5 +1,21 @@
 # Decision log
 
+## 2026-12-23 (addendum): Velvet Vault speakeasy, stationary Carl, professional roulette UI, and extensive pier shops
+
+- **Kung Fu Carl:** Keep Carl permanently stationed beside the Velvet Vault west door in the Ship Corridor (no wide corridor patrol) and reuse his existing art; no new standalone Carl artwork is required.
+- **Velvet Vault Speakeasy:** Place selected slot machines behind the Velvet Vault secret door with a **regal speakeasy presentation** (dark mahogany, burgundy velvet, brushed brass/gold trim), alongside the upgraded Velvet Vault roulette table.
+- **Professional Roulette Gaming UI:** Replace the minimal Lucky Wheel modal with a full, professional casino roulette UI (large mahogany/brass wheel, ball animation honoring `reducedMotion`, felt betting grid for Red/Black, Odd/Even, Dozens, High/Low, and Straight numbers, recent-numbers marquee, free-spin/zero-credit safe play). Standard casinos use emerald felt; Velvet Vault uses regal burgundy-velvet & gold felt.
+- **Extensive Pier Shop District:** Expand the Phase 2 pier shop beyond a small 9-item list into a richer multi-stall boardwalk shopping promenade leveraging the existing striped-awning storefronts on the Atlantic Boardwalk (Boutique Cosmetics, Cabin & Speakeasy Decor, Collectible Souvenirs, Showtime Keepsakes) — still spending existing virtual Bread only, with no new currency and no RPG stats.
+- **Artwork Routing:** Split recommended AI art generation between **Gemini AI** (symmetric UI frames, roulette wheel/felt, crisp item icon grids) and **Meta AI** (wide atmospheric room/shop/stage backdrops). See `docs/META_AI_ASSET_PROMPTS.md`.
+
+## 2026-12-23: owner-approved UX, Funk Brawls, and pier prize-shop scope
+
+- **Supersession:** Explicitly approves optional **Funk Brawls** (`public/src/brawl/brawl.js`) and **bounded virtual-credit prize shops** (cosmetics, cabin decorations, collectible souvenirs), superseding the old combat exclusion and narrowing the shop/inventory exclusions in `docs/MASTER_PLAN.md` §19.
+- **Unchanged invariants:** Six core families, 30 core bonus tiers, slots-first priority, website-first native ES-module/Canvas stack, deterministic committed slot outcomes, exactly-once reward settlement, save compatibility, zero-credit story recovery, and no real-money transactions.
+- **Phase 1 (UX & Brawl):** Short skippable cabinet-entry cutscenes (global + per-machine skip preferences), nonblocking queued reward inbox tray using existing `pendingPrize` / `settledAwards`, Kung Fu Carl reachability fix, and Funk Brawls overhaul (Punch/Kick/Dodge/Run/Special/Pause controls, continuous facing, standardized hitboxes, per-fighter signature moves/callouts/victory dialogue, arcade KO/TIME UP results screen with Rematch/Return).
+- **Phase 2 (Pier & Prize Shops):** Walkable exterior pier and enterable prize shops spending existing virtual credits only (no new currency, no RPG stats/equipment).
+- **Delivery:** Both phases are separate milestones; the 2026-12-14 December 25 scope limitation remains historical and these expansions are not automatically required before December 25. Source record: `docs/OWNER_APPROVED_UX_BRAWL_PIER_2026-12-23.md`.
+
 ## 2026-12-14: release audit answers (owner interview, round 1)
 
 - **Scope before December 25:** all audit blockers, the main should-fix items, the missing cabinet symbols and the story pictures. Host poses and extra effects stay out.

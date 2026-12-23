@@ -14,7 +14,7 @@ const VALID_MODIFIERS = ['wild', 'stretched_wild', 'section_wild', 'diagonal', '
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
-  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck', 'vip'].includes(value.scene)
+  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck', 'vip', 'pier', 'shop', 'emporium', 'boutique'].includes(value.scene)
   && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {
@@ -35,6 +35,7 @@ export function emptySave() {
     bonuses: Object.fromEntries(CABINET_IDS.map(id => [id, emptyBonus()])),
     activities: { wordGamesCompleted: [] },
     brawls: { wins: 0, fights: 0, defeated: [] },
+    inventory: { owned: [] },
     vipUnlocked: false,
     hotHands: false,
     progressives: { ...DEFAULT_PROGRESSIVES },
@@ -42,11 +43,14 @@ export function emptySave() {
       reducedMotion: false,
       sound: true,
       volume: 0.7,
+      musicVibe: 'auto',
       matchProfile: 'easy',
       bonusIntensity: 'standard',
       creditRisk: 'free',
       portrait: false,
       avatarIndex: 0,
+      skipCutscenesGlobal: false,
+      skipCutscenesByMachine: {},
     },
   };
 }
@@ -78,6 +82,23 @@ export function validateSave(candidate) {
   }
   if (!Number.isInteger(migrated.settings.avatarIndex) || migrated.settings.avatarIndex < 0 || migrated.settings.avatarIndex >= PLAYABLE_HEROES.length) {
     migrated.settings.avatarIndex = 0;
+  }
+  migrated.settings.skipCutscenesGlobal = Boolean(migrated.settings.skipCutscenesGlobal);
+  if (!['auto', 'soul', 'jazz', 'blues', 'arcade', 'chill'].includes(migrated.settings.musicVibe)) {
+    migrated.settings.musicVibe = 'auto';
+  }
+  if (!isRecord(migrated.settings.skipCutscenesByMachine)) {
+    migrated.settings.skipCutscenesByMachine = {};
+  } else {
+    const cleanSkip = {};
+    for (const [key, val] of Object.entries(migrated.settings.skipCutscenesByMachine)) {
+      if (CABINET_IDS.includes(key) && Boolean(val)) cleanSkip[key] = true;
+    }
+    migrated.settings.skipCutscenesByMachine = cleanSkip;
+  }
+  migrated.inventory ??= { owned: [] };
+  if (!isRecord(migrated.inventory) || !Array.isArray(migrated.inventory.owned) || !migrated.inventory.owned.every(id => typeof id === 'string')) {
+    migrated.inventory = { owned: [] };
   }
   migrated.favorites ??= [];
   if (!Array.isArray(migrated.favorites) || !migrated.favorites.every(id => CABINET_IDS.includes(id))) {

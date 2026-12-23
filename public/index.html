@@ -20,18 +20,18 @@
         <a class="brand" href="#world" aria-label="Boardwalk Dynamite home"><span class="brand-mark">D</span><span>BOARDWALK <b>DYNAMITE</b></span></a>
         <button id="menu-open" class="menu-prominent-btn" type="button">☰ <span>Main </span>Menu</button>
       </div>
-      <div class="wallet" aria-live="polite">
-        <span>Bread</span><strong id="credits">0</strong>
+      <button type="button" id="wallet-hud" class="wallet wallet-hud-btn" aria-live="polite" title="Click for Bread/Credits, Tickets &amp; Story info">
+        <span class="hud-chip"><img src="/assets/story/ui-bread-coin.png" alt="" class="hud-icon"><span class="hud-lbl">Bread</span><strong id="credits">0</strong></span>
         <span class="wallet-divider"></span>
-        <span>Tickets</span><strong id="tickets">0</strong>
+        <span class="hud-chip"><img src="/assets/story/ui-ticket.png" alt="" class="hud-icon"><span class="hud-lbl">Tickets</span><strong id="tickets">0</strong></span>
         <span class="wallet-divider"></span>
-        <span>Story</span><strong id="story-pts">0</strong>
-      </div>
+        <span class="hud-chip"><img src="/assets/story/ui-story-star.png" alt="" class="hud-icon"><span class="hud-lbl">Story</span><strong id="story-pts">0</strong></span>
+      </button>
       <div class="top-actions">
-        <button id="save-export" class="quiet-button" type="button">Save</button>
-        <label class="quiet-button import-button">Load<input id="save-import" type="file" accept="application/json,.json"></label>
+        <button id="save-export" class="quiet-button" type="button" title="Export a backup save file">Save</button>
+        <label class="quiet-button import-button" title="Load a saved game file">Load<input id="save-import" type="file" accept="application/json,.json"></label>
         <button id="dev-toggle" class="quiet-button hidden" type="button" title="Developer / Testing Harness (Shift+D)">Dev</button>
-        <button id="settings" class="icon-button" type="button" aria-label="Settings">⚙</button>
+        <button id="settings" class="quiet-button labeled-icon-btn" type="button" aria-label="Settings" title="Open Settings, Music Vibe &amp; Controls">⚙ <span>Settings</span></button>
       </div>
     </header>
 
@@ -56,7 +56,7 @@
       </div>
       <footer class="world-footer">
         <span class="status-dot"></span>
-        <span id="save-status">Your adventure is saved on this device</span>
+        <span id="save-status">Saved automatically on this device (works offline)</span>
         <button type="button" id="journal-open" class="footer-link">Case File &amp; Map <span>↗</span></button>
       </footer>
     </section>
@@ -65,23 +65,23 @@
       <div class="cabinet-top">
         <button type="button" id="leave-cabinet" class="back-button" aria-label="Back to the casino floor">← <span class="back-long">Hit the Floor <kbd>(Esc)</kbd></span><span class="back-short" aria-hidden="true">Back</span></button>
         <div class="cabinet-top-center">
-          <span class="round-label" id="round-label">FREE PLAY · EASY WIN</span>
+          <button type="button" class="round-label mode-quick-btn" id="round-label" title="Click to switch Game Mode (Free Play / Bonus / Casino)">FREE PLAY · EASY WIN ▾</button>
           <span class="phase-pill" id="phase-indicator" data-phase="idle">Ready</span>
         </div>
         <div class="grid-pills" id="grid-pills" role="group" aria-label="Reel grid size">
-          <button type="button" class="grid-pill active" data-grid="classic" aria-pressed="true">3×3 <span>Classic</span></button>
-          <button type="button" class="grid-pill" data-grid="tower" aria-pressed="false">3×5 <span>Tower</span></button>
-          <button type="button" class="grid-pill" data-grid="grand-tower" aria-pressed="false">5×5 <span>Grand</span></button>
+          <button type="button" class="grid-pill active" data-grid="classic" aria-pressed="true" title="3×3 Classic · 9 Credits per spin">3×3 <span>9 cr</span></button>
+          <button type="button" class="grid-pill" data-grid="tower" aria-pressed="false" title="3×5 Tower · 15 Credits per spin">3×5 <span>15 cr</span></button>
+          <button type="button" class="grid-pill" data-grid="grand-tower" aria-pressed="false" title="5×5 Grand Tower · 25 Credits per spin">5×5 <span>25 cr</span></button>
         </div>
         <select id="grid-select" class="sr-only" aria-label="Grid selector">
-          <option value="classic">3 × 3 Classic</option>
-          <option value="tower">3 × 5 Tower</option>
-          <option value="grand-tower">5 × 5 Grand Tower</option>
+          <option value="classic">3 × 3 Classic (9 Credits)</option>
+          <option value="tower">3 × 5 Tower (15 Credits)</option>
+          <option value="grand-tower">5 × 5 Grand Tower (25 Credits)</option>
         </select>
         <div class="cabinet-top-icons">
-          <button type="button" id="cabinet-info" class="icon-button" aria-label="Paytable and rules" title="Paytable &amp; Rules">ⓘ</button>
-          <button type="button" id="favorite-toggle" class="icon-button" aria-label="Favorite cabinet" aria-pressed="false" title="Favorite">☆</button>
-          <button type="button" id="sound-toggle" class="icon-button" aria-label="Toggle sound" title="Mute / Unmute">♪</button>
+          <button type="button" id="cabinet-info" class="quiet-button labeled-icon-btn" aria-label="Paytable and rules" title="Paytable &amp; Rules">ⓘ <span>Info</span></button>
+          <button type="button" id="favorite-toggle" class="quiet-button labeled-icon-btn" aria-label="Favorite cabinet" aria-pressed="false" title="Star as favorite machine">☆ <span>Star</span></button>
+          <button type="button" id="sound-toggle" class="quiet-button labeled-icon-btn" aria-label="Toggle sound and music" title="Mute or unmute sound &amp; music">♪ <span>Music</span></button>
         </div>
       </div>
 
@@ -169,14 +169,22 @@
           <div id="mm-status" class="mm-status"></div>
           <button type="button" id="mm-continue" class="spin-button">Keep On Truckin’<small class="mm-plain">Continue at <span id="mm-place">the Boardwalk</span></small></button>
           <button type="button" id="mm-new" class="modal-button">Roll Tape! (New Movie)<small class="mm-plain">Start a new game</small></button>
+          <div class="mm-mode-box" aria-label="Game Mode">
+            <span class="mm-mode-heading">GAME MODE <small id="mm-mode-active"></small></span>
+            <div class="mm-mode-pills">
+              <button type="button" class="quiet-button mm-mode-btn" data-mode="free">FREE PLAY<small>No credits spent</small></button>
+              <button type="button" class="quiet-button mm-mode-btn" data-mode="bonus">BONUS<small>Faster bonus trails</small></button>
+              <button type="button" class="quiet-button mm-mode-btn" data-mode="casino">CASINO<small>Classic swings</small></button>
+            </div>
+          </div>
           <div class="mm-tiles">
             <button type="button" id="mm-settings" class="quiet-button">Settings</button>
-            <button type="button" id="mm-export" class="quiet-button">Save to File</button>
             <label class="quiet-button import-button">Load a File<input id="mm-import" type="file" accept="application/json,.json"></label>
             <button type="button" id="mm-about" class="quiet-button">About</button>
             <button type="button" id="mm-restore" class="quiet-button hidden">Last Adventure</button>
             <button type="button" id="mm-install" class="quiet-button hidden">Install App</button>
           </div>
+          <p class="mm-local-note">Progress saves automatically on this device — works offline with no login required.</p>
           <p id="mm-offline" class="mm-offline" aria-live="polite"></p>
           <p id="mm-password" class="mm-offline hidden"><a href="/enter">Enter the password to get updates</a></p>
         </div>

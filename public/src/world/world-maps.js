@@ -84,12 +84,26 @@ export const WORLD_ZONES = {
   },
   vip: {
     walkable: [
-      { x1: 2.2, y1: 3.0, x2: 15.8, y2: 9.8 },  // Velvet Vault main floor
+      { x1: 2.2, y1: 3.0, x2: 15.8, y2: 9.8 },  // Velvet Vault speakeasy floor
       { x1: 15.6, y1: 4.8, x2: 17.2, y2: 6.8 }, // East corridor doorway
     ],
     obstacles: [
-      { x1: 7.4, y1: 4.7, x2: 10.6, y2: 7.1 },  // Center VIP Velvet Table
+      { x1: 7.4, y1: 4.7, x2: 10.6, y2: 7.1 },  // Center VIP Velvet Roulette Table
     ],
+  },
+  emporium: {
+    walkable: [
+      { x1: 3.4, y1: 4.4, x2: 14.6, y2: 10.2 }, // Pier Souvenir Emporium floor
+      { x1: 8.0, y1: 9.8, x2: 10.0, y2: 11.4 }, // South boardwalk exit
+    ],
+    obstacles: [],
+  },
+  boutique: {
+    walkable: [
+      { x1: 3.4, y1: 4.4, x2: 14.6, y2: 10.2 }, // Pier Boutique floor
+      { x1: 8.0, y1: 9.8, x2: 10.0, y2: 11.4 }, // South boardwalk exit
+    ],
+    obstacles: [],
   },
 };
 
@@ -151,21 +165,22 @@ export const PHYSICAL_BAYS = {
     { id: 'tennessee', placementId: 'seafarer-tennessee', x: 9.0, y: 5.43, approachX: 9.0, approachY: 6.75, requiredFacing: 'up', featured: true },
   ],
   lounge: [
-    // Left-upper bank (4 spacious bays)
-    { id: 'rivalry', placementId: 'promenade-rivalry', x: 0.98, y: 5.8, approachX: 0.98, approachY: 7.25, requiredFacing: 'up' },
-    { id: 'radio', placementId: 'promenade-radio', x: 1.83, y: 5.8, approachX: 1.83, approachY: 7.25, requiredFacing: 'up' },
+    // Left-upper bank (2 spacious bays — rivalry & radio moved to Velvet Vault speakeasy)
     { id: 'keepsakes', placementId: 'promenade-keepsakes', x: 2.68, y: 5.8, approachX: 2.68, approachY: 7.25, requiredFacing: 'up' },
     { id: 'arcade', placementId: 'promenade-arcade', x: 3.54, y: 5.8, approachX: 3.54, approachY: 7.25, requiredFacing: 'up' },
     // Left-lower bank (2 spacious bays)
     { id: 'garden', placementId: 'promenade-garden', x: 1.25, y: 8.75, approachX: 1.25, approachY: 10.15, requiredFacing: 'up' },
     { id: 'butterfly', placementId: 'promenade-butterfly', x: 2.75, y: 8.75, approachX: 2.75, approachY: 10.15, requiredFacing: 'up' },
-    // Right-lower bank (2 spacious bays)
-    { id: 'roadtrip', placementId: 'promenade-roadtrip', x: 15.3, y: 8.75, approachX: 15.3, approachY: 10.15, requiredFacing: 'up' },
-    { id: 'motel', placementId: 'promenade-motel', x: 16.7, y: 8.75, approachX: 16.7, approachY: 10.15, requiredFacing: 'up' },
     // Stage-front Grand Encore showcase
     { id: 'tennessee-encore', placementId: 'promenade-tennessee-encore', x: 9.0, y: 2.33, approachX: 9.0, approachY: 3.95, requiredFacing: 'up', featured: true },
   ],
-  vip: [],
+  vip: [
+    // 4 Regal Speakeasy Cabinets behind the Velvet Vault secret door
+    { id: 'rivalry', placementId: 'vault-rivalry', x: 4.6, y: 3.4, approachX: 4.6, approachY: 4.5, requiredFacing: 'up', speakeasy: true },
+    { id: 'radio', placementId: 'vault-radio', x: 6.2, y: 3.4, approachX: 6.2, approachY: 4.5, requiredFacing: 'up', speakeasy: true },
+    { id: 'roadtrip', placementId: 'vault-roadtrip', x: 11.8, y: 3.4, approachX: 11.8, approachY: 4.5, requiredFacing: 'up', speakeasy: true },
+    { id: 'motel', placementId: 'vault-motel', x: 13.4, y: 3.4, approachX: 13.4, approachY: 4.5, requiredFacing: 'up', speakeasy: true },
+  ],
 };
 
 // Drawn size of a machine in tiles, feet to topper. Used for drawing and for taps.

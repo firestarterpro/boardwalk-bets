@@ -1202,37 +1202,55 @@
     },
     "world.vip": {
       "targetDimensions": [
-        960,
-        640
+        1280,
+        854
       ],
-      "src": "/assets/world/world-vip.jpg",
+      "src": "/assets/world/world-velvet-vault-speakeasy.jpg",
       "status": "production",
-      "provenance": "Batch 9 world_secret_vip.jpg; Drive ID 1VbH-zTBiNXxWaU41Ljsp9vhxmGTk32Lh"
+      "provenance": "Meta AI 2026-12-23 world-velvet-vault-speakeasy.jpg"
+    },
+    "world.emporium": {
+      "targetDimensions": [
+        1280,
+        854
+      ],
+      "src": "/assets/world/world-pier-emporium.jpg",
+      "status": "production",
+      "provenance": "Meta AI 2026-12-23 world-pier-emporium.jpg"
+    },
+    "world.boutique": {
+      "targetDimensions": [
+        1280,
+        854
+      ],
+      "src": "/assets/world/world-pier-boutique.jpg",
+      "status": "production",
+      "provenance": "Meta AI 2026-12-23 world-pier-boutique.jpg"
     },
     "pit.blackjack": {
       "targetDimensions": [
-        800,
-        450
+        1280,
+        720
       ],
       "src": "/assets/world/pit-blackjack-felt.jpg",
       "status": "production",
-      "provenance": "Batch 9 pit_blackjack_felt.png; Drive ID 12mXYSPM79P_xJZsN16i4QGwIvzH8Sx0N"
+      "provenance": "Gemini Batch 17 pit-blackjack-felt.jpg"
     },
     "pit.roulette": {
       "targetDimensions": [
-        384,
-        384
+        1024,
+        1024
       ],
-      "src": "/assets/world/pit-roulette-wheel.png",
+      "src": "/assets/world/roulette-wheel-pro.png",
       "status": "production",
-      "provenance": "Batch 9 pit_roulette_wheel.png; Drive ID 1q3ndxbobOtHXa9E8zAQN-g1cMmggNwTw"
+      "provenance": "Gemini Batch 16 roulette-wheel-pro.png"
     },
     "cabinet.reel-frame": {
       "targetDimensions": [
-        720,
-        720
+        1024,
+        1024
       ],
-      "src": "/assets/story/shared-reel-frame.jpg",
+      "src": "/assets/story/shared-reel-frame.png",
       "status": "production",
       "provenance": "Meta Uniform Frame 9dbdac52e6ba62a7"
     },

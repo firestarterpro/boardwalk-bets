@@ -1,5 +1,5 @@
 import { playVoice, stopVoice } from '../audio/voice.js';
-import { setMusic } from '../audio/music.js';
+import { setMusic, MUSIC_VIBES } from '../audio/music.js';
 import {
   BOARDS,
   CABINETS,
@@ -11,7 +11,7 @@ import {
   revealGoldenEgg,
   settleRound,
 } from './game.js';
-import { STORY, THEMES, VENUES, getBonusTiers } from './content.js';
+import { STORY, THEMES, VENUES, getBonusTiers, gridSpinCost } from './content.js';
 import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
 import { playSound } from '../audio/audio.js';
 import { createCabinetController } from '../slots/cabinet-ui.js';
@@ -28,6 +28,7 @@ import {
 } from '../world/world-maps.js';
 import { getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
 import { openLiveBrawl } from '../brawl/brawl.js';
+import { SHOP_CATEGORIES, SHOP_ITEMS, purchaseShopItem } from '../world/pier-shop.js';
 import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
 import {
   drawWorldStoryLayer,
@@ -63,18 +64,26 @@ const palette = {
   lounge: ['#162837', '#24486e', '#31587b', '#26415d'],
   deck: ['#153344', '#375a60', '#385c66', '#396978'],
   vip: ['#28102b', '#521b42', '#702854', '#d4a94f'],
+  emporium: ['#3a2617', '#6c492a', '#9c6c3f', '#e0be78'],
+  boutique: ['#2d1b26', '#613448', '#8d4c63', '#e5c17d'],
 };
 
 const PIT_TABLES = {
   casino: [
     { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
-    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Spin the Lucky Wheel', title: 'Seafarer Lucky Wheel' },
+    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Play Seafarer Roulette', title: 'Seafarer Roulette' },
   ],
   lounge: [
-    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Spin the Lucky Wheel', title: 'Promenade Lucky Wheel' },
+    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Play Promenade Roulette', title: 'Promenade Roulette' },
   ],
   vip: [
-    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin the Velvet Vault Wheel', title: 'Velvet Vault Lucky Wheel' },
+    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Play Velvet Vault Roulette', title: 'Velvet Vault Speakeasy Roulette' },
+  ],
+  emporium: [
+    { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9.0, y: 4.9, prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
+  ],
+  boutique: [
+    { id: 'boutique-counter', kind: 'pit-table', game: 'shop-boutique', x: 9.0, y: 4.9, prompt: 'Browse Boardwalk Boutique', title: 'Boardwalk Boutique' },
   ],
 };
 
@@ -85,12 +94,14 @@ const WORLD_SIGNS = {
   boardwalk: [
     { to: 'corridor', x: 9, y: 2.75, text: 'CASINO SHIP' },
     { words: true, x: 4.2, y: 5.1, text: 'BOARDWALK WORDS' },
+    { to: 'emporium', x: 15.2, y: 5.9, text: 'SOUVENIR EMPORIUM' },
+    { to: 'boutique', x: 15.2, y: 8.6, text: 'BOARDWALK BOUTIQUE' },
   ],
   corridor: [
     { to: 'casino', x: 9, y: 2.35, text: `SEAFARER CASINO · ${BOARDS.casino.machines.length} SLOTS` },
     { to: 'lounge', x: 14.3, y: 4.15, text: `PROMENADE CASINO · ${BOARDS.lounge.machines.length} SLOTS` },
     { to: 'boardwalk', x: 9, y: 10.65, text: 'ATLANTIC BOARDWALK' },
-    { to: 'vip', x: 2, y: 4.15, text: 'VELVET VAULT' },
+    { to: 'vip', x: 2, y: 4.15, text: `VELVET VAULT · ${BOARDS.vip.machines.length} SLOTS` },
   ],
   casino: [
     { to: 'corridor', x: 9, y: 10.35, text: 'SHIP CORRIDOR' },
@@ -99,6 +110,8 @@ const WORLD_SIGNS = {
   lounge: [{ to: 'corridor', x: 9, y: 10.6, text: 'SHIP CORRIDOR' }],
   deck: [{ to: 'casino', x: 9, y: 11, text: 'SEAFARER CASINO' }],
   vip: [{ to: 'corridor', x: 15.6, y: 4.3, text: 'SHIP CORRIDOR' }],
+  emporium: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
+  boutique: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
 };
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const touchScreen = window.matchMedia('(pointer: coarse)');
@@ -281,7 +294,7 @@ function updateWallet() {
     : 'Playing offline · progress saves on this device';
   document.body.classList.toggle('reduce-motion', Boolean(save.settings.reducedMotion));
   $('sound-toggle').classList.toggle('selected', Boolean(save.settings.sound));
-  $('sound-toggle').textContent = save.settings.sound ? '♪' : '🔇';
+  $('sound-toggle').innerHTML = save.settings.sound ? '♪ <span>Music</span>' : '🔇 <span>Muted</span>';
 }
 
 function resizeCanvas() {
@@ -973,6 +986,47 @@ function showWorld() {
   resizeCanvas();
 }
 
+function shouldSkipCutscene(id) {
+  return Boolean(save.settings?.reducedMotion || save.settings?.skipCutscenesGlobal || save.settings?.skipCutscenesByMachine?.[id]);
+}
+
+function playCabinetEntryCutscene(id, onReady) {
+  if (shouldSkipCutscene(id)) {
+    onReady();
+    return;
+  }
+  const existing = document.getElementById('cabinet-cutscene-overlay');
+  existing?.remove();
+  const title = CABINETS[id]?.title ?? id;
+  const overlay = document.createElement('div');
+  overlay.id = 'cabinet-cutscene-overlay';
+  overlay.className = 'cabinet-cutscene-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', `Entering ${title}`);
+  overlay.innerHTML = `
+    <div class="cabinet-cutscene-card">
+      <div class="cabinet-power-beam" aria-hidden="true"></div>
+      <p class="eyebrow">APPROACHING CABINET</p>
+      <h2>${title}</h2>
+      <p class="cabinet-cutscene-hint">Powering up… Tap, click, or press any key to skip</p>
+    </div>
+  `;
+  document.body.append(overlay);
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    overlay.removeEventListener('pointerdown', finish);
+    window.removeEventListener('keydown', finish, true);
+    overlay.remove();
+    onReady();
+  };
+  const timer = window.setTimeout(finish, 1200);
+  overlay.addEventListener('pointerdown', finish);
+  window.addEventListener('keydown', finish, true);
+}
+
 function openCabinet(id, placement, recovering = false) {
   if (save.pendingRound && save.pendingRound.cabinetId !== id) {
     openModal(
@@ -983,33 +1037,41 @@ function openCabinet(id, placement, recovering = false) {
     );
     return;
   }
-  const next = structuredClone(save);
-  if (!recovering && placement) {
-    next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
-  }
-  next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
-  let hotHandsApplied = false;
-  if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
-    next.bonuses[id].charge = 2;
-    next.hotHands = false;
-    hotHandsApplied = true;
-  }
-  if (CABINETS[id]?.isTennesseeTheme && !recovering) {
-    next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
-  }
-  if (!writeSave(() => persistSave(next, save))) return;
-  Object.assign(save, next);
-  keys.clear();
-  bet = save.cabinets[id].bet ?? 10;
-  $('world-screen').classList.add('hidden');
-  $('cabinet-screen').classList.remove('hidden');
-  cabinetUI.open(id, save, bet, artwork);
-  syncMusic();
-  if (hotHandsApplied) {
-    cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
-  }
-  refreshFavorite();
-  updateWallet();
+  const launch = () => {
+    const next = structuredClone(save);
+    if (!recovering && placement) {
+      next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
+    }
+    next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
+    let hotHandsApplied = false;
+    if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
+      next.bonuses[id].charge = 2;
+      next.hotHands = false;
+      hotHandsApplied = true;
+    }
+    if (CABINETS[id]?.isTennesseeTheme && !recovering) {
+      next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
+    }
+    const activeGrid = next.cabinets[id].grid ?? CABINETS[id]?.defaultGrid ?? 'classic';
+    bet = gridSpinCost(activeGrid);
+    next.cabinets[id].bet = bet;
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    keys.clear();
+    $('world-screen').classList.add('hidden');
+    $('cabinet-screen').classList.remove('hidden');
+    $('cabinet-screen').classList.toggle('speakeasy-mode', Boolean(placement?.speakeasy || world.scene === 'vip'));
+    cabinetUI.open(id, save, bet, artwork);
+    syncMusic();
+    if (hotHandsApplied) {
+      cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
+    }
+    refreshFavorite();
+    refreshRewardInbox();
+    updateWallet();
+  };
+  if (recovering) launch();
+  else playCabinetEntryCutscene(id, launch);
 }
 
 function writeSave(action, quiet = false) {
@@ -1096,12 +1158,13 @@ function spin(useTicket = false) {
   }
   if (!useTicket && save.settings.creditRisk === 'virtual' && save.credits < bet) {
     openModal(
-      'Ready for another spin?',
-      '<p class="modal-lede">Add 100 free virtual credits or switch to Free Play.</p>',
+      `Need ${bet} Credits to Spin`,
+      `<p class="modal-lede">This layout costs <strong>${bet} Credits</strong> per spin and you currently have <strong>${save.credits} Bread (Credits)</strong>. Add 100 free virtual credits or switch to Free Play—your story and progress stay intact.</p>`,
       [
-        { label: 'Add 100 free credits', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
-        { label: 'Switch to Free Play', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free' } }) },
-      ]
+        { label: 'Add 100 free credits', className: 'bonus-button', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
+        { label: 'Switch to Free Play', className: 'spin-button', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' } }) },
+      ],
+      'LOW VIRTUAL CREDITS'
     );
     return;
   }
@@ -1336,8 +1399,14 @@ function openSettings() {
         </select>
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
+      <label class="toggle-row">Skip all cabinet entry cutscenes<input id="skip-cutscenes-toggle" type="checkbox" ${save.settings.skipCutscenesGlobal ? 'checked' : ''}></label>
       <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
       <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
+      <label>Music Vibe
+        <select id="music-vibe-select">
+          ${MUSIC_VIBES.map(v => `<option value="${v.id}" ${(save.settings.musicVibe ?? 'auto') === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}
+        </select>
+      </label>
       <label class="toggle-row">Character voices<input id="voice-pref" type="checkbox"></label>
       <label class="volume-row"><span>Volume (<span id="vol-readout">${volPct}%</span>)</span>
         <input id="volume-slider" type="range" min="0" max="100" step="5" value="${volPct}">
@@ -1354,8 +1423,10 @@ function openSettings() {
             bonusIntensity: $('intensity-select').value,
             creditRisk: $('risk-select').value,
             reducedMotion: $('motion-toggle').checked,
+            skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
             sound: $('sound-pref').checked,
             music: $('music-pref').checked,
+            musicVibe: $('music-vibe-select')?.value ?? 'auto',
             voice: $('voice-pref').checked,
             volume: Number($('volume-slider').value) / 100,
             portrait: $('orientation-toggle').checked,
@@ -1401,13 +1472,17 @@ function selectGrid(gridId) {
   const phase = cabinetUI.getPhase();
   if (phase === 'spinning' || phase === 'stopping' || phase === 'cascading') return;
   const state = save.cabinets[id];
-  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId } } };
+  const gridCost = gridSpinCost(gridId);
+  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId, bet: gridCost } } };
   if (writeSave(() => persistSave(next, save))) {
     Object.assign(save, next);
+    bet = gridCost;
     playSound('uiClick', save.settings);
     cabinetUI.renderIdleReels(save);
     cabinetUI.renderBonusTrack(save);
-    cabinetUI.showWinMessage(`Switched to ${gridId === 'classic' ? '3×3 Classic' : gridId === 'tower' ? '3×5 Tower' : '5×5 Grand Tower'}.`, 'soft');
+    cabinetUI.renderModeAndStake(save, bet);
+    const label = gridId === 'classic' ? '3×3 Classic (9 Credits)' : gridId === 'tower' ? '3×5 Tower (15 Credits)' : '5×5 Grand Tower (25 Credits)';
+    cabinetUI.showWinMessage(`Switched to ${label}.`, 'soft');
   }
 }
 
@@ -2300,16 +2375,24 @@ function spinLuckyWheel(winFrom, ticketFrom, isVip) {
 }
 
 function openPitTableModal(table) {
-  const artHtml = table.game === 'blackjack'
-    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
-    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/world/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
+  if (table.game === 'shop-emporium') {
+    openPrizeShop('emporium');
+    return;
+  }
+  if (table.game === 'shop-boutique') {
+    openPrizeShop('boutique');
+    return;
+  }
+  if (table.game === 'roulette' || table.game === 'vip') {
+    openProRouletteModal(table);
+    return;
+  }
+  const artHtml = `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`;
   const isDeal = table.game === 'blackjack';
   const isVip = table.game === 'vip';
   const winFrom = isVip ? 8 : 13;
   const ticketFrom = isVip ? 28 : 30;
-  const rules = isDeal
-    ? 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.'
-    : `The wheel lands on a number from 1 to 36. Land on ${winFrom} or higher to win. Land on ${ticketFrom} or higher and you get a Spin Ticket too.`;
+  const rules = 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.';
   let turned = 0;
   let spinning = false;
   const playPit = () => {
@@ -2352,3 +2435,418 @@ function openPitTableModal(table) {
   );
   $('modal-actions')?.querySelector('.bonus-button')?.focus?.();
 }
+
+// ── Nonblocking Reward Inbox (Phase 1B) ───────────────────────────────────────
+function getPendingRewards() {
+  const list = [];
+  for (const [cabinetId, bonus] of Object.entries(save.bonuses ?? {})) {
+    const prize = bonus?.pendingPrize;
+    if (prize && !save.settledAwards?.includes(prize.id)) {
+      list.push({ cabinetId, title: CABINETS[cabinetId]?.title ?? cabinetId, prize });
+    }
+  }
+  return list;
+}
+
+function claimRewardFromInbox(cabinetId, prizeId) {
+  const bonus = save.bonuses?.[cabinetId];
+  const prize = bonus?.pendingPrize;
+  if (!prize || prize.id !== prizeId || save.settledAwards?.includes(prize.id)) {
+    refreshRewardInbox();
+    return;
+  }
+  const next = structuredClone(save);
+  const amount = prize.amount ?? 0;
+  next.credits = (next.credits ?? 0) + amount;
+  next.settledAwards ??= [];
+  next.settledAwards.push(prize.id);
+  next.bonuses[cabinetId].pendingPrize = null;
+  if (prize.tier > (next.bonuses[cabinetId].tier ?? 0)) {
+    next.bonuses[cabinetId].tier = Math.min(5, prize.tier);
+  }
+  if (!writeSave(() => persistSave(next, save))) return;
+  Object.assign(save, next);
+  updateWallet();
+  refreshRewardInbox();
+}
+
+function openRewardInboxTray() {
+  const pending = getPendingRewards();
+  const body = pending.length
+    ? `<div class="reward-inbox-list">${pending.map(({ cabinetId, title, prize }) => `
+        <div class="reward-inbox-item">
+          <div>
+            <strong>${title} — Tier ${prize.tier}</strong>
+            <p>${prize.title ?? 'Earned bonus reward'} · +${prize.amount ?? 0} Bread</p>
+          </div>
+          <button type="button" class="bonus-button" data-claim-cab="${cabinetId}" data-claim-id="${prize.id}">Claim</button>
+        </div>`).join('')}</div>`
+    : '<p class="modal-lede">No unclaimed rewards right now. Earned bonus tiers appear here automatically.</p>';
+  openModal('Reward Inbox', body, [{ label: 'Close', className: 'quiet-button', run: closeModal }], 'PENDING REWARDS');
+  $('modal-body')?.querySelectorAll('[data-claim-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      claimRewardFromInbox(btn.dataset.claimCab, btn.dataset.claimId);
+      openRewardInboxTray();
+    });
+  });
+}
+
+function refreshRewardInbox() {
+  let badge = document.getElementById('reward-inbox-badge');
+  if (!badge) {
+    badge = document.createElement('button');
+    badge.id = 'reward-inbox-badge';
+    badge.type = 'button';
+    badge.className = 'reward-inbox-badge hidden';
+    badge.addEventListener('click', openRewardInboxTray);
+    document.body.append(badge);
+  }
+  const count = getPendingRewards().length;
+  badge.textContent = `🎁 ${count}`;
+  badge.setAttribute('aria-label', `Reward inbox: ${count} pending rewards`);
+  badge.classList.toggle('hidden', count === 0);
+}
+
+// ── Per-machine cutscene skip preference (Phase 1A) ───────────────────────────
+export function setMachineCutsceneSkip(cabinetId, skip) {
+  const next = structuredClone(save);
+  next.settings.skipCutscenesByMachine ??= {};
+  if (skip) next.settings.skipCutscenesByMachine[cabinetId] = true;
+  else delete next.settings.skipCutscenesByMachine[cabinetId];
+  if (!writeSave(() => persistSave(next, save))) return false;
+  Object.assign(save, next);
+  return true;
+}
+
+// ── Kung Fu Carl priority helper (Phase 1C) ───────────────────────────────────
+export function getEffectiveNpcRadius(npc) {
+  return npc?.id === 'kung-fu-carl' ? 2.4 : 1.35;
+}
+
+// ── Professional Casino Roulette UI (Emerald & Velvet Speakeasy) ─────────────
+const ROULETTE_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const rouletteHistory = [];
+
+function openProRouletteModal(table) {
+  const isVip = table.game === 'vip';
+  const feltSrc = isVip ? '/assets/world/roulette-felt-speakeasy.jpg' : '/assets/world/roulette-felt-emerald.jpg';
+  const wheelSrc = '/assets/world/roulette-wheel-pro.png';
+  let betType = 'red';
+  let straightNum = 7;
+  let chipAmount = 0; // 0 = Free House Chip (always playable at 0 credits)
+  let wheelAngle = 0;
+  let spinning = false;
+
+  const evalBet = (n) => {
+    const isRed = ROULETTE_RED.has(n);
+    const isBlack = n > 0 && !isRed;
+    if (betType === 'red') return { hit: isRed, mult: 2 };
+    if (betType === 'black') return { hit: isBlack, mult: 2 };
+    if (betType === 'even') return { hit: n > 0 && n % 2 === 0, mult: 2 };
+    if (betType === 'odd') return { hit: n > 0 && n % 2 === 1, mult: 2 };
+    if (betType === 'low') return { hit: n >= 1 && n <= 18, mult: 2 };
+    if (betType === 'high') return { hit: n >= 19 && n <= 36, mult: 2 };
+    if (betType === 'd1') return { hit: n >= 1 && n <= 12, mult: 3 };
+    if (betType === 'd2') return { hit: n >= 13 && n <= 24, mult: 3 };
+    if (betType === 'd3') return { hit: n >= 25 && n <= 36, mult: 3 };
+    if (betType === 'straight') return { hit: n === straightNum, mult: 12 };
+    return { hit: false, mult: 0 };
+  };
+
+  const renderHistory = () => rouletteHistory.slice(0, 8).map(n => {
+    const cls = n === 0 ? 'green' : ROULETTE_RED.has(n) ? 'red' : 'black';
+    return `<span class="roulette-pill ${cls}">${n}</span>`;
+  }).join('') || '<span class="roulette-pill muted">No spins yet</span>';
+
+  const body = `
+    <div class="roulette-pro-table ${isVip ? 'speakeasy' : 'emerald'}" style="background-image:url('${feltSrc}')">
+      <div class="roulette-pro-top">
+        <div class="roulette-wheel-stage">
+          <img id="pro-roulette-wheel" src="${wheelSrc}" alt="Casino Roulette Wheel">
+          <div class="roulette-pointer" aria-hidden="true">▼</div>
+        </div>
+        <div class="roulette-info-col">
+          <div class="roulette-marquee" id="pro-roulette-history">${renderHistory()}</div>
+          <div class="roulette-readout" id="pro-roulette-readout" aria-live="polite">
+            <strong>${isVip ? 'Velvet Vault High-Roller Table' : 'Boardwalk Casino Roulette'}</strong>
+            <p>Choose your bet &amp; chip (Free House Chip always available), then spin!</p>
+          </div>
+          <div class="roulette-chips" role="group" aria-label="Chip wager">
+            <button type="button" class="chip-btn selected" data-chip="0">Free Chip</button>
+            <button type="button" class="chip-btn" data-chip="25">25 Bread</button>
+            <button type="button" class="chip-btn" data-chip="50">50 Bread</button>
+            <button type="button" class="chip-btn" data-chip="100">100 Bread</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="roulette-felt-grid" role="group" aria-label="Roulette bets">
+        <button type="button" class="felt-btn red selected" data-bet="red">RED (2×)</button>
+        <button type="button" class="felt-btn black" data-bet="black">BLACK (2×)</button>
+        <button type="button" class="felt-btn" data-bet="even">EVEN (2×)</button>
+        <button type="button" class="felt-btn" data-bet="odd">ODD (2×)</button>
+        <button type="button" class="felt-btn" data-bet="low">1–18 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="high">19–36 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="d1">1st 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d2">2nd 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d3">3rd 12 (3×)</button>
+        <label class="felt-straight">
+          <input type="radio" name="r-straight" id="pro-straight-radio">
+          <span>Straight # (12×):</span>
+          <input type="number" id="pro-straight-num" min="0" max="36" value="${straightNum}">
+        </label>
+      </div>
+    </div>
+  `;
+
+  const spinPro = () => {
+    if (spinning) return;
+    const wager = chipAmount > 0 && (save.credits ?? 0) >= chipAmount ? chipAmount : 0;
+    const landed = Math.floor(Math.random() * 37);
+    const { hit, mult } = evalBet(landed);
+    const baseHouseWin = isVip ? 95 : 45;
+    const payout = hit ? (wager > 0 ? wager * mult : baseHouseWin) : (wager === 0 ? 15 : 0);
+    const ticket = hit && (isVip || landed >= 28 || betType === 'straight') ? 1 : 0;
+    const next = structuredClone(save);
+    next.credits = Math.max(0, (next.credits ?? 0) - wager + payout);
+    next.tickets = (next.tickets ?? 0) + ticket;
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+
+    const finish = () => {
+      spinning = false;
+      rouletteHistory.unshift(landed);
+      const colorName = landed === 0 ? 'GREEN 0' : ROULETTE_RED.has(landed) ? `RED ${landed}` : `BLACK ${landed}`;
+      const readout = $('pro-roulette-readout');
+      const hist = $('pro-roulette-history');
+      if (hist) hist.innerHTML = renderHistory();
+      if (readout) {
+        readout.innerHTML = hit
+          ? `<strong>🎉 ${colorName} — WINNER!</strong><p>+${payout} Bread${ticket ? ' &amp; +1 🎟' : ''}${wager ? ` (wagered ${wager})` : ' (House Chip)'}</p>`
+          : `<strong>${colorName}</strong><p>${wager ? `Wager ${wager} Bread — try another spin!` : `+${payout} Bread on the House!`}</p>`;
+      }
+      updateWallet();
+    };
+
+    const wheel = $('pro-roulette-wheel');
+    if (!wheel || save.settings.reducedMotion) {
+      finish();
+      return;
+    }
+    spinning = true;
+    wheelAngle += 720 + Math.floor(Math.random() * 360);
+    wheel.style.transform = `rotate(${wheelAngle}deg)`;
+    const readout = $('pro-roulette-readout');
+    if (readout) readout.innerHTML = '<strong>Spinning the wheel…</strong><p>No more bets!</p>';
+    window.setTimeout(finish, 950);
+  };
+
+  openModal(
+    table.title,
+    body,
+    [
+      { label: '🎡 SPIN ROULETTE', className: 'spin-button', run: spinPro },
+      { label: 'Leave Table', className: 'quiet-button', run: closeModal },
+    ],
+    isVip ? 'THE VELVET VAULT · SPEAKEASY' : 'CASINO ROULETTE'
+  );
+
+  const root = $('modal-body');
+  root?.querySelectorAll('[data-bet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      betType = btn.dataset.bet;
+      root.querySelectorAll('[data-bet]').forEach(b => b.classList.toggle('selected', b === btn));
+      const r = $('pro-straight-radio');
+      if (r) r.checked = false;
+    });
+  });
+  $('pro-straight-num')?.addEventListener('input', e => {
+    straightNum = Math.max(0, Math.min(36, Number(e.target.value) || 0));
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+    const r = $('pro-straight-radio');
+    if (r) r.checked = true;
+  });
+  $('pro-straight-radio')?.addEventListener('change', () => {
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+  });
+  root?.querySelectorAll('[data-chip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      chipAmount = Number(btn.dataset.chip) || 0;
+      root.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('selected', b === btn));
+    });
+  });
+}
+
+// ── Pier Prize Shop Modal (Phase 2 — 16 Items across Boutique & Emporium) ────
+export function openPrizeShop(storeFilter = null) {
+  const owned = new Set(save.inventory?.owned ?? []);
+  const cats = storeFilter
+    ? SHOP_CATEGORIES.filter(c => c.store === storeFilter)
+    : SHOP_CATEGORIES;
+  const bg = storeFilter === 'boutique'
+    ? '/assets/shop-menus/shop-menu-boutique-bg.jpg'
+    : '/assets/shop-menus/shop-menu-emporium-bg.jpg';
+  const title = storeFilter === 'boutique'
+    ? 'Boardwalk Boutique'
+    : storeFilter === 'emporium'
+    ? 'Pier Souvenir Emporium'
+    : 'Boardwalk Pier Prize Shops';
+  const sections = cats.map(cat => {
+    const items = SHOP_ITEMS.filter(item => item.category === cat.id);
+    return `<section class="shop-section">
+      <h3>${cat.label}</h3>
+      <div class="shop-grid">${items.map(item => {
+        const isOwned = owned.has(item.id);
+        const canAfford = (save.credits ?? 0) >= item.price;
+        return `<div class="shop-card ${isOwned ? 'owned' : ''}">
+          <img class="shop-item-icon" src="${item.icon}" alt="${item.name}">
+          <strong>${item.name}</strong>
+          <p>${item.desc}</p>
+          <div class="shop-card-foot">
+            <span>${item.price} Bread</span>
+            <button type="button" class="${isOwned ? 'quiet-button' : 'bonus-button'}" data-buy-id="${item.id}" ${isOwned || !canAfford ? 'disabled' : ''}>${isOwned ? 'Owned' : canAfford ? 'Buy' : 'Need Bread'}</button>
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
+  openModal(
+    title,
+    `<div class="shop-modal-wrap" style="background-image:linear-gradient(rgba(14,18,26,.84),rgba(14,18,26,.92)),url('${bg}')">
+      <p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). Nothing here is required for slots or story.</p>
+      ${sections}
+    </div>`,
+    [
+      ...(storeFilter ? [{ label: 'Browse All 16 Pier Items', className: 'quiet-button', run: () => openPrizeShop(null) }] : []),
+      { label: 'Back to Pier', className: 'quiet-button', run: closeModal },
+    ],
+    'PIER PRIZE SHOP'
+  );
+  $('modal-body')?.querySelectorAll('[data-buy-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const res = purchaseShopItem(save, btn.dataset.buyId);
+      if (!res.ok) return;
+      if (!writeSave(() => persistSave(res.nextSave, save))) return;
+      Object.assign(save, res.nextSave);
+      updateWallet();
+      openPrizeShop(storeFilter);
+    });
+  });
+}
+
+// ── Game Mode Selector & Quick Mode Switching (FREE PLAY / BONUS / CASINO) ───
+const GAME_MODES = Object.freeze({
+  free: {
+    id: 'free',
+    title: 'FREE PLAY',
+    short: 'No credits at risk',
+    detail: 'Spins cost 0 Credits while still awarding Bread, Bonus charge, and Story progress. Uses the Easy Win match profile for frequent, relaxing matches.',
+    patch: { creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' },
+  },
+  bonus: {
+    id: 'bonus',
+    title: 'BONUS',
+    short: 'Faster bonus trails (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with the Super Bonus profile and Quick bonus trail so you reach bonus rounds faster.',
+    patch: { creditRisk: 'virtual', matchProfile: 'super', bonusIntensity: 'quick' },
+  },
+  casino: {
+    id: 'casino',
+    title: 'CASINO',
+    short: 'Classic swings (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with Casino Real Feel odds for wider payout swings. Free virtual credits are always available if you run low.',
+    patch: { creditRisk: 'virtual', matchProfile: 'real', bonusIntensity: 'standard' },
+  },
+});
+
+function getActiveGameModeId() {
+  if (save.settings?.creditRisk === 'free') return 'free';
+  if (save.settings?.bonusIntensity === 'quick' || save.settings?.matchProfile === 'super') return 'bonus';
+  return 'casino';
+}
+
+function syncMainMenuMode() {
+  const activeId = getActiveGameModeId();
+  const label = $('mm-mode-active');
+  if (label) label.textContent = `Active: ${GAME_MODES[activeId].title}`;
+  document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+    const isAct = btn.dataset.mode === activeId;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-pressed', String(isAct));
+  });
+}
+
+function openModeSelectorModal(preselect = null) {
+  const currentId = getActiveGameModeId();
+  let chosenId = GAME_MODES[preselect] ? preselect : currentId;
+
+  const renderModeModal = () => {
+    const chosen = GAME_MODES[chosenId];
+    const isSame = chosenId === currentId;
+    const body = `
+      <div class="mm-mode-pills" role="radiogroup" aria-label="Choose game mode">
+        ${Object.values(GAME_MODES).map(m => `
+          <button type="button" class="quiet-button mm-mode-btn ${m.id === chosenId ? 'active' : ''}" data-pick-mode="${m.id}">
+            ${m.title}${m.id === currentId ? ' ★' : ''}
+            <small>${m.short}</small>
+          </button>`).join('')}
+      </div>
+      <div class="journal-entry" style="margin-top:.75rem">
+        <span>🎰</span>
+        <div>
+          <strong>${chosen.title} Mode${isSame ? ' (Currently Active)' : ''}</strong>
+          <p>${chosen.detail}</p>
+          <p style="margin-top:.35rem;opacity:.85">Switching modes applies to future spins and keeps all your Bread, Tickets, Story progress, and saves intact.</p>
+        </div>
+      </div>
+    `;
+    openModal(
+      'Choose Game Mode',
+      body,
+      [
+        ...(isSame ? [] : [{
+          label: `Confirm Switch to ${chosen.title}`,
+          className: 'spin-button',
+          run: () => {
+            const next = { ...save, settings: { ...save.settings, ...chosen.patch } };
+            if (!writeSave(() => persistSave(next, save))) return;
+            Object.assign(save, next);
+            closeModal();
+            syncMainMenuMode();
+            cabinetUI.renderModeAndStake(save, bet);
+            updateWallet();
+          },
+        }]),
+        { label: isSame ? 'Keep Current Mode' : 'Cancel', className: 'quiet-button', run: closeModal },
+      ],
+      'GAME MODE'
+    );
+    $('modal-content')?.querySelectorAll('[data-pick-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chosenId = btn.dataset.pickMode;
+        renderModeModal();
+      });
+    });
+  };
+  renderModeModal();
+}
+
+function openCurrencyHudInfo() {
+  openModal(
+    'Your Balances & Progress',
+    `<div class="journal-entry"><span>🪙</span><div><strong>Bread (Credits): ${save.credits ?? 0}</strong><p>Bread and Credits are the same single virtual balance. Use them for slot spins (9 on 3×3, 15 on 3×5, 25 on 5×5), Roulette, and optional Pier Shop keepsakes. Zero real money—never purchasable.</p></div></div>
+     <div class="journal-entry"><span>🎟</span><div><strong>Spin Tickets: ${save.tickets ?? 0}</strong><p>Earned from word puzzles, Funk Brawls, and bonus rounds. Spend 1 Ticket for a boosted Super Spin.</p></div></div>
+     <div class="journal-entry"><span>⭐</span><div><strong>Story Progress: ${save.storyPoints ?? 0}</strong><p>Ordinary slot spins (including misses) advance your 6-chapter mystery automatically—no lucky wins or credits required.</p></div></div>`,
+    [{ label: 'Got It', className: 'spin-button', run: closeModal }],
+    'CURRENCY & PROGRESS'
+  );
+}
+
+$('round-label')?.addEventListener('click', () => openModeSelectorModal());
+$('wallet-hud')?.addEventListener('click', openCurrencyHudInfo);
+document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => openModeSelectorModal(btn.dataset.mode));
+});
+syncMainMenuMode();

@@ -24,8 +24,9 @@ If sources conflict, follow the higher authority and correct the stale source. D
 - Before editing, fetch and inspect remote branches, current checkout, `git status`, recent commits, and open PRs. Never reset, force-push, clean, discard, or overwrite someone else's uncommitted work.
 - Identify the actual GitHub account, branch, machine, and worktree being used. Keep human decisions distinct from AI proposals and work.
 - Run `npm run check && npm run simulate` once when work is complete. Do not trigger GitHub Actions or CI. No unapproved deployments, repository transfers, permission changes, or secrets in Git.
-- Open product items to keep visible (do not silently delete code):
-  - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** vs. `docs/MASTER_PLAN.md` §19 combat exclusion — pending owner decision.
+- Approved optional side features (do not silently delete code; keep slots-first priority):
+  - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** — **OWNER-APPROVED 2026-12-23** as an optional side game (reconciled in `docs/MASTER_PLAN.md` §19).
+  - **Pier & Prize Shops** — **OWNER-APPROVED 2026-12-23** as bounded virtual-credit-only shops (cosmetics, cabin decorations, collectibles; no extra currency).
   - **`Word Dice`** (listed in `docs/MASTER_PLAN.md` §19) — planned, not yet implemented.
 - Collaborator onboarding prompts for OpenCode, Copilot 365, and ChatGPT live in `docs/FLIPKLICK_START.md`.
 
