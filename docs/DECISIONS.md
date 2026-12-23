@@ -130,3 +130,4 @@ The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a10
 - **Free Play wins** are sized by the layout's price (9, 15 or 25), so big layouts pay fairly. Bonus mode keeps its near-constant bonuses.
 - **Bets are fixed by layout.** The BET + and - buttons are gone.
 - **Settings save as they change.** Loading a save file asks first and keeps the current game under Last Adventure.
+- **Machines open on purpose only:** Enter, the Play button, or a tap on the machine. Walking onto its mat no longer opens it. Doors still work by walking through.

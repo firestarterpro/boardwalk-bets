@@ -182,7 +182,6 @@ let walkingFrames;
 let legacyNpcFrames;
 let stagedWalking = false;
 let lastDoorTransitionAt = 0;
-let lastCabinetExitAt = 0;
 let lastRenderTs = 0;
 let activeSceneNpcs = [];
 
@@ -916,8 +915,8 @@ function sceneGuidance() {
       : 'Walk up to the counter to shop, or head south to leave.';
   }
   if (touch) return 'Tap where you want to walk. Tap a machine to play.';
-  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, the roulette and poker tables, or Cargo Shuffle.';
-  return 'Walk into or click any slot machine, card table, or character!';
+  if (world.scene === 'lounge') return 'Walk up to a machine or table and press Enter, or click it to play.';
+  return 'Walk up to a machine, table or person and press Enter, or click them.';
 }
 
 function getInteractable() {
@@ -1046,18 +1045,6 @@ function move(dx, dy, speedMult = 1) {
       playSound('uiClick', save.settings);
       travel({ scene: exit.to, x: exit.tx, y: exit.ty, facing: world.facing });
       return;
-    }
-  }
-
-  // Bump-to-enter slot cabinet when walking onto its front mat while facing it. Not while walking
-  // to a tapped spot: she tapped the floor beyond it, not the machine.
-  if (!tapWalkTarget && now - lastCabinetExitAt > 700) {
-    const bay = nearestMachine(
-      m => Math.hypot(world.x - m.approachX, world.y - m.approachY) < 0.72 && world.facing === m.requiredFacing
-    );
-    if (bay) {
-      playSound('uiClick', save.settings);
-      openCabinet(bay.id, bay);
     }
   }
 }
@@ -1376,7 +1363,6 @@ function returnToWorld() {
     persistSave(next, save);
     Object.assign(save, next);
   })) return;
-  lastCabinetExitAt = performance.now();
   Object.assign(world, save.location);
   refreshWorldHeading();
   updateWallet();
