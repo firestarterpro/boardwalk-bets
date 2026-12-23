@@ -3096,3 +3096,26 @@ body.reduce-motion .reel-cell.win-cell { animation: none; transform: none; }
   .mm-mode-pills { grid-template-columns: 1fr; }
   .grid-pill, .mode-quick-btn, .spin-button { min-height: 44px; }
 }
+
+/* ── Live Docked In-World Velvet Vault Roulette Bar ── */
+.vault-roulette-hud {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 40;
+  padding: .65rem .85rem; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(42, 16, 28, .94), rgba(16, 12, 18, .97));
+  border: 2px solid #d4a94f; box-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  display: grid; gap: .5rem;
+}
+.vr-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.vr-dealer { display: flex; align-items: center; gap: .5rem; font-size: .88rem; color: #ffe8a3; }
+.vr-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.vr-bets { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.vr-straight {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .25rem .45rem; border-radius: 8px;
+  background: rgba(10, 14, 20, .82); border: 1px solid rgba(212, 169, 79, .45);
+  color: #ffe8a3; font-size: .82rem; font-weight: 700;
+}
+.vr-straight input { width: 3.1rem; padding: .18rem .3rem; border-radius: 6px; }
+.vr-actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.vr-chips { display: flex; gap: .25rem; }
+.vr-spin { min-height: 40px; padding: .45rem .95rem; font-weight: 900; }

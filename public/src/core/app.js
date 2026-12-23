@@ -345,6 +345,7 @@ function renderWorld(timestamp = 0) {
   drawDoorIndicators(rect);
   drawCabinetMats(rect, target, timestamp);
   drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
+  drawVelvetVaultRoulette(rect, timestamp, target);
   drawStandingThings(rect, target);
   drawWorldSigns(rect);
   drawCabinetPlates(rect, target);
@@ -585,6 +586,17 @@ function drawStandingThings(rect, target) {
   for (const npc of sceneNpcs()) {
     const step = npc.isMoving ? (npc.walkStep ?? 0) : 0;
     things.push({ y: npc.y, draw: () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step) });
+  }
+  if (world.scene === 'vip') {
+    for (const actor of getVaultRouletteActors()) {
+      things.push({
+        y: actor.y,
+        draw: () => {
+          drawSpriteAt(rect, actor.x, actor.y, actor.facing, actor.avatarIndex, actor.walkSheet, false, 0);
+          drawVaultActorBubble(rect, actor);
+        },
+      });
+    }
   }
   things.push({ y: avatar.y + 0.01, draw: () => drawPlayer(rect) });
   things.sort((a, b) => a.y - b.y);
@@ -2383,7 +2395,11 @@ function openPitTableModal(table) {
     openPrizeShop('boutique');
     return;
   }
-  if (table.game === 'roulette' || table.game === 'vip') {
+  if (table.game === 'vip') {
+    openVaultRouletteHud();
+    return;
+  }
+  if (table.game === 'roulette') {
     openProRouletteModal(table);
     return;
   }
@@ -2850,3 +2866,341 @@ document.querySelectorAll('.mm-mode-btn').forEach(btn => {
   btn.addEventListener('click', () => openModeSelectorModal(btn.dataset.mode));
 });
 syncMainMenuMode();
+
+// ── Live In-World Velvet Vault Roulette Table, Dealer & Patrons ──────────────
+const vaultFeltImg = new Image();
+vaultFeltImg.src = '/assets/world/roulette-felt-speakeasy.jpg';
+const vaultWheelImg = new Image();
+vaultWheelImg.src = '/assets/world/roulette-wheel-pro.png';
+
+const VAULT_DEALER_LINES = ['Place your bets!', 'Step right up, darling!', 'Free House Chips welcome!'];
+const VAULT_PATRON_LINES = [
+  ['Black feels hot!', 'Come on 17!', 'High roller mood!'],
+  ['Red all the way!', 'Lucky spin, baby!', 'Oh, I like this table!'],
+  ['1st 12, let’s roll!', 'Don’t blink now!', 'Speakeasy magic!'],
+];
+const PATRON_CHIP_COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'];
+
+const vaultRoulette = {
+  open: false,
+  spinning: false,
+  spinStart: 0,
+  spinDuration: 2200,
+  wheelAngle: 0,
+  startAngle: 0,
+  targetAngle: 0,
+  ballAngle: 0,
+  lastResult: null,
+  lastWinnerLine: 'Place your bets!',
+  betType: 'red',
+  straightNum: 7,
+  chipAmount: 0,
+  patronBets: [
+    { spotX: 0.42, spotY: 0.34, color: '#e74c3c', quote: 'Black feels hot!', until: 0 },
+    { spotX: 0.62, spotY: 0.62, color: '#f1c40f', quote: 'Red all the way!', until: 0 },
+    { spotX: 0.78, spotY: 0.44, color: '#2ecc71', quote: '1st 12, let’s roll!', until: 0 },
+  ],
+  pendingFinish: null,
+};
+
+function getVaultRouletteActors() {
+  return [
+    { id: 'dealer-rita', name: 'Roulette Rita', role: 'Croupier', x: 9.0, y: 4.55, facing: 'down', avatarIndex: 0, walkSheet: 'roulette-rita', isDealer: true },
+    { id: 'patron-duke', name: 'Dice Duke', x: 6.72, y: 5.75, facing: 'right', avatarIndex: 1, walkSheet: 'dice-duke', idx: 0 },
+    { id: 'patron-vanessa', name: 'Velvet Vanessa', x: 11.28, y: 5.75, facing: 'left', avatarIndex: 2, walkSheet: 'velvet-vanessa', idx: 1 },
+    { id: 'patron-larry', name: 'Lucky Larry', x: 8.25, y: 7.55, facing: 'up', avatarIndex: 3, walkSheet: 'lucky-larry', idx: 2 },
+  ];
+}
+
+function drawVaultActorBubble(rect, actor) {
+  const now = performance.now();
+  let text = '';
+  if (actor.isDealer) {
+    text = vaultRoulette.spinning ? 'No more bets!' : vaultRoulette.lastWinnerLine;
+  } else {
+    const p = vaultRoulette.patronBets[actor.idx];
+    if (p && now < p.until) text = p.quote;
+  }
+  if (!text) return;
+  const px = rect.x + actor.x * rect.unit;
+  const py = rect.y + (actor.y - 1.25) * rect.unit;
+  context.save();
+  context.font = `700 ${Math.max(10, Math.min(12, Math.round(rect.unit * 0.16)))}px "DM Sans", sans-serif`;
+  const w = context.measureText(text).width + 14;
+  const h = 20;
+  context.fillStyle = actor.isDealer ? 'rgba(38, 14, 24, 0.92)' : 'rgba(18, 22, 30, 0.88)';
+  context.strokeStyle = actor.isDealer ? '#f7dc6f' : 'rgba(212, 169, 79, 0.55)';
+  context.lineWidth = 1.25;
+  context.beginPath();
+  context.roundRect(px - w / 2, py - h / 2, w, h, 8);
+  context.fill();
+  context.stroke();
+  context.fillStyle = actor.isDealer ? '#ffe8a3' : '#f4eee2';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, px, py + 0.5);
+  context.restore();
+}
+
+function randomizePatronBets(isWin = null) {
+  const now = performance.now();
+  vaultRoulette.patronBets.forEach((p, idx) => {
+    p.spotX = 0.42 + Math.random() * 0.45;
+    p.spotY = 0.25 + Math.random() * 0.52;
+    p.color = PATRON_CHIP_COLORS[Math.floor(Math.random() * PATRON_CHIP_COLORS.length)];
+    if (isWin === true) {
+      p.quote = ['Nice hit!', 'Boom! Drinks on you!', 'What a spin!'][idx % 3];
+    } else if (isWin === false) {
+      p.quote = ['Close one!', 'Next spin is ours!', 'Ooh, tough bounce!'][idx % 3];
+    } else {
+      const pool = VAULT_PATRON_LINES[idx];
+      p.quote = pool[Math.floor(Math.random() * pool.length)];
+    }
+    p.until = now + (isWin === null ? 2400 : 2800);
+  });
+}
+
+function drawVelvetVaultRoulette(rect, timestamp, target) {
+  if (world.scene !== 'vip') {
+    if (vaultRoulette.open) closeVaultRouletteHud();
+    return;
+  }
+
+  // Advance live spin physics right in the world loop
+  if (vaultRoulette.spinning) {
+    const duration = save.settings.reducedMotion ? 120 : vaultRoulette.spinDuration;
+    const t = Math.min(1, (timestamp - vaultRoulette.spinStart) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    vaultRoulette.wheelAngle = vaultRoulette.startAngle + (vaultRoulette.targetAngle - vaultRoulette.startAngle) * ease;
+    vaultRoulette.ballAngle = -ease * Math.PI * 10;
+    if (t >= 1) {
+      vaultRoulette.spinning = false;
+      const done = vaultRoulette.pendingFinish;
+      vaultRoulette.pendingFinish = null;
+      done?.();
+    }
+  }
+
+  const tx = rect.x + 7.25 * rect.unit;
+  const ty = rect.y + 4.7 * rect.unit;
+  const tw = 3.5 * rect.unit;
+  const th = 2.35 * rect.unit;
+  const isTarget = target?.kind === 'pit-table' && target.game === 'vip';
+
+  context.save();
+  // Ground shadow under the speakeasy table
+  context.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  context.beginPath();
+  context.roundRect(tx - 6, ty + 6, tw + 12, th + 10, 18);
+  context.fill();
+
+  // Table felt surface (uses Gemini production speakeasy felt!)
+  context.save();
+  context.beginPath();
+  context.roundRect(tx, ty, tw, th, 14);
+  context.clip();
+  if (vaultFeltImg.complete && vaultFeltImg.naturalWidth) {
+    context.drawImage(vaultFeltImg, tx, ty, tw, th);
+  } else {
+    context.fillStyle = '#5a162b';
+    context.fillRect(tx, ty, tw, th);
+  }
+  context.restore();
+
+  // Brushed brass double rim + interact highlight
+  context.strokeStyle = isTarget || vaultRoulette.open ? '#ffe082' : '#d4a94f';
+  context.lineWidth = isTarget || vaultRoulette.open ? 3.5 : 2.5;
+  context.shadowColor = isTarget || vaultRoulette.open ? '#ffe082' : 'transparent';
+  context.shadowBlur = isTarget || vaultRoulette.open ? 14 : 0;
+  context.beginPath();
+  context.roundRect(tx, ty, tw, th, 14);
+  context.stroke();
+  context.shadowBlur = 0;
+
+  // Mini felt betting grid painted on the right half of the live table
+  const gx = tx + tw * 0.41;
+  const gy = ty + th * 0.22;
+  const gw = tw * 0.52;
+  const gh = th * 0.56;
+  const gridCols = 4;
+  const gridRows = 3;
+  const cw = gw / gridCols;
+  const ch = gh / gridRows;
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      context.fillStyle = (r + c) % 2 === 0 ? 'rgba(155, 28, 28, 0.72)' : 'rgba(18, 20, 26, 0.72)';
+      context.fillRect(gx + c * cw, gy + r * ch, cw - 1, ch - 1);
+      context.strokeStyle = 'rgba(247, 220, 111, 0.45)';
+      context.lineWidth = 0.8;
+      context.strokeRect(gx + c * cw, gy + r * ch, cw - 1, ch - 1);
+    }
+  }
+
+  // Ambient patron chips sitting on the live felt
+  for (const p of vaultRoulette.patronBets) {
+    const cx = tx + tw * p.spotX;
+    const cy = ty + th * p.spotY;
+    context.fillStyle = p.color;
+    context.beginPath();
+    context.arc(cx, cy, Math.max(4, rect.unit * 0.085), 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = '#fff6dc';
+    context.lineWidth = 1.2;
+    context.stroke();
+  }
+
+  // Spinning top-down Roulette Wheel (Gemini production asset!)
+  const wx = tx + tw * 0.22;
+  const wy = ty + th * 0.5;
+  const wr = Math.min(tw * 0.19, th * 0.42);
+  context.save();
+  context.translate(wx, wy);
+  context.rotate(vaultRoulette.wheelAngle);
+  if (vaultWheelImg.complete && vaultWheelImg.naturalWidth) {
+    context.drawImage(vaultWheelImg, -wr, -wr, wr * 2, wr * 2);
+  } else {
+    context.fillStyle = '#3a1a12';
+    context.beginPath();
+    context.arc(0, 0, wr, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+
+  // Animated ivory ball orbiting counter-clockwise inside the rim
+  const ballR = wr * (vaultRoulette.spinning ? 0.78 : 0.62);
+  const bx = wx + Math.cos(vaultRoulette.ballAngle) * ballR;
+  const by = wy + Math.sin(vaultRoulette.ballAngle) * ballR;
+  context.fillStyle = '#fffef2';
+  context.beginPath();
+  context.arc(bx, by, Math.max(2.6, rect.unit * 0.055), 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = '#241a08';
+  context.lineWidth = 0.8;
+  context.stroke();
+
+  // Gold pointer triangle at top of wheel
+  context.fillStyle = '#f7dc6f';
+  context.beginPath();
+  context.moveTo(wx, wy - wr + 3);
+  context.lineTo(wx - 4, wy - wr - 5);
+  context.lineTo(wx + 4, wy - wr - 5);
+  context.closePath();
+  context.fill();
+
+  context.restore();
+}
+
+function evalVaultBet(n, betType, straightNum) {
+  const isRed = ROULETTE_RED.has(n);
+  const isBlack = n > 0 && !isRed;
+  if (betType === 'red') return { hit: isRed, mult: 2 };
+  if (betType === 'black') return { hit: isBlack, mult: 2 };
+  if (betType === 'even') return { hit: n > 0 && n % 2 === 0, mult: 2 };
+  if (betType === 'odd') return { hit: n > 0 && n % 2 === 1, mult: 2 };
+  if (betType === 'low') return { hit: n >= 1 && n <= 18, mult: 2 };
+  if (betType === 'high') return { hit: n >= 19 && n <= 36, mult: 2 };
+  if (betType === 'd1') return { hit: n >= 1 && n <= 12, mult: 3 };
+  if (betType === 'd2') return { hit: n >= 13 && n <= 24, mult: 3 };
+  if (betType === 'd3') return { hit: n >= 25 && n <= 36, mult: 3 };
+  if (betType === 'straight') return { hit: n === straightNum, mult: 12 };
+  return { hit: false, mult: 0 };
+}
+
+function closeVaultRouletteHud() {
+  vaultRoulette.open = false;
+  document.getElementById('vault-roulette-hud')?.classList.add('hidden');
+}
+
+function openVaultRouletteHud() {
+  vaultRoulette.open = true;
+  let hud = document.getElementById('vault-roulette-hud');
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.id = 'vault-roulette-hud';
+    hud.className = 'vault-roulette-hud';
+    hud.setAttribute('role', 'region');
+    hud.setAttribute('aria-label', 'Velvet Vault Live Roulette Controls');
+    document.getElementById('world-screen')?.append(hud);
+  }
+
+  const renderHist = () => rouletteHistory.slice(0, 8).map(n => {
+    const cls = n === 0 ? 'green' : ROULETTE_RED.has(n) ? 'red' : 'black';
+    return `<span class="roulette-pill ${cls}">${n}</span>`;
+  }).join('') || '<span class="roulette-pill muted">First spin!</span>';
+
+  const renderHud = () => {
+    hud.innerHTML = `
+      <div class="vr-top">
+        <div class="vr-dealer"><strong>🎰 Velvet Vault Roulette</strong> <span id="vr-status">${vaultRoulette.lastWinnerLine}</span></div>
+        <div class="roulette-marquee">${renderHist()}</div>
+        <button type="button" class="quiet-button" id="vr-close">Done (Esc)</button>
+      </div>
+      <div class="vr-row">
+        <div class="vr-bets">
+          ${[['red','RED 2×'],['black','BLACK 2×'],['even','EVEN 2×'],['odd','ODD 2×'],['low','1–18 2×'],['high','19–36 2×'],['d1','1st 12 3×'],['d2','2nd 12 3×'],['d3','3rd 12 3×']].map(([id,lbl]) =>
+            `<button type="button" class="felt-btn ${id==='red'||id==='black'?id:''} ${vaultRoulette.betType===id?'selected':''}" data-vbet="${id}">${lbl}</button>`
+          ).join('')}
+          <label class="vr-straight"><span>#</span><input type="number" id="vr-num" min="0" max="36" value="${vaultRoulette.straightNum}"></label>
+        </div>
+        <div class="vr-actions">
+          <div class="vr-chips">
+            ${[[0,'Free'],[25,'25'],[50,'50'],[100,'100']].map(([amt,lbl]) =>
+              `<button type="button" class="chip-btn ${vaultRoulette.chipAmount===amt?'selected':''}" data-vchip="${amt}">${lbl}</button>`
+            ).join('')}
+          </div>
+          <button type="button" class="spin-button vr-spin" id="vr-spin" ${vaultRoulette.spinning ? 'disabled' : ''}>${vaultRoulette.spinning ? 'SPINNING…' : '🎡 SPIN TABLE'}</button>
+        </div>
+      </div>
+    `;
+    hud.querySelector('#vr-close')?.addEventListener('click', closeVaultRouletteHud);
+    hud.querySelectorAll('[data-vbet]').forEach(btn => btn.addEventListener('click', () => {
+      vaultRoulette.betType = btn.dataset.vbet;
+      renderHud();
+    }));
+    hud.querySelector('#vr-num')?.addEventListener('input', e => {
+      vaultRoulette.straightNum = Math.max(0, Math.min(36, Number(e.target.value) || 0));
+      vaultRoulette.betType = 'straight';
+    });
+    hud.querySelectorAll('[data-vchip]').forEach(btn => btn.addEventListener('click', () => {
+      vaultRoulette.chipAmount = Number(btn.dataset.vchip) || 0;
+      renderHud();
+    }));
+    hud.querySelector('#vr-spin')?.addEventListener('click', () => {
+      if (vaultRoulette.spinning) return;
+      const wager = vaultRoulette.chipAmount > 0 && (save.credits ?? 0) >= vaultRoulette.chipAmount ? vaultRoulette.chipAmount : 0;
+      const landed = Math.floor(Math.random() * 37);
+      const { hit, mult } = evalVaultBet(landed, vaultRoulette.betType, vaultRoulette.straightNum);
+      const payout = hit ? (wager > 0 ? wager * mult : 95) : (wager === 0 ? 15 : 0);
+      const ticket = hit && (landed >= 28 || vaultRoulette.betType === 'straight') ? 1 : 0;
+
+      const next = structuredClone(save);
+      next.credits = Math.max(0, (next.credits ?? 0) - wager + payout);
+      next.tickets = (next.tickets ?? 0) + ticket;
+      if (!writeSave(() => persistSave(next, save))) return;
+      Object.assign(save, next);
+
+      vaultRoulette.spinning = true;
+      vaultRoulette.spinStart = performance.now();
+      vaultRoulette.startAngle = vaultRoulette.wheelAngle;
+      vaultRoulette.targetAngle = vaultRoulette.wheelAngle + Math.PI * 8 + (landed / 37) * Math.PI * 2;
+      randomizePatronBets(null);
+      playSound('uiClick', save.settings);
+      renderHud();
+
+      vaultRoulette.pendingFinish = () => {
+        rouletteHistory.unshift(landed);
+        const colorName = landed === 0 ? 'GREEN 0' : ROULETTE_RED.has(landed) ? `RED ${landed}` : `BLACK ${landed}`;
+        vaultRoulette.lastResult = landed;
+        vaultRoulette.lastWinnerLine = hit
+          ? `${colorName} — WIN +${payout} Bread${ticket ? ' & +1 🎟' : ''}!`
+          : `${colorName}${payout ? ` (+${payout} House Bread)` : ' — Try again!'}`;
+        randomizePatronBets(hit);
+        playSound(hit ? 'brawlKo' : 'uiClick', save.settings);
+        updateWallet();
+        renderHud();
+      };
+    });
+  };
+  hud.classList.remove('hidden');
+  renderHud();
+}
