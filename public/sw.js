@@ -1,5 +1,5 @@
 // Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
-const CACHE = 'boardwalk-bets-shell-v49';
+const CACHE = 'boardwalk-bets-shell-v50';
 const SHELL = [
   './',
   './styles.css',
@@ -26,6 +26,11 @@ const SHELL = [
   './src/world/world-maps.js',
   './src/world/pier-shop.js',
   './src/world/christmas.js',
+  './src/world/card-games.js',
+  './src/world/card-tables.js',
+  './src/world/ship-bar.js',
+  './src/world/vault-roulette.js',
+  './src/core/focus-nav.js',
   './assets/slots.json',
   './assets/fonts/dm-sans-latin-400-normal.woff2',
   './assets/fonts/dm-sans-latin-500-normal.woff2',
@@ -37,6 +42,29 @@ const SHELL = [
 ];
 // Art that code or CSS names directly instead of through slots.json.
 const EXTRA_ART = [
+  '/assets/world/roulette-wheel-pro.png',
+  '/assets/world/roulette-felt-speakeasy.jpg',
+  '/assets/world/roulette-felt-emerald.jpg',
+  '/assets/shop-menus/shop-menu-boutique-bg.jpg',
+  '/assets/shop-menus/shop-menu-emporium-bg.jpg',
+  '/assets/story/cabinet-power-beam.png',
+  '/assets/world/brawl-results-bg.jpg',
+  '/assets/world/shop-items/sunglasses-sunset-gold.png',
+  '/assets/world/shop-items/scarf-nautical-silk.png',
+  '/assets/world/shop-items/pin-chrome-star.png',
+  '/assets/world/shop-items/fedora-velvet-speakeasy.png',
+  '/assets/world/shop-items/lamp-anchor-neon.png',
+  '/assets/world/shop-items/clock-vinyl-45.png',
+  '/assets/world/shop-items/planter-coastal-flowers.png',
+  '/assets/world/shop-items/lamp-brass-art-deco.png',
+  '/assets/world/shop-items/compass-maritime-brass.png',
+  '/assets/world/shop-items/snowglobe-lighthouse.png',
+  '/assets/world/shop-items/ship-in-bottle.png',
+  '/assets/world/shop-items/token-boardwalk-brass.png',
+  '/assets/world/shop-items/trophy-disco-microphone.png',
+  '/assets/world/shop-items/pass-vip-velvet-rope.png',
+  '/assets/world/shop-items/patch-captains-wheel.png',
+  '/assets/world/shop-items/jukebox-mini-music-box.png',
   '/assets/reference/eb0a74d1-a18a-45a6-a1a4-849278e7ceda.jpg',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
@@ -89,13 +117,16 @@ async function collectArt() {
       }
     }
   }));
+  // The old copy goes only once everything here is saved
+  if (missing === 0) {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('boardwalk-bets-shell-') && key !== CACHE) await caches.delete(key);
+    }
+  }
   return { total, missing };
 }
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const key of await caches.keys()) {
-    if (key.startsWith('boardwalk-bets-shell-') && key !== CACHE) await caches.delete(key);
-  }
   await self.clients.claim();
   void fillArt().catch(() => {});
 })()));
@@ -115,29 +146,51 @@ const isShellRequest = (request, url) =>
   || url.pathname.endsWith('.json')
   || url.pathname.endsWith('.webmanifest');
 
+// Wi-Fi that never answers must not leave her on a blank screen when the game is already saved.
+const NETWORK_WAIT = 3500;
+const fromSaved = new Set(); // pages opened from the saved copy get their scripts from it too, never a mix
+
+async function freshShell(request, cache, key, wait) {
+  const stop = new AbortController();
+  const timer = wait ? setTimeout(() => stop.abort(), wait) : 0;
+  try {
+    const fresh = await fetch(request, { cache: 'no-cache', signal: stop.signal });
+    clearTimeout(timer);
+    if (!storable(fresh)) return null;
+    if (key) await cache.put(key, fresh.clone()).catch(() => {}); // a full tablet still gets the new page
+    return fresh;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || NETWORK_ONLY.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const key = event.request.mode === 'navigate' ? abs('./') : event.request;
+    const page = event.request.mode === 'navigate';
+    const key = page ? abs('./') : event.request;
     if (isShellRequest(event.request, url)) {
-      try {
-        const fresh = await fetch(event.request, { cache: 'no-cache' });
-        if (storable(fresh)) {
-          await cache.put(key, fresh.clone());
-          return fresh;
-        }
-      } catch {
-        // Offline or slow network: fall back to cached shell below.
-      }
-      const hit = await cache.match(key);
-      if (hit) return hit;
-      return fetch(event.request);
+      const saved = await cache.match(key);
+      if (!page && saved && fromSaved.has(event.clientId)) return saved;
+      // Only the game's own address may replace the saved page, not a picture opened in a tab
+      const fresh = await freshShell(event.request, cache, page && url.pathname !== '/' ? null : key, saved ? NETWORK_WAIT : 0);
+      if (page && !fresh) fromSaved.add(event.resultingClientId);
+      return fresh ?? saved ?? fetch(event.request);
     }
     const hit = await cache.match(key);
     if (hit) return hit;
-    const fresh = await fetch(event.request);
+    let fresh;
+    try {
+      fresh = await fetch(event.request);
+    } catch (error) {
+      const older = await caches.match(event.request); // the last version's art, until this one is all saved
+      if (older) return older;
+      throw error;
+    }
     if (storable(fresh)) event.waitUntil(cache.put(key, fresh.clone()));
     return fresh;
   })());

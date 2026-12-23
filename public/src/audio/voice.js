@@ -4,9 +4,9 @@ import { setVoiceDucking } from './music.js';
 const roles = {
   'slick-velvet':'a','captain-thunder':'a','foxy-circuit':'b','dj-smooth-t':'c','lady-starlight':'b',
   'sister-sparkle':'b','disco-darlene':'b','sassy-mae':'b','misty-shades':'b','roulette-rita':'b',
-  'velvet-vanessa':'b','big-al':'a','bongo-benny':'c','professor-groove':'a','jive-time-jimmy':'c',
-  'kung-fu-carl':'a','slick-rickshaw':'c','lucky-larry':'c','dice-rolling-duke':'a',
-  'coin-cup-charlie':'c','sailor-sam':'a','contender':'a','tourist':'c','businessman':'a','soccer-mom':'b','nurse':'b'
+  'velvet-vanessa':'b','big-al':'a','bongo-benny':'c','professor-groove':'a','jive-jimmy':'c',
+  'kung-fu-carl':'a','slick-rickshaw':'c','lucky-larry':'c','dice-duke':'a',
+  'coin-charlie':'c','sailor-sam':'a','contender':'a','tourist':'c','businessman':'a','soccer-mom':'b','nurse':'b'
 };
 const shared = {
   hello: { a:['base_a_hey','base_a_good_to_see'], b:['base_b_hello','base_b_happenin'], c:['base_c_right_on','base_c_solid'] },

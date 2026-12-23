@@ -145,11 +145,29 @@ export const SHIP_NPCS = [
     bio: 'Serves sparkling mocktails from the Seafarer Bar to players across the floor.',
     line: 'Keep on truckin’, baby! Free Play never costs a dime of your bread.',
     route: [
-      { scene: 'casino', x: 13.5, y: 3.55, pauseMs: 35000, task: 'Tending Seafarer Bar' },
-      { scene: 'casino', x: 8.6, y: 3.55, pauseMs: 20000, task: 'Checking Beacon' },
-      { scene: 'casino', x: 8.6, y: 9.4, pauseMs: 22000, task: 'Serving Floor Guests' },
-      { scene: 'casino', x: 13.5, y: 9.4, pauseMs: 18000, task: 'Returning to Bar' },
+      { scene: 'casino', x: 14.5, y: 2.45, pauseMs: 60000, task: 'Tending Seafarer Bar' },
     ],
+    counterY: 2.1, // he stands behind the painted bar
+  },
+  {
+    id: 'top-shelf-teddy',
+    name: 'Top-Shelf Teddy',
+    role: 'Velvet Vault Bartender',
+    npcRole: 'host',
+    avatarIndex: 1,
+    walkSheet: 'hero-businessman',
+    portraitSrc: '/assets/characters/portraits/portrait-businessperson.png',
+    brawlCutoutSrc: '/assets/characters/brawl/brawl-hero-businessman.png',
+    hp: 36,
+    style: 'Shaker Shuffle',
+    signatureMove: 'Last-Call Lariat',
+    reward: 45,
+    bio: 'Pours the good stuff behind the Velvet Vault bar and hears every rumor on the ship.',
+    line: 'What happens in the Vault stays in the Vault, friend. What can I pour you?',
+    route: [
+      { scene: 'vip', x: 8.93, y: 2.45, pauseMs: 60000, task: 'Tending the Vault Bar' },
+    ],
+    counterY: 2.08,
   },
   {
     id: 'disco-darlene',
@@ -237,8 +255,8 @@ export const SHIP_NPCS = [
     style: '70s Dojo Karate',
     signatureMove: 'Flying Tiger Chop',
     reward: 70,
-    bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him or earn a Tier 3+ Slot Pass to get inside!',
-    line: 'Hold it, cat! Beat me in a friendly spar or flash a Tier 3+ VIP Pass to enter The Velvet Vault!',
+    bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him, or win a Tier 3 bonus on any machine, to get inside!',
+    line: 'Hold it, cat! Beat me in a friendly spar or win a Tier 3 bonus on any machine to enter The Velvet Vault!',
     route: [
       { scene: 'corridor', x: 2.35, y: 5.8, pauseMs: 60000, task: 'Guarding Velvet Vault Door' },
     ],
@@ -480,8 +498,8 @@ function evalNpcAt(npc, idx, clockMs, scene, playerPos) {
       y = seg.cur.y + (seg.next.y - seg.cur.y) * p;
       const dx = seg.next.x - seg.cur.x;
       const dy = seg.next.y - seg.cur.y;
-      facing = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'down' : 'up');
-      isMoving = p < 1;
+      if (Math.hypot(dx, dy) > 0.05) facing = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'down' : 'up');
+      isMoving = p < 1 && Math.hypot(dx, dy) > 0.05; // someone with one stop just stands there
     } else {
       curScene = seg.next.scene;
       x = seg.next.x;

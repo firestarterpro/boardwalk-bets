@@ -119,6 +119,15 @@ export function validateSave(candidate) {
     major: isCount(migrated.progressives?.major) ? migrated.progressives.major : DEFAULT_PROGRESSIVES.major,
     grand: isCount(migrated.progressives?.grand) ? migrated.progressives.grand : DEFAULT_PROGRESSIVES.grand,
   };
+  // A damaged or hand-edited file must not stop the game from opening
+  for (const group of [migrated.bonuses, migrated.cabinets]) {
+    for (const id of Object.keys(group)) if (!CABINET_IDS.includes(id)) delete group[id];
+  }
+  if (!['easy', 'super', 'real'].includes(migrated.settings.matchProfile)) migrated.settings.matchProfile = 'easy';
+  if (!['standard', 'quick'].includes(migrated.settings.bonusIntensity)) migrated.settings.bonusIntensity = 'standard';
+  if (!['free', 'virtual'].includes(migrated.settings.creditRisk)) migrated.settings.creditRisk = 'free';
+  migrated.credits = Math.min(migrated.credits, 999_999_999);
+  migrated.tickets = Math.min(migrated.tickets, 999_999_999);
   for (const id of CABINET_IDS) {
     migrated.bonuses[id] ??= emptyBonus();
     const bonus = migrated.bonuses[id];

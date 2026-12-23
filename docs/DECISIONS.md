@@ -118,3 +118,15 @@ The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a10
 - **Stage Backdrop (`05emptycharacterstage.jpg`):** Retained as an opaque `960×540` RGB JPEG stage layer inside `character_anchor` behind transparent `400×600` RGBA character PNGs (`Backwoods`, `Master`, `Cinderella`), avoiding unnecessary alpha re-synthesis.
 - **Data Separation:** Isolated Tennessee Talkin’ dialogue, stage tiers, Butterfly upgrade map, Golden Egg rewards, Mother Goose Storybook tales (Golden Goose playable + 4 data-defined planned slots), and bounded story role in `public/src/tennessee.js`.
 - **Save Compatibility:** Kept `SAVE_VERSION = 2` with optional `tennessee` fields (`stageLevel`, `visits`, `storySpins`, `storyComplete`, `pendingEgg`) and `pendingRound` extensions (`butterflyTransform`, `goldenEgg`) so existing v1/v2 saves remain 100% compatible.
+
+## 2026-12-23: Big Vault wheel, card tables, bars, touch stick and fight ending
+
+- **Velvet Vault roulette:** the table is gone. One large wheel stands in the room, is tapped to spin, and has a two-row bet bar under the picture. Number bets still pay 12x.
+- **Card tables:** blackjack in the Seafarer Casino and Velvet Vault, five-card draw against the house in the Promenade Casino. Bets settle when a hand ends, and leaving mid-hand stands. A free hand never costs Bread. The Seafarer's lower table keeps Lucky Deal.
+- **Bars:** the Seafarer Bar (Bongo Benny) and the Velvet Vault Bar (Top-Shelf Teddy) sell drinks for a little Bread, with a toast and a tip.
+- **Tables the paintings lack are drawn in code.** New room paintings are optional.
+- **Controls:** the touch stick tops out at 68% of keyboard speed. Enter presses the main button, Tab and the arrows move the highlight. The fight result replaces the fight, with Return first.
+- **Tennessee Wild:** both Tennessee machines place a Rhinestone Wild on every spin. The butterfly may add a win but never remove one.
+- **Free Play wins** are sized by the layout's price (9, 15 or 25), so big layouts pay fairly. Bonus mode keeps its near-constant bonuses.
+- **Bets are fixed by layout.** The BET + and - buttons are gone.
+- **Settings save as they change.** Loading a save file asks first and keeps the current game under Last Adventure.

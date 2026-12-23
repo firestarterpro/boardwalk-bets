@@ -88,7 +88,11 @@ export const WORLD_ZONES = {
       { x1: 15.6, y1: 4.8, x2: 17.2, y2: 6.8 }, // East corridor doorway
     ],
     obstacles: [
-      { x1: 7.4, y1: 4.7, x2: 10.6, y2: 7.1 },  // Center VIP Velvet Roulette Table
+      { x1: 7.0, y1: 6.1, x2: 11.0, y2: 8.0 },   // The big roulette wheel, as three slabs of a circle
+      { x1: 7.6, y1: 5.45, x2: 10.4, y2: 8.65 },
+      { x1: 8.2, y1: 5.1, x2: 9.8, y2: 9.0 },
+      { x1: 12.75, y1: 7.5, x2: 15.25, y2: 8.8 }, // Blackjack table
+      { x1: 6.5, y1: 2.6, x2: 11.3, y2: 3.2 },   // Bar stools
     ],
   },
   emporium: {
@@ -248,7 +252,7 @@ export function exitFacing(exit) {
 const PAINTED_TARGETS = {
   'prop-route-chart': { x1: 3.7, y1: 2.4, x2: 5.3, y2: 3.5 },
   'prop-harbor-beacon': { x1: 6.65, y1: 0.5, x2: 8.1, y2: 3.3 },
-  'prop-elena-helm': { x1: 8.3, y1: 3.5, x2: 9.7, y2: 4.8 },
+  'prop-starlight-helm': { x1: 8.3, y1: 3.5, x2: 9.7, y2: 4.8 },
   words: { x1: 3.4, y1: 5.2, x2: 4.95, y2: 7.0 },
   'boardwalk>corridor': { x1: 3.2, y1: 0.8, x2: 14.8, y2: 4.7 },
   'corridor>casino': { x1: 8.0, y1: 1.1, x2: 10.0, y2: 3.6 },
@@ -275,7 +279,10 @@ export function pickTapTarget(scene, gx, gy, { props = [], tables = [], words = 
     if (inRect(PAINTED_TARGETS[prop.id], gx, gy)) offer(prop, 0.9);
     if (Math.abs(gx - prop.x) < 1.2 && gy > prop.y + 0.3 && gy < prop.y + 0.75) offer(prop, 0.95); // its name tag
   }
-  for (const table of tables) offer(table, Math.hypot(gx - table.x, gy - table.y) / 1.35);
+  for (const table of tables) {
+    offer(table, Math.hypot(gx - table.x, gy - table.y) / (table.tapRadius ?? 1.35));
+    if (!table.tapRadius && inRect(table.box, gx, gy)) offer(table, 0.95);
+  }
   if (words) {
     offer(words, Math.hypot(gx - words.x, gy - words.y) / 0.8);
     if (inRect(PAINTED_TARGETS.words, gx, gy)) offer(words, 0.9);
@@ -326,8 +333,7 @@ export const WORLD_FOOTPATHS = {
     [[9, 10.4], [9, 4.7]],
   ],
   vip: [
-    [[16.5, 5.8], [11.2, 5.8]],
-    [[6.8, 5.8], [3.5, 5.8]],
+    [[16.5, 5.8], [11.9, 5.8]],
   ],
 };
 
