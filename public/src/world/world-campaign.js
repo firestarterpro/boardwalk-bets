@@ -99,7 +99,7 @@ export function getWorldStoryProps(scene, save) {
       kind: 'story-prop',
       chapterIndex: 5,
       x: 9,
-      y: 4.5,
+      y: 4.9,
       label: 'Lady Starlight',
       prompt: done >= 6 ? 'Celebrate with Lady Starlight' : 'Meet Lady Starlight at the wheel',
       status: done >= 6 ? 'restored' : 'ready',

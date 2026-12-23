@@ -252,7 +252,7 @@ export function exitFacing(exit) {
 const PAINTED_TARGETS = {
   'prop-route-chart': { x1: 3.7, y1: 2.4, x2: 5.3, y2: 3.5 },
   'prop-harbor-beacon': { x1: 6.65, y1: 0.5, x2: 8.1, y2: 3.3 },
-  'prop-elena-helm': { x1: 8.3, y1: 3.5, x2: 9.7, y2: 4.8 },
+  'prop-starlight-helm': { x1: 8.3, y1: 3.5, x2: 9.7, y2: 4.8 },
   words: { x1: 3.4, y1: 5.2, x2: 4.95, y2: 7.0 },
   'boardwalk>corridor': { x1: 3.2, y1: 0.8, x2: 14.8, y2: 4.7 },
   'corridor>casino': { x1: 8.0, y1: 1.1, x2: 10.0, y2: 3.6 },

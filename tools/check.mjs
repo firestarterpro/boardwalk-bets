@@ -56,6 +56,12 @@ if (listed.includes('/index.html')) problems.push('public/sw.js must save "./", 
 const { slots } = JSON.parse(read(join(publicDir, 'assets', 'slots.json')));
 const named = new Set(Object.values(slots).map(slot => slot.src).filter(Boolean));
 for (const path of textFiles) for (const match of read(path).matchAll(/["'(`](?:\.)?(\/assets\/[\w./-]+\.(?:png|jpe?g|svg|webp|woff2|json))/g)) named.add(match[1]);
+const saved = new Set([...listed, ...Object.values(slots).map(slot => slot.src)]);
+for (const path of [...modules, join(publicDir, 'styles.css'), join(publicDir, 'index.html')]) {
+  for (const match of read(path).matchAll(/["'(`](?:\.)?(\/assets\/[\w./-]+\.(?:png|jpe?g|svg|webp|woff2))/g)) {
+    if (!saved.has(match[1])) problems.push(`${name(path)} uses ${match[1]}, which public/sw.js does not save for offline play`);
+  }
+}
 for (const path of named) if (!existsSync(join(publicDir, path))) problems.push(`missing file: ${path}`);
 
 // 6. Every symbol on all 22 machines has its own picture and a plain name, and Tennessee keeps its own art.

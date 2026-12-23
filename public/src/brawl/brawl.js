@@ -11,7 +11,7 @@ const FUNK_HITS = ['RIGHT ON!', 'SOLID!', 'OUTTA SIGHT!', 'DYN-O-MITE!', 'CAN YA
 export const FIGHTER_SIGNATURES = Object.freeze({
   contender: { name: 'Boardwalk Uppercut', callout: 'BOARDWALK UPPERCUT!!', effect: 'flurry', damage: 22, color: '#f5b041', victoryLine: 'That’s how we keep the groove alive on the pier!', defeatLine: 'Good spar—next round is mine.' },
   tourist: { name: 'Flashbulb Pop', callout: 'SAY CHEESE—FLASH!!', effect: 'stun', damage: 17, color: '#fff3a1', victoryLine: 'Got the winning snapshot right there!', defeatLine: 'Wait—let me adjust my lens!' },
-  businessman: { name: ' hostile Takeover', callout: 'HOSTILE TAKEOVER!!', effect: 'armor_break', damage: 21, color: '#5dade2', victoryLine: 'Pleasure doing business with you. Next dividend: mine.', defeatLine: 'Back to the spreadsheet—rematch?' },
+  businessman: { name: 'Hostile Takeover', callout: 'HOSTILE TAKEOVER!!', effect: 'armor_break', damage: 21, color: '#5dade2', victoryLine: 'Pleasure doing business with you. Next dividend: mine.', defeatLine: 'Back to the spreadsheet—rematch?' },
   'soccer-mom': { name: 'Whistle Blitz', callout: 'BLOW THE WHISTLE!!', effect: 'burst', damage: 20, color: '#58d68d', victoryLine: 'Hydrate up and we’ll run it back anytime!', defeatLine: 'Halftime! Grab some orange slices.' },
   nurse: { name: 'Vital Pulse', callout: 'STAT—VITAL PULSE!!', effect: 'heal', damage: 16, color: '#ec7063', victoryLine: 'Diagnosis: clean victory and steady hands.', defeatLine: 'Checking vitals—I’ll bounce right back.' },
   'slick-velvet': { name: 'Velvet Spin-Kick', callout: 'VELVET SPIN-KICK!!', effect: 'flurry', damage: 21, color: '#af7ac5', victoryLine: 'Smooth as silk, sharp as a vinyl needle.', defeatLine: 'Almost wrinkled the velvet! Run it back.' },
@@ -171,7 +171,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       <div class="brawl-controls-grid" aria-label="Fight controls">
         <button type="button" class="spin-button brawl-btn-punch" id="brawl-punch">🤜 PUNCH <kbd>Space</kbd></button>
         <button type="button" class="spin-button brawl-btn-kick" id="brawl-kick">🦵 KICK <kbd>K</kbd></button>
-        <button type="button" class="bonus-button brawl-btn-dodge" id="brawl-dodge">🕶️ DODGE <kbd>Shift</kbd></button>
+        <button type="button" class="bonus-button brawl-btn-dodge" id="brawl-dodge">🕶️ DODGE <kbd>D</kbd></button>
         <button type="button" class="bonus-button brawl-btn-run" id="brawl-run">💨 RUN <kbd>R</kbd></button>
         <button type="button" class="bonus-button brawl-btn-finisher" id="brawl-finisher" disabled style="--sig-color:${sig.color}">⚡ SPECIAL: ${sig.name.toUpperCase()} <kbd>F</kbd></button>
       </div>
@@ -225,6 +225,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     const span = document.createElement('span');
     span.className = `brawl-float-pill ${kind}`;
     span.textContent = text;
+    while (floatsEl.childElementCount >= 3) floatsEl.firstElementChild.remove();
     floatsEl.append(span);
     window.setTimeout(() => span.remove(), 900);
   }
@@ -264,6 +265,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     const loserName = won ? opponent.name : hero.name;
     const quote = won ? sig.victoryLine : sig.defeatLine;
     const netCredits = creditsEarned; // Losses never deduct virtual credits.
+    telegraphEl.classList.add('hidden');
     overlay.querySelector('.brawl-card').classList.add('is-over'); // the result takes the fight's place
     resultsEl.innerHTML = `
       <div class="brawl-results-banner ${won ? 'win' : 'loss'}">${reason} — ${winnerName.toUpperCase()} WINS!</div>
@@ -284,8 +286,8 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
         <div><span>Rewards Earned</span><strong>+${creditsEarned} Bread${ticketsEarned ? `, +${ticketsEarned} 🎟` : ''}</strong></div>
         <div><span>Losses / Deductions</span><strong>0 Bread</strong></div>
         <div><span>Net Balance Change</span><strong>${netCredits >= 0 ? `+${netCredits}` : netCredits} Bread</strong></div>
-        ${won && opponent.id === 'kung-fu-carl' ? '<div class="brawl-vault-note">🔑 Velvet Vault UNLOCKED!</div>' : ''}
-        ${won && !saved ? '<div class="brawl-vault-note">⚠️ Save could not be written—reload to verify.</div>' : ''}
+        ${won && saved && opponent.id === 'kung-fu-carl' ? '<div class="brawl-vault-note">🔑 Velvet Vault UNLOCKED!</div>' : ''}
+        ${won && !saved ? '<div class="brawl-vault-note">This win could not be saved, so no reward was added.</div>' : ''}
       </div>
       <div class="brawl-results-actions">
         <button type="button" class="spin-button" id="brawl-return">RETURN</button>
@@ -341,13 +343,16 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     if (saved) {
       Object.assign(save, next);
       onUpdateWallet?.();
+    } else {
+      creditsEarned = 0; // nothing was added, so do not say it was
+      ticketsEarned = 0;
     }
 
     playSound(won ? 'brawlKo' : 'uiClick', save.settings);
     if (won && save.settings?.sound && !reducedMotion) navigator.vibrate?.([35, 30, 50]);
     showCallout(reason, won ? '#f7dc6f' : '#ec7063', 1400);
     statusEl.textContent = won
-      ? `${reason} ${hero.name} wins! +${creditsEarned} Bread, +${ticketsEarned} 🎟 & 🔥 Hot Hands!`
+      ? `${reason} ${hero.name} wins!${saved ? ` +${creditsEarned} Bread, +${ticketsEarned} 🎟 & 🔥 Hot Hands!` : ''}`
       : `${reason} ${opponent.name} takes this round—0 Bread lost!`;
 
     window.setTimeout(() => {
@@ -387,14 +392,14 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
       attackCooldownUntil = now + 240;
       const base = 7 + (combo % 3) + comboBonus + runBonus + armorBonus;
       dmg = isCounter ? Math.round(base * 1.8) : base;
-      finisher = Math.min(100, finisher + (perkId === 'meter' ? 24 : 18));
+      finisher = Math.min(100, finisher + (perkId === 'meter' ? 40 : 30));
       spawnFloat(isCounter ? `COUNTER KICK! -${dmg}` : `POWER KICK! -${dmg}`, isCounter ? 'counter' : 'hit');
       playSound('brawlPunch', save.settings);
     } else {
       attackCooldownUntil = now + 150;
       const base = 5 + (combo % 4) + comboBonus + runBonus + armorBonus;
       dmg = isCounter ? base * 2 + (perkId === 'vital' ? 4 : 0) : base;
-      finisher = Math.min(100, finisher + (perkId === 'meter' ? 20 : 15));
+      finisher = Math.min(100, finisher + (perkId === 'meter' ? 34 : 25));
       spawnFloat(isCounter ? `COUNTER ×2! -${dmg}` : `${FUNK_HITS[combo % FUNK_HITS.length]} -${dmg}`, isCounter ? 'counter' : 'hit');
       playSound('brawlPunch', save.settings);
     }
@@ -402,7 +407,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     oppHp = Math.max(0, oppHp - dmg);
     combo += 1;
     strike(playerBox, kind);
-    playVoice(isSpecial ? 'finisher' : kind, save.settings, { character: hero.id });
+    playVoice(isSpecial ? 'finisher' : kind, save.settings, { character: hero.id, force: isSpecial });
     if (!reducedMotion) {
       playerBox.classList.add('lunging');
       oppBox.classList.add('hit-shake');
@@ -459,7 +464,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
         aiTimer = 820;
         telegraphEl.classList.remove('hidden');
         oppBox.classList.add('winding-up');
-        statusEl.textContent = `⚠️ ${opponent.name} winds up ${opponent.signatureMove ?? 'a haymaker'}! ${touch ? 'Tap DODGE!' : 'Hit Shift / DODGE!'}`;
+        statusEl.textContent = `⚠️ ${opponent.name} winds up ${opponent.signatureMove ?? 'a haymaker'}! ${touch ? 'Tap DODGE!' : 'Press D to dodge!'}`;
       } else if (aiState === 'telegraph' && aiTimer <= 0) {
         aiState = 'idle';
         aiTimer = 1050 + ((oppHp * 37) % 500);
@@ -502,7 +507,7 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
   }
 
   function onKey(e) {
-    if (ended) return;
+    if (ended || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (e.key === 'Escape' || k === 'p') {
       e.preventDefault();
@@ -522,11 +527,11 @@ export function openLiveBrawl({ opponent, save, writeSave, onComplete, onUpdateW
     } else if (e.key === 'Shift' || k === 'd') {
       e.preventDefault();
       e.stopPropagation();
-      doDodge();
+      if (!e.repeat) doDodge();
     } else if (k === 'r') {
       e.preventDefault();
       e.stopPropagation();
-      doRun();
+      if (!e.repeat) doRun();
     } else if (k === 'f' || k === 'c') {
       e.preventDefault();
       e.stopPropagation();

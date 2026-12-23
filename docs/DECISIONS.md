@@ -126,3 +126,7 @@ The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a10
 - **Bars:** the Seafarer Bar (Bongo Benny) and the Velvet Vault Bar (Top-Shelf Teddy) sell drinks for a little Bread, with a toast and a tip.
 - **Tables the paintings lack are drawn in code.** New room paintings are optional.
 - **Controls:** the touch stick tops out at 68% of keyboard speed. Enter presses the main button, Tab and the arrows move the highlight. The fight result replaces the fight, with Return first.
+- **Tennessee Wild:** both Tennessee machines place a Rhinestone Wild on every spin. The butterfly may add a win but never remove one.
+- **Free Play wins** are sized by the layout's price (9, 15 or 25), so big layouts pay fairly. Bonus mode keeps its near-constant bonuses.
+- **Bets are fixed by layout.** The BET + and - buttons are gone.
+- **Settings save as they change.** Loading a save file asks first and keeps the current game under Last Adventure.

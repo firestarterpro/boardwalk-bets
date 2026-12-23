@@ -255,8 +255,8 @@ export const SHIP_NPCS = [
     style: '70s Dojo Karate',
     signatureMove: 'Flying Tiger Chop',
     reward: 70,
-    bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him or earn a Tier 3+ Slot Pass to get inside!',
-    line: 'Hold it, cat! Beat me in a friendly spar or flash a Tier 3+ VIP Pass to enter The Velvet Vault!',
+    bio: 'Guards the Velvet Vault VIP door in the West Corridor—beat him, or win a Tier 3 bonus on any machine, to get inside!',
+    line: 'Hold it, cat! Beat me in a friendly spar or win a Tier 3 bonus on any machine to enter The Velvet Vault!',
     route: [
       { scene: 'corridor', x: 2.35, y: 5.8, pauseMs: 60000, task: 'Guarding Velvet Vault Door' },
     ],

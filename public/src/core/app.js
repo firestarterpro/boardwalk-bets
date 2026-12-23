@@ -91,10 +91,10 @@ const PIT_TABLES = {
     { id: 'velvet-vault-bar', kind: 'pit-table', game: 'bar', bar: 'vault', x: 8.93, y: 2.3, box: { x1: 6.75, y1: 1, x2: 11.15, y2: 3.25 }, sign: ['BAR', 8.93, 2.75], prompt: 'Order at the Vault Bar', title: 'Velvet Vault Bar' },
   ],
   emporium: [
-    { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9.0, y: 4.9, prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
+    { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9, y: 3.6, box: { x1: 5.6, y1: 2.3, x2: 12.4, y2: 4.4 }, sign: ['TAP TO SHOP', 9, 3.9], prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
   ],
   boutique: [
-    { id: 'boutique-counter', kind: 'pit-table', game: 'shop-boutique', x: 9.0, y: 4.9, prompt: 'Browse Boardwalk Boutique', title: 'Boardwalk Boutique' },
+    { id: 'boutique-counter', kind: 'pit-table', game: 'shop-boutique', x: 6.3, y: 3.6, box: { x1: 4.3, y1: 2.3, x2: 13, y2: 4.3 }, sign: ['TAP TO SHOP', 6.3, 3.8], prompt: 'Browse Boardwalk Boutique', title: 'Boardwalk Boutique' },
   ],
 };
 
@@ -326,7 +326,8 @@ function updateWallet() {
     : 'Playing offline · progress saves on this device';
   document.body.classList.toggle('reduce-motion', Boolean(save.settings.reducedMotion));
   $('sound-toggle').classList.toggle('selected', Boolean(save.settings.sound));
-  $('sound-toggle').innerHTML = save.settings.sound ? '♪ <span>Music</span>' : '🔇 <span>Muted</span>';
+  $('sound-toggle').innerHTML = save.settings.sound ? '♪ <span>Sound</span>' : '🔇 <span>Muted</span>';
+  refreshRewardInbox();
 }
 
 function resizeCanvas() {
@@ -397,7 +398,7 @@ function renderWorld(timestamp = 0) {
   const touch = touchScreen.matches;
   const showTarget = target && (target.kind !== 'npc' || save.discovered.includes('corridor'));
   $('world-prompt').textContent = showTarget
-    ? `${target.prompt} · ${touch ? 'Tap the button below' : 'Press Enter'}`
+    ? `${target.prompt} · ${touch ? 'Tap the gold button' : 'Press Enter'}`
     : sceneGuidance();
   $('world-prompt').classList.toggle('visible', true);
   $('interact-button').disabled = !target;
@@ -909,8 +910,13 @@ function sceneGuidance() {
       : 'Welcome to The Velvet Vault! Walk up to the big wheel, the bar or the blackjack table.';
   }
   if (world.scene === 'deck') return `Welcome to the Observation Deck! ${touch ? 'Tap' : 'Approach'} Lady Starlight.`;
+  if (world.scene === 'emporium' || world.scene === 'boutique') {
+    return touch
+      ? 'Tap the counter to see what is for sale. The door at the bottom goes back to the boardwalk.'
+      : 'Walk up to the counter to shop, or head south to leave.';
+  }
   if (touch) return 'Tap where you want to walk. Tap a machine to play.';
-  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, the Lucky Wheel, or Cargo Shuffle.';
+  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, the roulette and poker tables, or Cargo Shuffle.';
   return 'Walk into or click any slot machine, card table, or character!';
 }
 
@@ -1499,7 +1505,7 @@ function openDestinations() {
 function refreshFavorite() {
   const id = cabinetUI.getActiveId();
   const enabled = Boolean(id && save.favorites?.includes(id));
-  $('favorite-toggle').textContent = enabled ? '★' : '☆';
+  $('favorite-toggle').innerHTML = `${enabled ? '★' : '☆'} <span>Star</span>`;
   $('favorite-toggle').setAttribute('aria-pressed', String(enabled));
 }
 
@@ -1567,7 +1573,7 @@ function openSettings() {
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
       <label class="toggle-row">Skip all cabinet entry cutscenes<input id="skip-cutscenes-toggle" type="checkbox" ${save.settings.skipCutscenesGlobal ? 'checked' : ''}></label>
-      <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
+      <label class="toggle-row">All sound<input id="sound-pref" type="checkbox"></label>
       <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
       <label>Music Vibe
         <select id="music-vibe-select">
@@ -1580,38 +1586,35 @@ function openSettings() {
       </label>
       <label class="toggle-row">Portrait cabinet layout<input id="orientation-toggle" type="checkbox"></label>
     </div>`,
-    [
-      {
-        label: 'Save Settings',
-        run: () => {
-          const settings = {
-            ...save.settings,
-            matchProfile: $('profile-select').value,
-            bonusIntensity: $('intensity-select').value,
-            creditRisk: $('risk-select').value,
-            reducedMotion: $('motion-toggle').checked,
-            skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
-            sound: $('sound-pref').checked,
-            music: $('music-pref').checked,
-            musicVibe: $('music-vibe-select')?.value ?? 'auto',
-            voice: $('voice-pref').checked,
-            volume: Number($('volume-slider').value) / 100,
-            portrait: $('orientation-toggle').checked,
-          };
-          const next = { ...save, settings };
-          if (!writeSave(() => persistSave(next, save))) return;
-          Object.assign(save, next);
-          if (!settings.voice || !settings.sound) stopVoice();
-          syncMusic();
-          updateWallet();
-          $('cabinet-art').classList.toggle('portrait-mode', settings.portrait);
-          if (cabinetUI.getActiveId()) cabinetUI.renderModeAndStake(save, bet);
-          closeModal();
-        },
-      },
-    ],
+    [{ label: 'Done', run: closeModal }],
     'ACCESSIBILITY & PLAY'
   );
+  // Every change is kept at once, so closing with the X loses nothing
+  const applySettings = () => {
+    const settings = {
+      ...save.settings,
+      matchProfile: $('profile-select').value,
+      bonusIntensity: $('intensity-select').value,
+      creditRisk: $('risk-select').value,
+      reducedMotion: $('motion-toggle').checked,
+      skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
+      sound: $('sound-pref').checked,
+      music: $('music-pref').checked,
+      musicVibe: $('music-vibe-select')?.value ?? 'auto',
+      voice: $('voice-pref').checked,
+      volume: Number($('volume-slider').value) / 100,
+      portrait: $('orientation-toggle').checked,
+    };
+    const next = { ...save, settings };
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    if (!settings.voice || !settings.sound) stopVoice();
+    syncMusic();
+    updateWallet();
+    $('cabinet-art').classList.toggle('portrait-mode', settings.portrait);
+    if (cabinetUI.getActiveId()) cabinetUI.renderModeAndStake(save, bet);
+    syncMainMenuMode();
+  };
 
   $('profile-select').value = save.settings.matchProfile === 'free' ? 'easy' : save.settings.matchProfile;
   $('intensity-select').value = save.settings.bonusIntensity;
@@ -1631,6 +1634,7 @@ function openSettings() {
     $('intensity-select').value = preset === 'super' ? 'quick' : 'standard';
     $('risk-select').value = preset === 'free' ? 'free' : 'virtual';
   });
+  document.querySelector('.settings-list').addEventListener('change', applySettings);
 }
 
 function selectGrid(gridId) {
@@ -1703,8 +1707,25 @@ $('save-import').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    adoptSave(importSave(await file.text()));
-    if (!showPendingRoundRecovery()) showPendingBonusRecovery();
+    const incoming = importSave(await file.text());
+    const load = () => {
+      const loaded = writeSave(() => {
+        setAdventureAside();
+        adoptSave(incoming);
+      });
+      if (loaded && !showPendingRoundRecovery()) showPendingBonusRecovery();
+    };
+    if (hasProgress(save)) {
+      openModal(
+        'Load this saved game?',
+        `<p class="modal-lede">The file has ${incoming.credits.toLocaleString()} Bread and ${incoming.storyPoints.toLocaleString()} Story. It takes the place of the game you have now, which is kept under <strong>Last Adventure</strong> in the Main Menu.</p>`,
+        [
+          { label: 'Load This File', run: load },
+          { label: 'Keep My Game', className: 'quiet-button', run: closeModal },
+        ],
+        'SAVED FILE'
+      );
+    } else load();
   } catch (error) {
     const stillUnreadable = loadResult.corrupted && localStorage.getItem(SAVE_KEY) === loadResult.rawBackup;
     openModal(
@@ -1750,14 +1771,6 @@ $('grid-pills').querySelectorAll('button[data-grid]').forEach((btn) => {
 });
 $('grid-select').addEventListener('change', (event) => selectGrid(event.target.value));
 
-$('bet-down').addEventListener('click', () => {
-  bet = Math.max(1, bet - 5);
-  cabinetUI.renderModeAndStake(save, bet);
-});
-$('bet-up').addEventListener('click', () => {
-  bet = Math.min(50, bet + 5);
-  cabinetUI.renderModeAndStake(save, bet);
-});
 $('sound-toggle').addEventListener('click', () => {
   const next = { ...save, settings: { ...save.settings, sound: !save.settings.sound } };
   if (writeSave(() => persistSave(next, save))) {
@@ -1807,8 +1820,7 @@ window.addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if ((event.key === 'Enter' || event.key === ' ') && id) {
     if (cabinetUI.getPhase() === 'feature-playing') return;
-    if (save.bonuses[id]?.pendingPrize && !save.pendingRound) cabinetUI.openBonusFeature();
-    else spin(false);
+    spin(false); // opens a waiting egg or bonus by itself
   }
 });
 window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
@@ -1819,6 +1831,7 @@ const STICK_TOP_SPEED = 0.68; // share of keyboard walking speed
 const stickWalk = { x: 0, y: 0 };
 let lastTickTs = 0;
 function tick(timestamp) {
+  requestAnimationFrame(tick); // first, so one error can never stop her walking for good
   const dt = lastTickTs ? Math.min(50, Math.max(0, timestamp - lastTickTs)) : 16;
   lastTickTs = timestamp;
   let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
@@ -1865,7 +1878,6 @@ function tick(timestamp) {
     if (!canMove) stickWalk.x = stickWalk.y = 0; // otherwise a gentle push could never build up
     saveSteps();
   }
-  requestAnimationFrame(tick);
 }
 
 const stickEl = $('virtual-stick');
@@ -1989,6 +2001,7 @@ window.__BOARDWALK_STATE__ = () => ({
 // Main Menu, Character Selection, Corrupt-Save Recovery, & Developer Testing Harness
 function openMainMenu(asHome = true) {
   menuIsHome = asHome;
+  syncMainMenuMode();
   refreshWorldHeading();
   $('mm-restore')?.classList.toggle('hidden', !adventuresSetAside().length);
   askOfflineStatus();
@@ -2086,6 +2099,9 @@ const layerObserver = new MutationObserver(syncBackEntries);
 for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen', 'world-screen']) {
   layerObserver.observe($(id), { attributes: true, attributeFilter: ['class'] });
 }
+// However a fight ends, the room's own music comes back
+new MutationObserver(() => { if (!isShown('brawl-overlay')) syncMusic(); })
+  .observe($('brawl-overlay'), { attributes: true, attributeFilter: ['class'] });
 for (const type of ['pointerup', 'click', 'keyup']) window.addEventListener(type, syncBackEntries);
 // The title link only points at #world, which would add a history entry that closes nothing.
 document.querySelector('.brand')?.addEventListener('click', (event) => event.preventDefault());
@@ -2131,7 +2147,7 @@ function startNewAdventure() {
   return writeSave(() => {
     setAdventureAside();
     const fresh = emptySave();
-    fresh.settings.avatarIndex = save.settings?.avatarIndex ?? 0;
+    fresh.settings = { ...fresh.settings, ...save.settings }; // her star, sound and comfort choices carry over
     adoptSave(fresh);
   });
 }
@@ -2338,7 +2354,7 @@ $('mm-new')?.addEventListener('click', () => {
   openModal(
     'Start a New Adventure?',
     hasProgress(save)
-      ? '<p class="modal-lede">The game you have now gets set aside first. To get it back, open the Main Menu and tap <strong>Bring Back My Last Adventure</strong>.</p>'
+      ? '<p class="modal-lede">The game you have now gets set aside first. To get it back, open the Main Menu and tap <strong>Last Adventure</strong>.</p>'
       : '<p class="modal-lede">You will start fresh on the Boardwalk with 500 Bread.</p>',
     [
       {
@@ -2394,6 +2410,7 @@ $('mm-install')?.addEventListener('click', async () => {
 $('mm-import')?.addEventListener('change', (e) => {
   $('save-import').files = e.target.files;
   $('save-import').dispatchEvent(new Event('change'));
+  e.target.value = ''; // so the same file can be picked again
   closeMainMenu();
 });
 $('mm-about')?.addEventListener('click', () => {
@@ -2419,6 +2436,8 @@ requestAnimationFrame(tick);
 loadArtwork();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // Ask for storage a full tablet will not clear. Firefox would show her a question, so skip it there.
+  if (!navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.().catch(() => {});
   navigator.serviceWorker.addEventListener('message', showOfflineStatus);
   navigator.serviceWorker.addEventListener('controllerchange', askOfflineStatus);
   navigator.serviceWorker.startMessages();
@@ -2678,7 +2697,7 @@ function getPendingRewards() {
   const list = [];
   for (const [cabinetId, bonus] of Object.entries(save.bonuses ?? {})) {
     const prize = bonus?.pendingPrize;
-    if (prize && !save.settledAwards?.includes(prize.id)) {
+    if (prize) {
       list.push({ cabinetId, title: CABINETS[cabinetId]?.title ?? cabinetId, prize });
     }
   }
@@ -2688,23 +2707,23 @@ function getPendingRewards() {
 function claimRewardFromInbox(cabinetId, prizeId) {
   const bonus = save.bonuses?.[cabinetId];
   const prize = bonus?.pendingPrize;
-  if (!prize || prize.id !== prizeId || save.settledAwards?.includes(prize.id)) {
+  if (!prize || prize.id !== prizeId) {
     refreshRewardInbox();
     return;
   }
-  const next = structuredClone(save);
-  const amount = prize.amount ?? 0;
-  next.credits = (next.credits ?? 0) + amount;
-  next.settledAwards ??= [];
-  next.settledAwards.push(prize.id);
-  next.bonuses[cabinetId].pendingPrize = null;
-  if (prize.tier > (next.bonuses[cabinetId].tier ?? 0)) {
-    next.bonuses[cabinetId].tier = Math.min(5, prize.tier);
+  if (save.pendingRound?.cabinetId === cabinetId) {
+    showToast('Finish the spin on that machine first, then claim this.');
+    return;
   }
-  if (!writeSave(() => persistSave(next, save))) return;
-  Object.assign(save, next);
+  // The same pay-once settlement as playing the bonus: empties the meter and opens the Vault at Tier 3
+  let reward = null;
+  if (!writeSave(() => { reward = revealBonus(save, cabinetId); }) || !reward) return;
+  if (cabinetUI.getActiveId() === cabinetId) {
+    cabinetUI.closeBonusOverlay();
+    cabinetUI.renderBonusTrack(save);
+  }
+  syncMusic();
   updateWallet();
-  refreshRewardInbox();
 }
 
 function openRewardInboxTray() {
@@ -2736,7 +2755,7 @@ function refreshRewardInbox() {
     badge.type = 'button';
     badge.className = 'reward-inbox-badge hidden';
     badge.addEventListener('click', openRewardInboxTray);
-    document.body.append(badge);
+    document.querySelector('.world-frame').append(badge); // only over the room, never over a menu or machine
   }
   const count = getPendingRewards().length;
   badge.textContent = `🎁 ${count}`;
@@ -2836,7 +2855,11 @@ function openProRouletteModal(table) {
 
   const spinPro = () => {
     if (spinning) return;
-    const wager = chipAmount > 0 && (save.credits ?? 0) >= chipAmount ? chipAmount : 0;
+    if (chipAmount > save.credits) {
+      $('pro-roulette-readout').innerHTML = '<strong>Not enough Bread for that chip</strong><p>Pick a smaller chip, or the Free Chip.</p>';
+      return;
+    }
+    const wager = chipAmount;
     const landed = Math.floor(Math.random() * 37);
     const { hit, mult } = evalBet(landed);
     const baseHouseWin = isVip ? 95 : 45;
@@ -2864,13 +2887,16 @@ function openProRouletteModal(table) {
     };
 
     const wheel = $('pro-roulette-wheel');
+    // The painted wheel has 32 pockets: green at the top, then red and black in turn. Stop on the right color.
+    const color = landed === 0 ? 0 : ROULETTE_RED.has(landed) ? 1 + 2 * Math.floor(Math.random() * 16) : 2 + 2 * Math.floor(Math.random() * 15);
+    const target = (360 - color * 11.25) % 360;
+    wheelAngle += 720 + ((target - (wheelAngle % 360) + 360) % 360);
+    if (wheel) wheel.style.transform = `rotate(${wheelAngle}deg)`;
     if (!wheel || save.settings.reducedMotion) {
       finish();
       return;
     }
     spinning = true;
-    wheelAngle += 720 + Math.floor(Math.random() * 360);
-    wheel.style.transform = `rotate(${wheelAngle}deg)`;
     const readout = $('pro-roulette-readout');
     if (readout) readout.innerHTML = '<strong>Spinning the wheel…</strong><p>No more bets!</p>';
     window.setTimeout(finish, 950);
@@ -2950,7 +2976,7 @@ export function openPrizeShop(storeFilter = null) {
   openModal(
     title,
     `<div class="shop-modal-wrap" style="background-image:linear-gradient(rgba(14,18,26,.84),rgba(14,18,26,.92)),url('${bg}')">
-      <p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). Nothing here is required for slots or story.</p>
+      <p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). You own ${owned.size} of ${SHOP_ITEMS.length}. Nothing here is required for slots or story.</p>
       ${sections}
     </div>`,
     [
@@ -2966,7 +2992,12 @@ export function openPrizeShop(storeFilter = null) {
       if (!writeSave(() => persistSave(res.nextSave, save))) return;
       Object.assign(save, res.nextSave);
       updateWallet();
+      const card = document.querySelector('.modal-card');
+      const spot = card.scrollTop;
       openPrizeShop(storeFilter);
+      card.scrollTop = spot; // stay where she was in the list
+      playSound('bonusUnlock', save.settings);
+      showToast(`${res.item.name} is yours!`);
     });
   });
 }
@@ -2999,13 +3030,13 @@ const GAME_MODES = Object.freeze({
 function getActiveGameModeId() {
   if (save.settings?.creditRisk === 'free') return 'free';
   if (save.settings?.bonusIntensity === 'quick' || save.settings?.matchProfile === 'super') return 'bonus';
-  return 'casino';
+  return save.settings?.matchProfile === 'real' ? 'casino' : 'easy'; // Easy Win has no button of its own
 }
 
 function syncMainMenuMode() {
   const activeId = getActiveGameModeId();
   const label = $('mm-mode-active');
-  if (label) label.textContent = `Active: ${GAME_MODES[activeId].title}`;
+  if (label) label.textContent = `Active: ${GAME_MODES[activeId]?.title ?? 'EASY WIN'}`;
   document.querySelectorAll('.mm-mode-btn').forEach(btn => {
     const isAct = btn.dataset.mode === activeId;
     btn.classList.toggle('active', isAct);
@@ -3015,16 +3046,17 @@ function syncMainMenuMode() {
 
 function openModeSelectorModal(preselect = null) {
   const currentId = getActiveGameModeId();
-  let chosenId = GAME_MODES[preselect] ? preselect : currentId;
+  let chosenId = GAME_MODES[preselect] ? preselect : GAME_MODES[currentId] ? currentId : 'casino';
+  const isOn = mode => Object.entries(mode.patch).every(([key, value]) => save.settings[key] === value);
 
   const renderModeModal = () => {
     const chosen = GAME_MODES[chosenId];
-    const isSame = chosenId === currentId;
+    const isSame = isOn(chosen);
     const body = `
       <div class="mm-mode-pills" role="radiogroup" aria-label="Choose game mode">
         ${Object.values(GAME_MODES).map(m => `
           <button type="button" class="quiet-button mm-mode-btn ${m.id === chosenId ? 'active' : ''}" data-pick-mode="${m.id}">
-            ${m.title}${m.id === currentId ? ' ★' : ''}
+            ${m.title}${isOn(m) ? ' ★' : ''}
             <small>${m.short}</small>
           </button>`).join('')}
       </div>

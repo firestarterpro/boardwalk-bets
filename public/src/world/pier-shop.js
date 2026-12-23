@@ -11,19 +11,19 @@ export const SHOP_CATEGORIES = Object.freeze([
 
 export const SHOP_ITEMS = Object.freeze([
   // Cosmetics (Boardwalk Boutique)
-  { id: 'cosmetic-gold-shades', category: 'cosmetics', name: 'Sunset Gold Shades', price: 120, icon: '/assets/world/shop-items/sunglasses-sunset-gold.png', desc: 'Retro boardwalk sunglasses flair for your cabin card.' },
+  { id: 'cosmetic-gold-shades', category: 'cosmetics', name: 'Sunset Gold Shades', price: 120, icon: '/assets/world/shop-items/sunglasses-sunset-gold.png', desc: 'Retro boardwalk sunglasses with plenty of flair.' },
   { id: 'cosmetic-sailor-scarf', category: 'cosmetics', name: 'Harbor Silk Scarf', price: 150, icon: '/assets/world/shop-items/scarf-nautical-silk.png', desc: 'Classic nautical silk scarf accent for promenade strolls.' },
   { id: 'cosmetic-disco-pin', category: 'cosmetics', name: 'Starlight Lapel Pin', price: 180, icon: '/assets/world/shop-items/pin-chrome-star.png', desc: 'Sparkling chrome pin celebrating the main stage.' },
   { id: 'cosmetic-velvet-fedora', category: 'cosmetics', name: 'Velvet Speakeasy Fedora', price: 260, icon: '/assets/world/shop-items/fedora-velvet-speakeasy.png', desc: 'Gold-banded velvet hat styled for the Velvet Vault.' },
   // Cabin & Speakeasy Decor (Souvenir Emporium)
-  { id: 'decor-neon-anchor', category: 'decorations', name: 'Neon Anchor Lamp', price: 200, icon: '/assets/world/shop-items/lamp-anchor-neon.png', desc: 'Warm amber anchor lamp for your ship cabin.' },
+  { id: 'decor-neon-anchor', category: 'decorations', name: 'Neon Anchor Lamp', price: 200, icon: '/assets/world/shop-items/lamp-anchor-neon.png', desc: 'Warm amber anchor lamp from the pier.' },
   { id: 'decor-vinyl-clock', category: 'decorations', name: 'Soul Vinyl Wall Clock', price: 240, icon: '/assets/world/shop-items/clock-vinyl-45.png', desc: '45-RPM record wall clock tuned to boardwalk time.' },
-  { id: 'decor-porthole-planter', category: 'decorations', name: 'Seaside Garden Planter', price: 160, icon: '/assets/world/shop-items/planter-coastal-flowers.png', desc: 'Sunny coastal blooms for your cabin sill.' },
+  { id: 'decor-porthole-planter', category: 'decorations', name: 'Seaside Garden Planter', price: 160, icon: '/assets/world/shop-items/planter-coastal-flowers.png', desc: 'Sunny coastal blooms in a seaside pot.' },
   { id: 'decor-brass-lamp', category: 'decorations', name: 'Art-Deco Speakeasy Lamp', price: 280, icon: '/assets/world/shop-items/lamp-brass-art-deco.png', desc: 'Brushed brass table lamp straight from the Velvet Vault.' },
   // Collectible Souvenirs (Souvenir Emporium)
   { id: 'collect-brass-compass', category: 'collectibles', name: 'Captain’s Brass Compass', price: 250, icon: '/assets/world/shop-items/compass-maritime-brass.png', desc: 'Engraved keepsake from the Observation Deck.' },
   { id: 'collect-pier-snowglobe', category: 'collectibles', name: 'Boardwalk Pier Snowglobe', price: 220, icon: '/assets/world/shop-items/snowglobe-lighthouse.png', desc: 'Miniature lighthouse pier under swirling gold flakes.' },
-  { id: 'collect-ship-bottle', category: 'collectibles', name: 'Cruise Ship in a Bottle', price: 290, icon: '/assets/world/shop-items/ship-in-bottle.png', desc: 'Handcrafted miniature of the Boardwalk Dynamite.' },
+  { id: 'collect-ship-bottle', category: 'collectibles', name: 'Cruise Ship in a Bottle', price: 290, icon: '/assets/world/shop-items/ship-in-bottle.png', desc: 'Handcrafted miniature of the S.S. Golden Groove.' },
   { id: 'collect-vip-token', category: 'collectibles', name: 'Boardwalk Brass Token', price: 300, icon: '/assets/world/shop-items/token-boardwalk-brass.png', desc: 'Numbered brass token celebrating your voyage.' },
   // Showtime & Arcade Keepsakes (Boardwalk Boutique)
   { id: 'keep-disco-mic', category: 'keepsakes', name: 'Golden Disco Mic Trophy', price: 320, icon: '/assets/world/shop-items/trophy-disco-microphone.png', desc: 'Gleaming trophy from the Starlight Stage.' },
