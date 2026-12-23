@@ -980,7 +980,7 @@ export const EXPANSION_CABINETS = {
     vertical: true,
     scatter: 'tt-storybook',
     scatterUnit: 4,
-    wildSymbol: 'tt-wild',
+    wildSymbol: 'tt-wild', wildMode: 'roaming',
     butterflySymbol: 'tt-butterfly',
     eggSymbol: 'tt-egg',
     superSpinMode: 'expanded-wild',
@@ -1006,7 +1006,7 @@ export const EXPANSION_CABINETS = {
     litRow: true,
     scatter: 'tt-storybook',
     scatterUnit: 4,
-    wildSymbol: 'tt-wild',
+    wildSymbol: 'tt-wild', wildMode: 'roaming',
     butterflySymbol: 'tt-butterfly',
     eggSymbol: 'tt-egg',
     superSpinMode: 'expanded-wild',
@@ -1061,11 +1061,21 @@ export const VENUES = {
   deck: { name: 'Observation Deck', x: 9, y: 9 },
 };
 
+export const GRID_SPIN_COSTS = Object.freeze({
+  classic: 9,
+  tower: 15,
+  'grand-tower': 25,
+});
+
+export function gridSpinCost(gridId) {
+  return GRID_SPIN_COSTS[gridId] ?? GRID_SPIN_COSTS.classic;
+}
+
 export const CABINET_RULES = {
   grids: [
-    { id: 'classic', label: '3 × 3 Classic', short: '3×3 Classic', columns: 3, rows: 3, horizontalSlots: 3 },
-    { id: 'tower', label: '3 × 5 Tower', short: '3×5 Tower', columns: 3, rows: 5, horizontalSlots: 5 },
-    { id: 'grand-tower', label: '5 × 5 Grand Tower', short: '5×5 Grand', columns: 5, rows: 5, horizontalSlots: 15 },
+    { id: 'classic', label: '3 × 3 Classic', short: '3×3 Classic', columns: 3, rows: 3, horizontalSlots: 3, spinCost: 9 },
+    { id: 'tower', label: '3 × 5 Tower', short: '3×5 Tower', columns: 3, rows: 5, horizontalSlots: 5, spinCost: 15 },
+    { id: 'grand-tower', label: '5 × 5 Grand Tower', short: '5×5 Grand', columns: 5, rows: 5, horizontalSlots: 15, spinCost: 25 },
   ],
   orientations: ['landscape', 'portrait'],
   baseMatch: 'Three identical symbols on an eligible straight line (or V-wave when active).',

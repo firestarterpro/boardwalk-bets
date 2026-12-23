@@ -271,8 +271,16 @@ export function createCabinetController({
 
   function renderModeAndStake(save, bet) {
     const modeLabel = $('round-label');
-    if (modeLabel) modeLabel.textContent = getModeLabel(save.settings);
     const isFree = save.settings.creditRisk === 'free';
+    const modeShort = isFree
+      ? 'FREE PLAY'
+      : save.settings.bonusIntensity === 'quick' || save.settings.matchProfile === 'super'
+      ? 'BONUS'
+      : save.settings.matchProfile === 'real' ? 'CASINO' : 'EASY WIN';
+    if (modeLabel) {
+      modeLabel.textContent = `${modeShort} ▾`;
+      modeLabel.setAttribute('aria-label', `Active game mode: ${modeShort}. Click to change mode.`);
+    }
     const stakeBox = $('stake-control');
     if (stakeBox) {
       stakeBox.classList.toggle('hidden', isFree);
@@ -283,6 +291,28 @@ export function createCabinetController({
     }
     const betVal = $('bet-value');
     if (betVal) betVal.textContent = String(bet);
+    lastBet = bet;
+    if (!$('spin')?.classList.contains('bonus-ready-cta')) paintSpinPrice(save);
+  }
+
+  // The price stays on the Spin button through every redraw
+  let lastBet = 9;
+  function paintSpinPrice(save) {
+    const bet = lastBet;
+    const isFree = save.settings.creditRisk === 'free';
+    const spinBtn = $('spin');
+    if (spinBtn) {
+      const lowFunds = !isFree && (save.credits ?? 0) < bet;
+      spinBtn.innerHTML = isFree
+        ? 'SPIN · FREE PLAY <span>↻</span>'
+        : `SPIN · ${bet} CREDITS <span>↻</span>`;
+      spinBtn.classList.toggle('insufficient-credits', lowFunds);
+      spinBtn.title = isFree
+        ? 'Free Play: 0 credits spent, full rewards and story progress'
+        : lowFunds
+        ? `Need ${bet} Credits (you have ${save.credits ?? 0}) — click for free virtual credits or Free Play`
+        : `Spin this reel layout for ${bet} virtual Credits`;
+    }
   }
 
   function renderStoryPanel(save) {
@@ -451,7 +481,7 @@ export function createCabinetController({
         spinBtn.innerHTML = `✦ PLAY TIER ${bonus.pendingPrize.tier} BONUS`;
       } else {
         spinBtn.classList.remove('bonus-ready-cta');
-        spinBtn.innerHTML = `SPIN <span>↻</span>`;
+        paintSpinPrice(save);
         spinBtn.disabled = isLocked;
       }
     }
@@ -890,7 +920,7 @@ export function createCabinetController({
     if (pendingPrize) {
       setPhase('feature-pending');
       playSound('bonusUnlock', save.settings);
-      playVoice('bonus', save.settings);
+      playVoice('bonus', save.settings, { character: getPlayableHero(save.settings.avatarIndex ?? 0).id });
       showWinMessage(`✦ Tier ${pendingPrize.tier} Unlocked: ${pendingPrize.title}! Press Play Bonus!`, 'feature');
       setCharacterLine(
         CABINETS[round.cabinetId]?.isTennesseeTheme
@@ -999,6 +1029,7 @@ export function createCabinetController({
   }
 
   function openBonusFeature() {
+    if (!['idle', 'feature-pending', 'celebrating'].includes(phase)) return; // let the win finish first
     const save = getSave();
     if (!activeCabinetId || save.pendingRound) return;
     const prize = save.bonuses[activeCabinetId]?.pendingPrize;

@@ -30,7 +30,11 @@ export const BOARDS = {
     label: 'THE ATLANTIC BOARDWALK',
     width: WORLD_COLS,
     height: WORLD_ROWS,
-    exits: [{ x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 9.7, prompt: 'Board the casino ship' }],
+    exits: [
+      { x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 9.7, prompt: 'Board the casino ship' },
+      { x: 15.2, y: 7.1, to: 'emporium', tx: 9, ty: 9.1, prompt: 'Enter Pier Souvenir Emporium' },
+      { x: 15.2, y: 9.7, to: 'boutique', tx: 9, ty: 9.1, prompt: 'Enter Boardwalk Boutique' },
+    ],
     machines: [],
   },
   corridor: {
@@ -75,10 +79,26 @@ export const BOARDS = {
   },
   vip: {
     title: 'The Velvet Vault',
-    label: 'VIP PARLOR · THE VELVET VAULT',
+    label: 'VIP SPEAKEASY · THE VELVET VAULT',
     width: WORLD_COLS,
     height: WORLD_ROWS,
     exits: [{ x: 16.5, y: 5.8, to: 'corridor', tx: 2.9, ty: 5.8, prompt: 'Return to Ship’s Corridors' }],
+    machines: PHYSICAL_BAYS.vip,
+  },
+  emporium: {
+    title: 'Pier Souvenir Emporium',
+    label: 'BOARDWALK PIER · SOUVENIR EMPORIUM',
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 10.6, to: 'boardwalk', tx: 13.7, ty: 7.1, prompt: 'Return to the Atlantic Boardwalk' }],
+    machines: [],
+  },
+  boutique: {
+    title: 'Boardwalk Boutique',
+    label: 'BOARDWALK PIER · BOUTIQUE',
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 10.6, to: 'boardwalk', tx: 13.7, ty: 9.7, prompt: 'Return to the Atlantic Boardwalk' }],
     machines: [],
   },
 };
@@ -282,7 +302,9 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
   // Super Spin ticket effects
   if (useTicket) {
     if (superVariant === 'expanded-wild') {
-      const col = 1;
+      // Her bonus wild may already fill the middle reel; then the ticket fills the next one
+      const taken = (modifier === 'stretched_wild' || modifier === 'section_wild') && placedCol === 1;
+      const col = taken ? Math.min(grid.columns - 1, 2) : 1;
       for (let r = 0; r < grid.rows; r++) markWild(col, r, 'expanded');
     } else if (superVariant === 'preview-pattern') {
       markWild(1, Math.floor(grid.rows / 2), 'super');
@@ -297,16 +319,22 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
     }
   }
 
+  const diagonals = Boolean(cabinet.diagonals || modifier === 'diagonal' || superVariant === 'preview-pattern');
+  const zigzag = Boolean(modifier === 'zigzag' || superVariant === 'preview-pattern');
+
   // Butterfly Transformation (committed before animation)
   let butterflyTransform = null;
   if (cabinet.butterflySymbol) {
+    // An upgrade may add a win but never break one she has just seen land
+    const keep = new Set(scoreLinesDetailed(reels, diagonals, cabinet.vertical, zigzag, TENNESSEE_SPECIAL_EXCLUDED)
+      .flatMap(line => line.cells.map(([c, r]) => `${c}:${r}`)));
     const sourceCells = [];
     const eligible = [];
     for (let c = 0; c < grid.columns; c++) {
       for (let r = 0; r < grid.rows; r++) {
         const sym = reels[c][r];
         if (sym === cabinet.butterflySymbol) sourceCells.push([c, r]);
-        else if (TENNESSEE_UPGRADE_MAP[sym]) eligible.push({ cell: [c, r], from: sym, to: TENNESSEE_UPGRADE_MAP[sym] });
+        else if (TENNESSEE_UPGRADE_MAP[sym] && !keep.has(`${c}:${r}`)) eligible.push({ cell: [c, r], from: sym, to: TENNESSEE_UPGRADE_MAP[sym] });
       }
     }
     if (sourceCells.length > 0 && eligible.length > 0) {
@@ -345,8 +373,6 @@ function outcome(cabinet, grid, seed, unit, profile, modifier, useTicket, option
   }
 
   const litRow = (cabinet.litRow || (cabinet.subtype === 1 && grid.id === 'classic')) ? Math.floor(grid.rows / 2) : null;
-  const diagonals = Boolean(cabinet.diagonals || modifier === 'diagonal' || superVariant === 'preview-pattern');
-  const zigzag = Boolean(modifier === 'zigzag' || superVariant === 'preview-pattern');
   const score = scoreCabinet(reels, cabinet, diagonals, zigzag, litRow);
 
   const profileIndex = profile === 'real' ? 2 : profile === 'super' ? 1 : 0;
@@ -493,7 +519,7 @@ export function makeRound(save, cabinetId, bet, sequence, useTicket = false, sup
   const modifier = save.cabinets[cabinetId]?.modifier;
   const placedWildCol = save.cabinets[cabinetId]?.placedWildCol;
   const options = { ...superOptions, placedWildCol };
-  const result = outcome(cabinet, grid, seed, stake || 10, save.settings.matchProfile, modifier, useTicket, options);
+  const result = outcome(cabinet, grid, seed, stake || grid.spinCost || 10, save.settings.matchProfile, modifier, useTicket, options);
   const heroAffinity = getHeroCabinetAffinity(save.settings?.avatarIndex ?? 0, cabinetId);
   const heroBonusAward = result.baseAward > 0 && heroAffinity.bonusPct > 0
     ? Math.max(1, Math.round(result.baseAward * (heroAffinity.mult - 1)))

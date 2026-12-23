@@ -1,5 +1,21 @@
 # Decision log
 
+## 2026-12-23 (addendum): Velvet Vault speakeasy, stationary Carl, professional roulette UI, and extensive pier shops
+
+- **Kung Fu Carl:** Keep Carl permanently stationed beside the Velvet Vault west door in the Ship Corridor (no wide corridor patrol) and reuse his existing art; no new standalone Carl artwork is required.
+- **Velvet Vault Speakeasy:** Place selected slot machines behind the Velvet Vault secret door with a **regal speakeasy presentation** (dark mahogany, burgundy velvet, brushed brass/gold trim), alongside the upgraded Velvet Vault roulette table.
+- **Professional Roulette Gaming UI:** Replace the minimal Lucky Wheel modal with a full, professional casino roulette UI (large mahogany/brass wheel, ball animation honoring `reducedMotion`, felt betting grid for Red/Black, Odd/Even, Dozens, High/Low, and Straight numbers, recent-numbers marquee, free-spin/zero-credit safe play). Standard casinos use emerald felt; Velvet Vault uses regal burgundy-velvet & gold felt.
+- **Extensive Pier Shop District:** Expand the Phase 2 pier shop beyond a small 9-item list into a richer multi-stall boardwalk shopping promenade leveraging the existing striped-awning storefronts on the Atlantic Boardwalk (Boutique Cosmetics, Cabin & Speakeasy Decor, Collectible Souvenirs, Showtime Keepsakes) — still spending existing virtual Bread only, with no new currency and no RPG stats.
+- **Artwork Routing:** Split recommended AI art generation between **Gemini AI** (symmetric UI frames, roulette wheel/felt, crisp item icon grids) and **Meta AI** (wide atmospheric room/shop/stage backdrops). See `docs/META_AI_ASSET_PROMPTS.md`.
+
+## 2026-12-23: owner-approved UX, Funk Brawls, and pier prize-shop scope
+
+- **Supersession:** Explicitly approves optional **Funk Brawls** (`public/src/brawl/brawl.js`) and **bounded virtual-credit prize shops** (cosmetics, cabin decorations, collectible souvenirs), superseding the old combat exclusion and narrowing the shop/inventory exclusions in `docs/MASTER_PLAN.md` §19.
+- **Unchanged invariants:** Six core families, 30 core bonus tiers, slots-first priority, website-first native ES-module/Canvas stack, deterministic committed slot outcomes, exactly-once reward settlement, save compatibility, zero-credit story recovery, and no real-money transactions.
+- **Phase 1 (UX & Brawl):** Short skippable cabinet-entry cutscenes (global + per-machine skip preferences), nonblocking queued reward inbox tray using existing `pendingPrize` / `settledAwards`, Kung Fu Carl reachability fix, and Funk Brawls overhaul (Punch/Kick/Dodge/Run/Special/Pause controls, continuous facing, standardized hitboxes, per-fighter signature moves/callouts/victory dialogue, arcade KO/TIME UP results screen with Rematch/Return).
+- **Phase 2 (Pier & Prize Shops):** Walkable exterior pier and enterable prize shops spending existing virtual credits only (no new currency, no RPG stats/equipment).
+- **Delivery:** Both phases are separate milestones; the 2026-12-14 December 25 scope limitation remains historical and these expansions are not automatically required before December 25. Source record: `docs/OWNER_APPROVED_UX_BRAWL_PIER_2026-12-23.md`.
+
 ## 2026-12-14: release audit answers (owner interview, round 1)
 
 - **Scope before December 25:** all audit blockers, the main should-fix items, the missing cabinet symbols and the story pictures. Host poses and extra effects stay out.
@@ -102,3 +118,16 @@ The checkout at `C:\Templar Archives\Boardwalk Bets` is clean on `main` at `8a10
 - **Stage Backdrop (`05emptycharacterstage.jpg`):** Retained as an opaque `960×540` RGB JPEG stage layer inside `character_anchor` behind transparent `400×600` RGBA character PNGs (`Backwoods`, `Master`, `Cinderella`), avoiding unnecessary alpha re-synthesis.
 - **Data Separation:** Isolated Tennessee Talkin’ dialogue, stage tiers, Butterfly upgrade map, Golden Egg rewards, Mother Goose Storybook tales (Golden Goose playable + 4 data-defined planned slots), and bounded story role in `public/src/tennessee.js`.
 - **Save Compatibility:** Kept `SAVE_VERSION = 2` with optional `tennessee` fields (`stageLevel`, `visits`, `storySpins`, `storyComplete`, `pendingEgg`) and `pendingRound` extensions (`butterflyTransform`, `goldenEgg`) so existing v1/v2 saves remain 100% compatible.
+
+## 2026-12-23: Big Vault wheel, card tables, bars, touch stick and fight ending
+
+- **Velvet Vault roulette:** the table is gone. One large wheel stands in the room, is tapped to spin, and has a two-row bet bar under the picture. Number bets still pay 12x.
+- **Card tables:** blackjack in the Seafarer Casino and Velvet Vault, five-card draw against the house in the Promenade Casino. Bets settle when a hand ends, and leaving mid-hand stands. A free hand never costs Bread. The Seafarer's lower table keeps Lucky Deal.
+- **Bars:** the Seafarer Bar (Bongo Benny) and the Velvet Vault Bar (Top-Shelf Teddy) sell drinks for a little Bread, with a toast and a tip.
+- **Tables the paintings lack are drawn in code.** New room paintings are optional.
+- **Controls:** the touch stick tops out at 68% of keyboard speed. Enter presses the main button, Tab and the arrows move the highlight. The fight result replaces the fight, with Return first.
+- **Tennessee Wild:** both Tennessee machines place a Rhinestone Wild on every spin. The butterfly may add a win but never remove one.
+- **Free Play wins** are sized by the layout's price (9, 15 or 25), so big layouts pay fairly. Bonus mode keeps its near-constant bonuses.
+- **Bets are fixed by layout.** The BET + and - buttons are gone.
+- **Settings save as they change.** Loading a save file asks first and keeps the current game under Last Adventure.
+- **Machines open on purpose only:** Enter, the Play button, or a tap on the machine. Walking onto its mat no longer opens it. Doors still work by walking through.

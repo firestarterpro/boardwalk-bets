@@ -1,5 +1,5 @@
 import { playVoice, stopVoice } from '../audio/voice.js';
-import { setMusic } from '../audio/music.js';
+import { setMusic, MUSIC_VIBES } from '../audio/music.js';
 import {
   BOARDS,
   CABINETS,
@@ -11,7 +11,7 @@ import {
   revealGoldenEgg,
   settleRound,
 } from './game.js';
-import { STORY, THEMES, VENUES, getBonusTiers } from './content.js';
+import { STORY, THEMES, VENUES, getBonusTiers, gridSpinCost } from './content.js';
 import { exportSave, importSave, isStale, loadSaveWithStatus, emptySave, persistSave, replaceSave, validateSave, SAVE_KEY } from './storage.js';
 import { playSound } from '../audio/audio.js';
 import { createCabinetController } from '../slots/cabinet-ui.js';
@@ -26,8 +26,13 @@ import {
   hasLineOfAccess,
   pickTapTarget,
 } from '../world/world-maps.js';
-import { getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
+import { SHIP_NPCS, getActiveSceneNpcs, stepSceneNpcs } from '../world/npcs.js';
 import { openLiveBrawl } from '../brawl/brawl.js';
+import { SHOP_CATEGORIES, SHOP_ITEMS, purchaseShopItem } from '../world/pier-shop.js';
+import { ROULETTE_RED, VAULT_WHEEL, createVaultRoulette, rouletteHistory } from '../world/vault-roulette.js';
+import { openBlackjack, openFiveCardDraw } from '../world/card-tables.js';
+import { BARS, openBar } from '../world/ship-bar.js';
+import { installFocusNav } from './focus-nav.js';
 import { HERO_ORDER, PLAYABLE_HEROES, getHeroCabinetAffinity, getPlayableHero } from '../world/heroes.js';
 import {
   drawWorldStoryLayer,
@@ -63,18 +68,33 @@ const palette = {
   lounge: ['#162837', '#24486e', '#31587b', '#26415d'],
   deck: ['#153344', '#375a60', '#385c66', '#396978'],
   vip: ['#28102b', '#521b42', '#702854', '#d4a94f'],
+  emporium: ['#3a2617', '#6c492a', '#9c6c3f', '#e0be78'],
+  boutique: ['#2d1b26', '#613448', '#8d4c63', '#e5c17d'],
 };
 
+// Tables, bars and shop counters. box is the solid furniture: standing within reach of its edge, or
+// tapping it, uses it. sign is the label above it, at [x, y].
 const PIT_TABLES = {
   casino: [
-    { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
-    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Spin the Lucky Wheel', title: 'Seafarer Lucky Wheel' },
+    { id: 'seafarer-blackjack', kind: 'pit-table', game: 'blackjack', x: 6.7, y: 5.3, box: { x1: 4.9, y1: 4.2, x2: 7.9, y2: 6.45 }, sign: ['BLACKJACK', 6.75, 4.5], prompt: 'Play Blackjack', title: 'Seafarer Blackjack' },
+    { id: 'seafarer-21', kind: 'pit-table', game: 'high-card', x: 6.7, y: 7.4, box: { x1: 4.9, y1: 6.45, x2: 7.9, y2: 8.7 }, sign: ['LUCKY DEAL', 6.75, 6.7], prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
+    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, box: { x1: 10.1, y1: 4.2, x2: 13.1, y2: 8.7 }, prompt: 'Play Seafarer Roulette', title: 'Seafarer Roulette' },
+    { id: 'seafarer-bar', kind: 'pit-table', game: 'bar', bar: 'seafarer', x: 14.5, y: 2.3, box: { x1: 12.2, y1: 1, x2: 16.4, y2: 3.4 }, sign: ['BAR', 14.6, 2.6], prompt: 'Order at the Seafarer Bar', title: 'Seafarer Bar' },
   ],
   lounge: [
-    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Spin the Lucky Wheel', title: 'Promenade Lucky Wheel' },
+    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, box: { x1: 10, y1: 5.2, x2: 12.9, y2: 7.4 }, prompt: 'Play Promenade Roulette', title: 'Promenade Roulette' },
+    { id: 'promenade-poker', kind: 'pit-table', game: 'poker', x: 15.57, y: 6.3, box: { x1: 13.8, y1: 5.2, x2: 16.9, y2: 7.4 }, sign: ['POKER', 15.57, 5.2], drawn: true, prompt: 'Play Five-Card Draw', title: 'Promenade Five-Card Draw' },
   ],
   vip: [
-    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin the Velvet Vault Wheel', title: 'Velvet Vault Lucky Wheel' },
+    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: VAULT_WHEEL.x, y: VAULT_WHEEL.y, tapRadius: VAULT_WHEEL.r, box: { x1: 7, y1: 5.05, x2: 11, y2: 9.05 }, prompt: 'Play Velvet Vault Roulette', title: 'Velvet Vault Roulette' },
+    { id: 'velvet-vault-blackjack', kind: 'pit-table', game: 'blackjack', x: 14, y: 8.1, box: { x1: 12.75, y1: 7.5, x2: 15.25, y2: 8.8 }, sign: ['BLACKJACK', 14, 7.3], drawn: true, prompt: 'Play Vault Blackjack', title: 'Velvet Vault Blackjack' },
+    { id: 'velvet-vault-bar', kind: 'pit-table', game: 'bar', bar: 'vault', x: 8.93, y: 2.3, box: { x1: 6.75, y1: 1, x2: 11.15, y2: 3.25 }, sign: ['BAR', 8.93, 2.75], prompt: 'Order at the Vault Bar', title: 'Velvet Vault Bar' },
+  ],
+  emporium: [
+    { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9, y: 3.6, box: { x1: 5.6, y1: 2.3, x2: 12.4, y2: 4.4 }, sign: ['TAP TO SHOP', 9, 3.9], prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
+  ],
+  boutique: [
+    { id: 'boutique-counter', kind: 'pit-table', game: 'shop-boutique', x: 6.3, y: 3.6, box: { x1: 4.3, y1: 2.3, x2: 13, y2: 4.3 }, sign: ['TAP TO SHOP', 6.3, 3.8], prompt: 'Browse Boardwalk Boutique', title: 'Boardwalk Boutique' },
   ],
 };
 
@@ -85,12 +105,14 @@ const WORLD_SIGNS = {
   boardwalk: [
     { to: 'corridor', x: 9, y: 2.75, text: 'CASINO SHIP' },
     { words: true, x: 4.2, y: 5.1, text: 'BOARDWALK WORDS' },
+    { to: 'emporium', x: 15.2, y: 5.9, text: 'SOUVENIR EMPORIUM' },
+    { to: 'boutique', x: 15.2, y: 8.6, text: 'BOARDWALK BOUTIQUE' },
   ],
   corridor: [
     { to: 'casino', x: 9, y: 2.35, text: `SEAFARER CASINO · ${BOARDS.casino.machines.length} SLOTS` },
     { to: 'lounge', x: 14.3, y: 4.15, text: `PROMENADE CASINO · ${BOARDS.lounge.machines.length} SLOTS` },
     { to: 'boardwalk', x: 9, y: 10.65, text: 'ATLANTIC BOARDWALK' },
-    { to: 'vip', x: 2, y: 4.15, text: 'VELVET VAULT' },
+    { to: 'vip', x: 2, y: 4.15, text: `VELVET VAULT · ${BOARDS.vip.machines.length} SLOTS` },
   ],
   casino: [
     { to: 'corridor', x: 9, y: 10.35, text: 'SHIP CORRIDOR' },
@@ -99,6 +121,8 @@ const WORLD_SIGNS = {
   lounge: [{ to: 'corridor', x: 9, y: 10.6, text: 'SHIP CORRIDOR' }],
   deck: [{ to: 'casino', x: 9, y: 11, text: 'SEAFARER CASINO' }],
   vip: [{ to: 'corridor', x: 15.6, y: 4.3, text: 'SHIP CORRIDOR' }],
+  emporium: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
+  boutique: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
 };
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const touchScreen = window.matchMedia('(pointer: coarse)');
@@ -117,7 +141,12 @@ let offlineTimer = 0;
 let welcomeCard = null; // the christmas.js module while its card is on screen
 let menuIsHome = true; // false when the menu was opened on top of a game in progress
 
-function getWorldViewRect(width, height) {
+function getWorldViewRect(width, height, dtMs = 0) {
+  const rect = roomViewRect(width, height);
+  return world.scene === 'vip' ? vaultRoulette.view(rect, width, height, dtMs) : rect;
+}
+
+function roomViewRect(width, height) {
   if (height > width) {
     const h = height;
     const w = h * (18 / 12);
@@ -132,12 +161,27 @@ const worldArt = {};
 const cabinetSprites = {};
 const npcWalkSheets = {};
 const dizzyNpcs = new Map();
+
+// Saves the changed copy and adopts it. False means nothing changed.
+function commitSave(next) {
+  if (!writeSave(() => persistSave(next, save))) return false;
+  Object.assign(save, next);
+  return true;
+}
+
+// Made before renderWorld() first runs, which draws it
+const vaultRoulette = createVaultRoulette({
+  context,
+  getSave: () => save,
+  commit: commitSave,
+  onUpdate: () => updateWallet(),
+  onResize: () => resizeCanvas(),
+});
 let artwork = {};
 let walkingFrames;
 let legacyNpcFrames;
 let stagedWalking = false;
 let lastDoorTransitionAt = 0;
-let lastCabinetExitAt = 0;
 let lastRenderTs = 0;
 let activeSceneNpcs = [];
 
@@ -281,7 +325,8 @@ function updateWallet() {
     : 'Playing offline · progress saves on this device';
   document.body.classList.toggle('reduce-motion', Boolean(save.settings.reducedMotion));
   $('sound-toggle').classList.toggle('selected', Boolean(save.settings.sound));
-  $('sound-toggle').textContent = save.settings.sound ? '♪' : '🔇';
+  $('sound-toggle').innerHTML = save.settings.sound ? '♪ <span>Sound</span>' : '🔇 <span>Muted</span>';
+  refreshRewardInbox();
 }
 
 function resizeCanvas() {
@@ -302,19 +347,24 @@ function renderWorld(timestamp = 0) {
 
   const board = BOARDS[world.scene];
   const base = palette[world.scene];
+  const dtMs = lastRenderTs ? Math.min(80, Math.max(0, timestamp - lastRenderTs)) : 16;
+  lastRenderTs = timestamp;
 
   if (avatar.scene !== world.scene || save.settings.reducedMotion || Math.hypot(avatar.x - world.x, avatar.y - world.y) > 1.5) {
     Object.assign(avatar, world);
   } else {
-    avatar.x += (world.x - avatar.x) * 0.22;
-    avatar.y += (world.y - avatar.y) * 0.22;
+    // Same glide on every screen, whether it draws 60 or 120 times a second
+    const glide = 1 - Math.exp(-dtMs / 65);
+    avatar.x += (world.x - avatar.x) * glide;
+    avatar.y += (world.y - avatar.y) * glide;
   }
 
   context.clearRect(0, 0, width, height);
   context.fillStyle = '#0e171d';
   context.fillRect(0, 0, width, height);
 
-  const rect = getWorldViewRect(width, height);
+  if (world.scene !== 'vip') vaultRoulette.leave();
+  const rect = getWorldViewRect(width, height, dtMs);
   const sceneArt = worldArt[world.scene];
 
   if (sceneArt?.complete && sceneArt.naturalWidth) {
@@ -323,8 +373,6 @@ function renderWorld(timestamp = 0) {
     renderProceduralWorld(rect, board, base);
   }
 
-  const dtMs = lastRenderTs ? Math.min(80, Math.max(0, timestamp - lastRenderTs)) : 16;
-  lastRenderTs = timestamp;
   activeSceneNpcs = stepSceneNpcs(world.scene, dtMs, world);
 
   const target = getInteractable();
@@ -332,10 +380,14 @@ function renderWorld(timestamp = 0) {
   drawDoorIndicators(rect);
   drawCabinetMats(rect, target, timestamp);
   drawWorldStoryLayer(context, world.scene, rect, save, timestamp);
+  drawCodeTables(rect, target);
+  if (world.scene === 'vip') vaultRoulette.draw(rect, timestamp, target?.game === 'vip');
   drawStandingThings(rect, target);
   drawWorldSigns(rect);
+  drawTableSigns(rect, target);
   drawCabinetPlates(rect, target);
   drawNpcTags(rect, timestamp);
+  if (world.scene === 'vip') vaultRoulette.drawBubbles(rect, getPlayableHero(save.settings.avatarIndex ?? 0).id, width);
   if (showCollisionDebug) {
     drawCollisionDebug(context, rect, world.scene, world, target);
   }
@@ -345,7 +397,7 @@ function renderWorld(timestamp = 0) {
   const touch = touchScreen.matches;
   const showTarget = target && (target.kind !== 'npc' || save.discovered.includes('corridor'));
   $('world-prompt').textContent = showTarget
-    ? `${target.prompt} · ${touch ? 'Tap the button below' : 'Press Enter'}`
+    ? `${target.prompt} · ${touch ? 'Tap the gold button' : 'Press Enter'}`
     : sceneGuidance();
   $('world-prompt').classList.toggle('visible', true);
   $('interact-button').disabled = !target;
@@ -474,6 +526,81 @@ function drawWorldSigns(rect) {
   }
 }
 
+// Name tags for the card tables and bars. Tapping one uses the table.
+function drawTableSigns(rect, target) {
+  for (const table of PIT_TABLES[world.scene] ?? []) {
+    if (!table.sign || vaultRoulette.isOpen()) continue;
+    const [text, x, y] = table.sign;
+    const cx = rect.x + x * rect.unit;
+    const box = labelBox(text, cx, rect.y + y * rect.unit, labelSize(rect), ...labelEdges(rect, cx));
+    drawLabel(box, 'rgba(24, 16, 12, 0.9)', '#ffe8a3', target?.id === table.id ? '#ffe082' : '#8d7a5a');
+    labelHits.push({ ...box, target: table });
+  }
+}
+
+// The tables the room paintings do not have: an oval for poker, a half-moon for blackjack
+function drawCodeTables(rect, target) {
+  const u = rect.unit;
+  for (const table of PIT_TABLES[world.scene] ?? []) {
+    if (!table.drawn) continue;
+    const poker = table.game === 'poker';
+    const cx = rect.x + table.x * u;
+    const cy = rect.y + table.y * u;
+    const shape = (grow, drop = 0) => {
+      context.beginPath();
+      if (poker) context.ellipse(cx, cy + drop, 1.58 * u + grow, 0.86 * u + grow, 0, 0, Math.PI * 2);
+      else {
+        const w = 1.2 * u + grow;
+        context.moveTo(cx - w, cy - 0.45 * u - grow + drop);
+        context.lineTo(cx + w, cy - 0.45 * u - grow + drop);
+        context.bezierCurveTo(cx + w, cy + 0.85 * u + grow + drop, cx - w, cy + 0.85 * u + grow + drop, cx - w, cy - 0.45 * u - grow + drop);
+        context.closePath();
+      }
+    };
+    context.save();
+    context.fillStyle = 'rgba(0, 0, 0, 0.4)';
+    shape(u * 0.06, u * 0.3);
+    context.fill();
+    context.fillStyle = '#3d1a10';
+    shape(0, u * 0.2);
+    context.fill();
+    context.fillStyle = '#7b3f22';
+    shape(0);
+    context.fill();
+    context.strokeStyle = target?.id === table.id ? '#ffe082' : '#d4a94f';
+    context.lineWidth = target?.id === table.id ? 3.5 : 2;
+    context.stroke();
+    context.fillStyle = poker ? '#1d6b4a' : '#1f5f6b';
+    shape(-u * 0.15);
+    context.fill();
+    context.strokeStyle = 'rgba(247, 220, 111, 0.55)';
+    context.lineWidth = 1.2;
+    shape(-u * 0.24);
+    context.stroke();
+    const spots = poker
+      ? [[-0.95, 0], [-0.75, 0], [0.75, 0], [0.95, 0], [-0.2, 0.36], [0, 0.36], [0.2, 0.36]]
+      : [[-0.12, -0.2], [0.12, -0.2], [-0.66, 0.02], [-0.48, 0.07], [0.48, 0.07], [0.66, 0.02]];
+    spots.forEach(([dx, dy], i) => {
+      context.fillStyle = i % 3 === 1 ? '#a3303c' : '#fdf6e4';
+      context.strokeStyle = 'rgba(30, 20, 10, 0.6)';
+      context.lineWidth = 0.8;
+      context.beginPath();
+      context.roundRect(cx + dx * u - u * 0.075, cy + dy * u - u * 0.11, u * 0.15, u * 0.22, 2);
+      context.fill();
+      context.stroke();
+    });
+    ['#e74c3c', '#f1c40f', '#3498db'].forEach((color, i) => {
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(cx + (i - 1) * u * 0.17, cy + (poker ? -0.15 : 0.22) * u, u * 0.07, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = '#fff6dc';
+      context.stroke();
+    });
+    context.restore();
+  }
+}
+
 function drawCabinetMats(rect, target, timestamp) {
   const machines = BOARDS[world.scene]?.machines;
   if (!machines?.length) return;
@@ -571,7 +698,24 @@ function drawStandingThings(rect, target) {
   }));
   for (const npc of sceneNpcs()) {
     const step = npc.isMoving ? (npc.walkStep ?? 0) : 0;
-    things.push({ y: npc.y, draw: () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step) });
+    const draw = () => drawSpriteAt(rect, npc.x, npc.y, npc.facing, npc.avatarIndex, npc.walkSheet ?? null, false, step);
+    things.push({
+      y: npc.y,
+      draw: npc.counterY === undefined ? draw : () => {
+        // A bartender shows only above the painted counter
+        context.save();
+        context.beginPath();
+        context.rect(rect.x, rect.y, rect.w, npc.counterY * rect.unit);
+        context.clip();
+        draw();
+        context.restore();
+      },
+    });
+  }
+  if (world.scene === 'vip') {
+    for (const actor of vaultRoulette.actors(getPlayableHero(save.settings.avatarIndex ?? 0).id)) {
+      things.push({ y: actor.y, draw: () => drawSpriteAt(rect, actor.x, actor.y, actor.facing, actor.avatarIndex, actor.walkSheet, false, 0) });
+    }
   }
   things.push({ y: avatar.y + 0.01, draw: () => drawPlayer(rect) });
   things.sort((a, b) => a.y - b.y);
@@ -761,13 +905,18 @@ function sceneGuidance() {
   }
   if (world.scene === 'vip') {
     return touch
-      ? 'Welcome to The Velvet Vault! Tap the big table to play.'
-      : 'Welcome to The Velvet Vault! Spin the High-Roller Table or return east.';
+      ? 'Welcome to The Velvet Vault! Tap the big wheel to play.'
+      : 'Welcome to The Velvet Vault! Walk up to the big wheel, the bar or the blackjack table.';
   }
   if (world.scene === 'deck') return `Welcome to the Observation Deck! ${touch ? 'Tap' : 'Approach'} Lady Starlight.`;
+  if (world.scene === 'emporium' || world.scene === 'boutique') {
+    return touch
+      ? 'Tap the counter to see what is for sale. The door at the bottom goes back to the boardwalk.'
+      : 'Walk up to the counter to shop, or head south to leave.';
+  }
   if (touch) return 'Tap where you want to walk. Tap a machine to play.';
-  if (world.scene === 'lounge') return 'Walk into or click any Promenade cabinet, Cinderella Encore, the Lucky Wheel, or Cargo Shuffle.';
-  return 'Walk into or click any slot machine, card table, or character!';
+  if (world.scene === 'lounge') return 'Walk up to a machine or table and press Enter, or click it to play.';
+  return 'Walk up to a machine, table or person and press Enter, or click them.';
 }
 
 function getInteractable() {
@@ -785,8 +934,11 @@ function getInteractable() {
   const exit = board.exits.find(item => isExitOpen(item) && nearAndClear(item.x, item.y, 1.35));
   if (exit) return { ...exit, kind: 'exit' };
 
-  const pit = (PIT_TABLES[world.scene] ?? []).find(t => Math.hypot(world.x - t.x, world.y - t.y) < 1.95);
-  if (pit) return pit;
+  const pit = (PIT_TABLES[world.scene] ?? [])
+    .map(table => ({ table, far: distanceToTable(table) }))
+    .filter(({ table, far }) => far < (table.box ? 0.8 : 1.95))
+    .sort((a, b) => a.far - b.far)[0];
+  if (pit) return pit.table;
 
   if (world.scene === 'boardwalk' && nearAndClear(WORDS_BOOTH.x, WORDS_BOOTH.y, 1.8)) return WORDS_BOOTH;
 
@@ -800,6 +952,11 @@ function getInteractable() {
   if (npc) return { kind: 'npc', ...npc, prompt: `Talk to ${npc.name}` };
 
   return null;
+}
+
+function distanceToTable({ x, y, box }) {
+  if (!box) return Math.hypot(world.x - x, world.y - y);
+  return Math.hypot(Math.max(box.x1 - world.x, 0, world.x - box.x2), Math.max(box.y1 - world.y, 0, world.y - box.y2));
 }
 
 // The machine whose front mat is closest to the hero, out of those that pass the test
@@ -857,8 +1014,10 @@ function refreshWorldHeading() {
 function move(dx, dy, speedMult = 1) {
   if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden') || document.activeElement?.tagName === 'INPUT') return;
   if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
-  const direction = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-  world.facing = direction;
+  // On a diagonal keep facing the way she already is, so the sprite does not flicker between two sides
+  const wasSideways = world.facing === 'left' || world.facing === 'right';
+  const sideways = Math.abs(dx) * (wasSideways ? 1.3 : 1) >= Math.abs(dy) * (wasSideways ? 1 : 1.3);
+  world.facing = sideways ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   stepFrame++;
   const stepSize = 0.48 * speedMult;
   const nextX = world.x + dx * stepSize;
@@ -872,7 +1031,8 @@ function move(dx, dy, speedMult = 1) {
     world.y = nextY;
   }
   save.location = { scene: world.scene, x: world.x, y: world.y, facing: world.facing };
-  writeSave(() => persistSave(save), true);
+  if (!unsavedSince) unsavedSince = performance.now();
+  else if (performance.now() - unsavedSince > 1000) saveSteps();
 
   // Fluid walk-through doors (no Enter needed)
   const now = performance.now();
@@ -887,22 +1047,18 @@ function move(dx, dy, speedMult = 1) {
       return;
     }
   }
+}
 
-  // Bump-to-enter slot cabinet when walking onto its front mat while facing it. Not while walking
-  // to a tapped spot: she tapped the floor beyond it, not the machine.
-  if (!tapWalkTarget && now - lastCabinetExitAt > 700) {
-    const bay = nearestMachine(
-      m => Math.hypot(world.x - m.approachX, world.y - m.approachY) < 0.72 && world.facing === m.requiredFacing
-    );
-    if (bay) {
-      playSound('uiClick', save.settings);
-      openCabinet(bay.id, bay);
-    }
-  }
+// Walking saves about once a second, when she stops, and when the game is put away
+let unsavedSince = 0;
+function saveSteps() {
+  if (!unsavedSince) return;
+  unsavedSince = 0;
+  writeSave(() => persistSave(save), true);
 }
 
 function interact() {
-  if (cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
+  if (entryScene || vaultRoulette.isOpen() || cabinetUI.getActiveId() || !$('modal-layer').classList.contains('hidden') || !$('main-menu').classList.contains('hidden')) return;
   const target = getInteractable();
   if (target) activateTarget(target);
 }
@@ -973,6 +1129,57 @@ function showWorld() {
   resizeCanvas();
 }
 
+let entryScene = false; // true while a machine's power-up scene plays, so she cannot walk or open anything
+
+function shouldSkipCutscene(id) {
+  return Boolean(save.settings?.reducedMotion || save.settings?.skipCutscenesGlobal || save.settings?.skipCutscenesByMachine?.[id]);
+}
+
+function playCabinetEntryCutscene(id, onReady) {
+  if (shouldSkipCutscene(id)) {
+    onReady();
+    return;
+  }
+  const existing = document.getElementById('cabinet-cutscene-overlay');
+  existing?.remove();
+  const title = CABINETS[id]?.title ?? id;
+  const overlay = document.createElement('div');
+  overlay.id = 'cabinet-cutscene-overlay';
+  overlay.className = 'cabinet-cutscene-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', `Entering ${title}`);
+  overlay.innerHTML = `
+    <div class="cabinet-cutscene-card">
+      <div class="cabinet-power-beam" aria-hidden="true"></div>
+      <p class="eyebrow">APPROACHING CABINET</p>
+      <h2>${title}</h2>
+      <p class="cabinet-cutscene-hint">Powering up… Tap, click, or press any key to skip</p>
+    </div>
+  `;
+  document.body.append(overlay);
+  keys.clear();
+  entryScene = true;
+  let done = false;
+  // The key or tap that skips the scene must not also press what is underneath
+  const skipKey = (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) finish();
+  };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    entryScene = false;
+    window.removeEventListener('keydown', skipKey, true);
+    overlay.remove();
+    onReady();
+  };
+  const timer = window.setTimeout(finish, 1200);
+  overlay.addEventListener('click', finish);
+  window.addEventListener('keydown', skipKey, true);
+}
+
 function openCabinet(id, placement, recovering = false) {
   if (save.pendingRound && save.pendingRound.cabinetId !== id) {
     openModal(
@@ -983,33 +1190,41 @@ function openCabinet(id, placement, recovering = false) {
     );
     return;
   }
-  const next = structuredClone(save);
-  if (!recovering && placement) {
-    next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
-  }
-  next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
-  let hotHandsApplied = false;
-  if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
-    next.bonuses[id].charge = 2;
-    next.hotHands = false;
-    hotHandsApplied = true;
-  }
-  if (CABINETS[id]?.isTennesseeTheme && !recovering) {
-    next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
-  }
-  if (!writeSave(() => persistSave(next, save))) return;
-  Object.assign(save, next);
-  keys.clear();
-  bet = save.cabinets[id].bet ?? 10;
-  $('world-screen').classList.add('hidden');
-  $('cabinet-screen').classList.remove('hidden');
-  cabinetUI.open(id, save, bet, artwork);
-  syncMusic();
-  if (hotHandsApplied) {
-    cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
-  }
-  refreshFavorite();
-  updateWallet();
+  const launch = () => {
+    const next = structuredClone(save);
+    if (!recovering && placement) {
+      next.returnContext = { ...world, placementId: placement.placementId, cabinetId: id };
+    }
+    next.cabinets[id] ??= { nextSequence: (save.pendingRound?.sequence ?? 0) + 1, bet: 10 };
+    let hotHandsApplied = false;
+    if (next.hotHands && getBonusTiers(id) && next.bonuses?.[id] && !next.bonuses[id].pendingPrize && next.bonuses[id].charge < 2) {
+      next.bonuses[id].charge = 2;
+      next.hotHands = false;
+      hotHandsApplied = true;
+    }
+    if (CABINETS[id]?.isTennesseeTheme && !recovering) {
+      next.cabinets[id].visits = (next.cabinets[id].visits ?? 0) + 1;
+    }
+    const activeGrid = next.cabinets[id].grid ?? CABINETS[id]?.defaultGrid ?? 'classic';
+    bet = gridSpinCost(activeGrid);
+    next.cabinets[id].bet = bet;
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    keys.clear();
+    $('world-screen').classList.add('hidden');
+    $('cabinet-screen').classList.remove('hidden');
+    $('cabinet-screen').classList.toggle('speakeasy-mode', Boolean(placement?.speakeasy || world.scene === 'vip'));
+    cabinetUI.open(id, save, bet, artwork);
+    syncMusic();
+    if (hotHandsApplied) {
+      cabinetUI.showWinMessage('🔥 HOT HANDS from your Brawl KO! Bonus started at 2/4 charge!', 'positive');
+    }
+    refreshFavorite();
+    refreshRewardInbox();
+    updateWallet();
+  };
+  if (recovering) launch();
+  else playCabinetEntryCutscene(id, launch);
 }
 
 function writeSave(action, quiet = false) {
@@ -1096,12 +1311,13 @@ function spin(useTicket = false) {
   }
   if (!useTicket && save.settings.creditRisk === 'virtual' && save.credits < bet) {
     openModal(
-      'Ready for another spin?',
-      '<p class="modal-lede">Add 100 free virtual credits or switch to Free Play.</p>',
+      `Need ${bet} Credits to Spin`,
+      `<p class="modal-lede">This layout costs <strong>${bet} Credits</strong> per spin and you currently have <strong>${save.credits} Bread (Credits)</strong>. Add 100 free virtual credits or switch to Free Play—your story and progress stay intact.</p>`,
       [
-        { label: 'Add 100 free credits', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
-        { label: 'Switch to Free Play', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free' } }) },
-      ]
+        { label: 'Add 100 free credits', className: 'bonus-button', run: () => continueWithoutStake({ ...save, credits: save.credits + 100 }) },
+        { label: 'Switch to Free Play', className: 'spin-button', run: () => continueWithoutStake({ ...save, settings: { ...save.settings, creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' } }) },
+      ],
+      'LOW VIRTUAL CREDITS'
     );
     return;
   }
@@ -1147,7 +1363,6 @@ function returnToWorld() {
     persistSave(next, save);
     Object.assign(save, next);
   })) return;
-  lastCabinetExitAt = performance.now();
   Object.assign(world, save.location);
   refreshWorldHeading();
   updateWallet();
@@ -1162,6 +1377,10 @@ function resumeCabinet(id) {
 }
 
 function openModal(title, content, actions = [], kicker = 'BOARDWALK DYNAMITE') {
+  // Another pop-up taking over counts as leaving this one, so a card hand is settled before it goes
+  const unfinished = pendingClose;
+  pendingClose = null;
+  unfinished?.();
   keys.clear();
   $('modal-title').textContent = title;
   $('modal-kicker').textContent = kicker;
@@ -1176,16 +1395,19 @@ function openModal(title, content, actions = [], kicker = 'BOARDWALK DYNAMITE') 
       return button;
     })
   );
+  // Enter presses the main button: the first one that is not a quiet way out
+  const main = [...$('modal-actions').children].find(button => !button.classList.contains('quiet-button'));
+  main?.setAttribute('data-main', '');
   $('modal-layer').classList.remove('hidden');
-  $('modal-close').focus();
+  (main ?? $('modal-actions').firstElementChild ?? $('modal-close')).focus({ preventScroll: true });
+  document.querySelector('.modal-card').scrollTop = 0;
 }
 
 function closeModal() {
-  if (pendingClose) {
-    pendingClose();
-    pendingClose = null;
-  }
+  const after = pendingClose;
+  pendingClose = null;
   $('modal-layer').classList.add('hidden');
+  after?.();
 }
 
 function openJournal() {
@@ -1269,7 +1491,7 @@ function openDestinations() {
 function refreshFavorite() {
   const id = cabinetUI.getActiveId();
   const enabled = Boolean(id && save.favorites?.includes(id));
-  $('favorite-toggle').textContent = enabled ? '★' : '☆';
+  $('favorite-toggle').innerHTML = `${enabled ? '★' : '☆'} <span>Star</span>`;
   $('favorite-toggle').setAttribute('aria-pressed', String(enabled));
 }
 
@@ -1336,44 +1558,49 @@ function openSettings() {
         </select>
       </label>
       <label class="toggle-row">Reduce motion<input id="motion-toggle" type="checkbox"></label>
-      <label class="toggle-row">Sound effects<input id="sound-pref" type="checkbox"></label>
+      <label class="toggle-row">Skip all cabinet entry cutscenes<input id="skip-cutscenes-toggle" type="checkbox" ${save.settings.skipCutscenesGlobal ? 'checked' : ''}></label>
+      <label class="toggle-row">All sound<input id="sound-pref" type="checkbox"></label>
       <label class="toggle-row">Music<input id="music-pref" type="checkbox"></label>
+      <label>Music Vibe
+        <select id="music-vibe-select">
+          ${MUSIC_VIBES.map(v => `<option value="${v.id}" ${(save.settings.musicVibe ?? 'auto') === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}
+        </select>
+      </label>
       <label class="toggle-row">Character voices<input id="voice-pref" type="checkbox"></label>
       <label class="volume-row"><span>Volume (<span id="vol-readout">${volPct}%</span>)</span>
         <input id="volume-slider" type="range" min="0" max="100" step="5" value="${volPct}">
       </label>
       <label class="toggle-row">Portrait cabinet layout<input id="orientation-toggle" type="checkbox"></label>
     </div>`,
-    [
-      {
-        label: 'Save Settings',
-        run: () => {
-          const settings = {
-            ...save.settings,
-            matchProfile: $('profile-select').value,
-            bonusIntensity: $('intensity-select').value,
-            creditRisk: $('risk-select').value,
-            reducedMotion: $('motion-toggle').checked,
-            sound: $('sound-pref').checked,
-            music: $('music-pref').checked,
-            voice: $('voice-pref').checked,
-            volume: Number($('volume-slider').value) / 100,
-            portrait: $('orientation-toggle').checked,
-          };
-          const next = { ...save, settings };
-          if (!writeSave(() => persistSave(next, save))) return;
-          Object.assign(save, next);
-          if (!settings.voice || !settings.sound) stopVoice();
-          syncMusic();
-          updateWallet();
-          $('cabinet-art').classList.toggle('portrait-mode', settings.portrait);
-          if (cabinetUI.getActiveId()) cabinetUI.renderModeAndStake(save, bet);
-          closeModal();
-        },
-      },
-    ],
+    [{ label: 'Done', run: closeModal }],
     'ACCESSIBILITY & PLAY'
   );
+  // Every change is kept at once, so closing with the X loses nothing
+  const applySettings = () => {
+    const settings = {
+      ...save.settings,
+      matchProfile: $('profile-select').value,
+      bonusIntensity: $('intensity-select').value,
+      creditRisk: $('risk-select').value,
+      reducedMotion: $('motion-toggle').checked,
+      skipCutscenesGlobal: Boolean($('skip-cutscenes-toggle')?.checked),
+      sound: $('sound-pref').checked,
+      music: $('music-pref').checked,
+      musicVibe: $('music-vibe-select')?.value ?? 'auto',
+      voice: $('voice-pref').checked,
+      volume: Number($('volume-slider').value) / 100,
+      portrait: $('orientation-toggle').checked,
+    };
+    const next = { ...save, settings };
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+    if (!settings.voice || !settings.sound) stopVoice();
+    syncMusic();
+    updateWallet();
+    $('cabinet-art').classList.toggle('portrait-mode', settings.portrait);
+    if (cabinetUI.getActiveId()) cabinetUI.renderModeAndStake(save, bet);
+    syncMainMenuMode();
+  };
 
   $('profile-select').value = save.settings.matchProfile === 'free' ? 'easy' : save.settings.matchProfile;
   $('intensity-select').value = save.settings.bonusIntensity;
@@ -1393,6 +1620,7 @@ function openSettings() {
     $('intensity-select').value = preset === 'super' ? 'quick' : 'standard';
     $('risk-select').value = preset === 'free' ? 'free' : 'virtual';
   });
+  document.querySelector('.settings-list').addEventListener('change', applySettings);
 }
 
 function selectGrid(gridId) {
@@ -1401,13 +1629,17 @@ function selectGrid(gridId) {
   const phase = cabinetUI.getPhase();
   if (phase === 'spinning' || phase === 'stopping' || phase === 'cascading') return;
   const state = save.cabinets[id];
-  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId } } };
+  const gridCost = gridSpinCost(gridId);
+  const next = { ...save, cabinets: { ...save.cabinets, [id]: { ...state, grid: gridId, bet: gridCost } } };
   if (writeSave(() => persistSave(next, save))) {
     Object.assign(save, next);
+    bet = gridCost;
     playSound('uiClick', save.settings);
     cabinetUI.renderIdleReels(save);
     cabinetUI.renderBonusTrack(save);
-    cabinetUI.showWinMessage(`Switched to ${gridId === 'classic' ? '3×3 Classic' : gridId === 'tower' ? '3×5 Tower' : '5×5 Grand Tower'}.`, 'soft');
+    cabinetUI.renderModeAndStake(save, bet);
+    const label = gridId === 'classic' ? '3×3 Classic (9 Credits)' : gridId === 'tower' ? '3×5 Tower (15 Credits)' : '5×5 Grand Tower (25 Credits)';
+    cabinetUI.showWinMessage(`Switched to ${label}.`, 'soft');
   }
 }
 
@@ -1461,8 +1693,25 @@ $('save-import').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    adoptSave(importSave(await file.text()));
-    if (!showPendingRoundRecovery()) showPendingBonusRecovery();
+    const incoming = importSave(await file.text());
+    const load = () => {
+      const loaded = writeSave(() => {
+        setAdventureAside();
+        adoptSave(incoming);
+      });
+      if (loaded && !showPendingRoundRecovery()) showPendingBonusRecovery();
+    };
+    if (hasProgress(save)) {
+      openModal(
+        'Load this saved game?',
+        `<p class="modal-lede">The file has ${incoming.credits.toLocaleString()} Bread and ${incoming.storyPoints.toLocaleString()} Story. It takes the place of the game you have now, which is kept under <strong>Last Adventure</strong> in the Main Menu.</p>`,
+        [
+          { label: 'Load This File', run: load },
+          { label: 'Keep My Game', className: 'quiet-button', run: closeModal },
+        ],
+        'SAVED FILE'
+      );
+    } else load();
   } catch (error) {
     const stillUnreadable = loadResult.corrupted && localStorage.getItem(SAVE_KEY) === loadResult.rawBackup;
     openModal(
@@ -1508,14 +1757,6 @@ $('grid-pills').querySelectorAll('button[data-grid]').forEach((btn) => {
 });
 $('grid-select').addEventListener('change', (event) => selectGrid(event.target.value));
 
-$('bet-down').addEventListener('click', () => {
-  bet = Math.max(1, bet - 5);
-  cabinetUI.renderModeAndStake(save, bet);
-});
-$('bet-up').addEventListener('click', () => {
-  bet = Math.min(50, bet + 5);
-  cabinetUI.renderModeAndStake(save, bet);
-});
 $('sound-toggle').addEventListener('click', () => {
   const next = { ...save, settings: { ...save.settings, sound: !save.settings.sound } };
   if (writeSave(() => persistSave(next, save))) {
@@ -1565,15 +1806,18 @@ window.addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if ((event.key === 'Enter' || event.key === ' ') && id) {
     if (cabinetUI.getPhase() === 'feature-playing') return;
-    if (save.bonuses[id]?.pendingPrize && !save.pendingRound) cabinetUI.openBonusFeature();
-    else spin(false);
+    spin(false); // opens a waiting egg or bonus by itself
   }
 });
 window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener('blur', () => { keys.clear(); playerIsMoving = false; });
 
+const STICK_DEAD_ZONE = 0.12;
+const STICK_TOP_SPEED = 0.68; // share of keyboard walking speed
+const stickWalk = { x: 0, y: 0 };
 let lastTickTs = 0;
 function tick(timestamp) {
+  requestAnimationFrame(tick); // first, so one error can never stop her walking for good
   const dt = lastTickTs ? Math.min(50, Math.max(0, timestamp - lastTickTs)) : 16;
   lastTickTs = timestamp;
   let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
@@ -1581,9 +1825,16 @@ function tick(timestamp) {
   if (dx || dy || stickVec.active) {
     tapWalkTarget = null;
   }
-  if (!dx && !dy && stickVec.active && Math.hypot(stickVec.x, stickVec.y) > 0.14) {
-    dx = stickVec.x;
-    dy = stickVec.y;
+  // The stick eases in and out. A small push strolls, a full push tops out below keyboard speed.
+  const push = stickVec.active ? Math.hypot(stickVec.x, stickVec.y) : 0;
+  const pace = push > STICK_DEAD_ZONE ? STICK_TOP_SPEED * ((push - STICK_DEAD_ZONE) / (1 - STICK_DEAD_ZONE)) ** 1.2 / push : 0;
+  const settle = 1 - Math.exp(-dt / (pace ? 110 : 70));
+  stickWalk.x += (stickVec.x * pace - stickWalk.x) * settle;
+  stickWalk.y += (stickVec.y * pace - stickWalk.y) * settle;
+  if (dx || dy) stickWalk.x = stickWalk.y = 0;
+  else if (Math.hypot(stickWalk.x, stickWalk.y) > 0.04) {
+    dx = stickWalk.x;
+    dy = stickWalk.y;
   } else if (!dx && !dy && tapWalkTarget) {
     const tdx = tapWalkTarget.x - world.x;
     const tdy = tapWalkTarget.y - world.y;
@@ -1595,7 +1846,7 @@ function tick(timestamp) {
       dy = tdy / dist;
     }
   }
-  const canMove = !welcomeCard && !cabinetUI.getActiveId() && $('brawl-overlay').classList.contains('hidden') && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
+  const canMove = !welcomeCard && !entryScene && !vaultRoulette.isOpen() && !cabinetUI.getActiveId() && $('brawl-overlay').classList.contains('hidden') && $('modal-layer').classList.contains('hidden') && $('main-menu').classList.contains('hidden');
   if (canMove && (dx || dy)) {
     const mag = Math.hypot(dx, dy);
     const nx = mag > 1 ? dx / mag : dx;
@@ -1603,21 +1854,22 @@ function tick(timestamp) {
     const prevX = world.x;
     const prevY = world.y;
     playerIsMoving = true;
-    playerWalkClock += dt;
+    playerWalkClock += dt * Math.max(0.5, Math.min(1, mag)); // slower feet on a stroll
     move(nx, ny, (dt / 1000) * 9.5);
     if (tapWalkTarget && Math.hypot(world.x - prevX, world.y - prevY) < 0.005) {
       tapWalkTarget = null;
     }
   } else {
     playerIsMoving = false;
+    if (!canMove) stickWalk.x = stickWalk.y = 0; // otherwise a gentle push could never build up
+    saveSteps();
   }
-  requestAnimationFrame(tick);
 }
 
 const stickEl = $('virtual-stick');
 const stickKnob = $('virtual-stick-knob');
 if (stickEl && stickKnob) {
-  const maxR = 30;
+  const maxR = 40;
   const updateStick = (clientX, clientY) => {
     const r = stickEl.getBoundingClientRect();
     const cx = r.left + r.width / 2;
@@ -1670,6 +1922,10 @@ canvas.addEventListener('click', (event) => {
   const py = event.clientY - bounds.top;
   const gx = ((px - rect.x) / rect.w) * 18;
   const gy = ((py - rect.y) / rect.h) * 12;
+  if (vaultRoulette.isOpen()) {
+    if (vaultRoulette.isOnWheel(gx, gy)) vaultRoulette.spin();
+    return;
+  }
 
   const board = BOARDS[world.scene];
   const label = labelHits.find(s => px >= s.x1 && px <= s.x2 && py >= s.y1 && py <= s.y2);
@@ -1696,6 +1952,24 @@ canvas.addEventListener('click', (event) => {
 });
 
 window.addEventListener('resize', resizeCanvas);
+new ResizeObserver(resizeCanvas).observe(canvas); // the bet bar and touch layouts change its size too
+window.addEventListener('pagehide', saveSteps);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveSteps(); });
+
+// What the keyboard is steering: the top layer that is open
+installFocusNav(() => {
+  if (welcomeCard || entryScene) return null;
+  if (isShown('brawl-overlay')) {
+    if ($('brawl-return')) return { root: $('brawl-results'), main: $('brawl-return'), escape: () => $('brawl-return').click() };
+    return isShown('brawl-pause-overlay') ? { root: $('brawl-pause-overlay'), main: $('brawl-resume') } : null;
+  }
+  if (isShown('modal-layer')) return { root: $('modal-layer'), main: $('modal-layer').querySelector('[data-main]') };
+  if (isShown('main-menu')) return { root: $('main-menu'), main: $('mm-continue') };
+  if (vaultRoulette.isOpen() && !cabinetUI.getActiveId()) {
+    return { root: vaultRoulette.bar, main: vaultRoulette.bar.querySelector('[data-main]'), escape: vaultRoulette.close };
+  }
+  return null;
+});
 window.addEventListener('online', updateWallet);
 window.addEventListener('offline', updateWallet);
 window.addEventListener('focus', reloadIfSavedElsewhere);
@@ -1713,6 +1987,7 @@ window.__BOARDWALK_STATE__ = () => ({
 // Main Menu, Character Selection, Corrupt-Save Recovery, & Developer Testing Harness
 function openMainMenu(asHome = true) {
   menuIsHome = asHome;
+  syncMainMenuMode();
   refreshWorldHeading();
   $('mm-restore')?.classList.toggle('hidden', !adventuresSetAside().length);
   askOfflineStatus();
@@ -1744,6 +2019,7 @@ function layerDepth() {
   }
   depth++;
   if (cabinetUI.getActiveId()) depth += 1 + Number(isShown('bonus-overlay'));
+  else if (vaultRoulette.isOpen()) depth++;
   return depth;
 }
 
@@ -1752,13 +2028,15 @@ function closeTopLayer() {
     if (welcomeCard.closeWelcome) welcomeCard.closeWelcome();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   } else if (isShown('brawl-overlay')) {
-    $('brawl-retreat')?.click(); // does nothing once the last punch has landed
+    ($('brawl-return') ?? $('brawl-retreat'))?.click();
   } else if (isShown('modal-layer')) {
     closeModal();
   } else if (isShown('main-menu')) {
     if (!menuIsHome) closeMainMenu();
   } else if (cabinetUI.getActiveId()) {
     if (!cabinetUI.closeBonusOverlay?.()) returnToWorld();
+  } else if (vaultRoulette.isOpen()) {
+    vaultRoulette.close();
   } else {
     openMainMenu();
   }
@@ -1804,9 +2082,12 @@ window.addEventListener('popstate', () => {
   syncBackEntries();
 });
 const layerObserver = new MutationObserver(syncBackEntries);
-for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen']) {
+for (const id of ['main-menu', 'modal-layer', 'brawl-overlay', 'bonus-overlay', 'cabinet-screen', 'world-screen']) {
   layerObserver.observe($(id), { attributes: true, attributeFilter: ['class'] });
 }
+// However a fight ends, the room's own music comes back
+new MutationObserver(() => { if (!isShown('brawl-overlay')) syncMusic(); })
+  .observe($('brawl-overlay'), { attributes: true, attributeFilter: ['class'] });
 for (const type of ['pointerup', 'click', 'keyup']) window.addEventListener(type, syncBackEntries);
 // The title link only points at #world, which would add a history entry that closes nothing.
 document.querySelector('.brand')?.addEventListener('click', (event) => event.preventDefault());
@@ -1852,7 +2133,7 @@ function startNewAdventure() {
   return writeSave(() => {
     setAdventureAside();
     const fresh = emptySave();
-    fresh.settings.avatarIndex = save.settings?.avatarIndex ?? 0;
+    fresh.settings = { ...fresh.settings, ...save.settings }; // her star, sound and comfort choices carry over
     adoptSave(fresh);
   });
 }
@@ -2059,7 +2340,7 @@ $('mm-new')?.addEventListener('click', () => {
   openModal(
     'Start a New Adventure?',
     hasProgress(save)
-      ? '<p class="modal-lede">The game you have now gets set aside first. To get it back, open the Main Menu and tap <strong>Bring Back My Last Adventure</strong>.</p>'
+      ? '<p class="modal-lede">The game you have now gets set aside first. To get it back, open the Main Menu and tap <strong>Last Adventure</strong>.</p>'
       : '<p class="modal-lede">You will start fresh on the Boardwalk with 500 Bread.</p>',
     [
       {
@@ -2115,6 +2396,7 @@ $('mm-install')?.addEventListener('click', async () => {
 $('mm-import')?.addEventListener('change', (e) => {
   $('save-import').files = e.target.files;
   $('save-import').dispatchEvent(new Event('change'));
+  e.target.value = ''; // so the same file can be picked again
   closeMainMenu();
 });
 $('mm-about')?.addEventListener('click', () => {
@@ -2140,6 +2422,8 @@ requestAnimationFrame(tick);
 loadArtwork();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // Ask for storage a full tablet will not clear. Firefox would show her a question, so skip it there.
+  if (!navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.().catch(() => {});
   navigator.serviceWorker.addEventListener('message', showOfflineStatus);
   navigator.serviceWorker.addEventListener('controllerchange', askOfflineStatus);
   navigator.serviceWorker.startMessages();
@@ -2300,16 +2584,57 @@ function spinLuckyWheel(winFrom, ticketFrom, isVip) {
 }
 
 function openPitTableModal(table) {
-  const artHtml = table.game === 'blackjack'
-    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
-    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/world/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
-  const isDeal = table.game === 'blackjack';
+  if (table.game === 'shop-emporium') {
+    openPrizeShop('emporium');
+    return;
+  }
+  if (table.game === 'shop-boutique') {
+    openPrizeShop('boutique');
+    return;
+  }
+  if (table.game === 'vip') {
+    vaultRoulette.open();
+    return;
+  }
+  if (table.game === 'blackjack' || table.game === 'poker') {
+    const openTable = table.game === 'poker' ? openFiveCardDraw : openBlackjack;
+    openTable({
+      title: table.title,
+      kicker: table.game === 'poker' ? 'FIVE-CARD DRAW' : 'BLACKJACK',
+      getSave: () => save,
+      commit: commitSave,
+      openModal,
+      closeModal,
+      onLeave: (finishHand) => { pendingClose = finishHand; },
+      onUpdate: updateWallet,
+    });
+    return;
+  }
+  if (table.game === 'bar') {
+    const bartender = SHIP_NPCS.find(npc => npc.id === BARS[table.bar].bartenderId);
+    openBar({
+      bar: table.bar,
+      title: table.title,
+      bartender,
+      getSave: () => save,
+      commit: commitSave,
+      openModal,
+      closeModal,
+      onUpdate: updateWallet,
+      onProfile: () => openNpcProfileModal({ ...bartender, task: bartender.route[0].task }),
+    });
+    return;
+  }
+  if (table.game === 'roulette') {
+    openProRouletteModal(table);
+    return;
+  }
+  const artHtml = `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`;
+  const isDeal = table.game === 'high-card';
   const isVip = table.game === 'vip';
   const winFrom = isVip ? 8 : 13;
   const ticketFrom = isVip ? 28 : 30;
-  const rules = isDeal
-    ? 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.'
-    : `The wheel lands on a number from 1 to 36. Land on ${winFrom} or higher to win. Land on ${ticketFrom} or higher and you get a Spin Ticket too.`;
+  const rules = 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.';
   let turned = 0;
   let spinning = false;
   const playPit = () => {
@@ -2352,3 +2677,429 @@ function openPitTableModal(table) {
   );
   $('modal-actions')?.querySelector('.bonus-button')?.focus?.();
 }
+
+// ── Nonblocking Reward Inbox (Phase 1B) ───────────────────────────────────────
+function getPendingRewards() {
+  const list = [];
+  for (const [cabinetId, bonus] of Object.entries(save.bonuses ?? {})) {
+    const prize = bonus?.pendingPrize;
+    if (prize) {
+      list.push({ cabinetId, title: CABINETS[cabinetId]?.title ?? cabinetId, prize });
+    }
+  }
+  return list;
+}
+
+function claimRewardFromInbox(cabinetId, prizeId) {
+  const bonus = save.bonuses?.[cabinetId];
+  const prize = bonus?.pendingPrize;
+  if (!prize || prize.id !== prizeId) {
+    refreshRewardInbox();
+    return;
+  }
+  if (save.pendingRound?.cabinetId === cabinetId) {
+    showToast('Finish the spin on that machine first, then claim this.');
+    return;
+  }
+  // The same pay-once settlement as playing the bonus: empties the meter and opens the Vault at Tier 3
+  let reward = null;
+  if (!writeSave(() => { reward = revealBonus(save, cabinetId); }) || !reward) return;
+  if (cabinetUI.getActiveId() === cabinetId) {
+    cabinetUI.closeBonusOverlay();
+    cabinetUI.renderBonusTrack(save);
+  }
+  syncMusic();
+  updateWallet();
+}
+
+function openRewardInboxTray() {
+  const pending = getPendingRewards();
+  const body = pending.length
+    ? `<div class="reward-inbox-list">${pending.map(({ cabinetId, title, prize }) => `
+        <div class="reward-inbox-item">
+          <div>
+            <strong>${title} — Tier ${prize.tier}</strong>
+            <p>${prize.title ?? 'Earned bonus reward'} · +${prize.amount ?? 0} Bread</p>
+          </div>
+          <button type="button" class="bonus-button" data-claim-cab="${cabinetId}" data-claim-id="${prize.id}">Claim</button>
+        </div>`).join('')}</div>`
+    : '<p class="modal-lede">No unclaimed rewards right now. Earned bonus tiers appear here automatically.</p>';
+  openModal('Reward Inbox', body, [{ label: 'Close', className: 'quiet-button', run: closeModal }], 'PENDING REWARDS');
+  $('modal-content')?.querySelectorAll('[data-claim-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      claimRewardFromInbox(btn.dataset.claimCab, btn.dataset.claimId);
+      openRewardInboxTray();
+    });
+  });
+}
+
+function refreshRewardInbox() {
+  let badge = document.getElementById('reward-inbox-badge');
+  if (!badge) {
+    badge = document.createElement('button');
+    badge.id = 'reward-inbox-badge';
+    badge.type = 'button';
+    badge.className = 'reward-inbox-badge hidden';
+    badge.addEventListener('click', openRewardInboxTray);
+    document.querySelector('.world-frame').append(badge); // only over the room, never over a menu or machine
+  }
+  const count = getPendingRewards().length;
+  badge.textContent = `🎁 ${count}`;
+  badge.setAttribute('aria-label', `Reward inbox: ${count} pending rewards`);
+  badge.classList.toggle('hidden', count === 0);
+}
+
+// ── Per-machine cutscene skip preference (Phase 1A) ───────────────────────────
+export function setMachineCutsceneSkip(cabinetId, skip) {
+  const next = structuredClone(save);
+  next.settings.skipCutscenesByMachine ??= {};
+  if (skip) next.settings.skipCutscenesByMachine[cabinetId] = true;
+  else delete next.settings.skipCutscenesByMachine[cabinetId];
+  if (!writeSave(() => persistSave(next, save))) return false;
+  Object.assign(save, next);
+  return true;
+}
+
+// ── Kung Fu Carl priority helper (Phase 1C) ───────────────────────────────────
+export function getEffectiveNpcRadius(npc) {
+  return npc?.id === 'kung-fu-carl' ? 2.4 : 1.35;
+}
+
+// ── Professional Casino Roulette UI (Emerald & Velvet Speakeasy) ─────────────
+
+function openProRouletteModal(table) {
+  const isVip = table.game === 'vip';
+  const feltSrc = isVip ? '/assets/world/roulette-felt-speakeasy.jpg' : '/assets/world/roulette-felt-emerald.jpg';
+  const wheelSrc = '/assets/world/roulette-wheel-pro.png';
+  let betType = 'red';
+  let straightNum = 7;
+  let chipAmount = 0; // 0 = Free House Chip (always playable at 0 credits)
+  let wheelAngle = 0;
+  let spinning = false;
+
+  const evalBet = (n) => {
+    const isRed = ROULETTE_RED.has(n);
+    const isBlack = n > 0 && !isRed;
+    if (betType === 'red') return { hit: isRed, mult: 2 };
+    if (betType === 'black') return { hit: isBlack, mult: 2 };
+    if (betType === 'even') return { hit: n > 0 && n % 2 === 0, mult: 2 };
+    if (betType === 'odd') return { hit: n > 0 && n % 2 === 1, mult: 2 };
+    if (betType === 'low') return { hit: n >= 1 && n <= 18, mult: 2 };
+    if (betType === 'high') return { hit: n >= 19 && n <= 36, mult: 2 };
+    if (betType === 'd1') return { hit: n >= 1 && n <= 12, mult: 3 };
+    if (betType === 'd2') return { hit: n >= 13 && n <= 24, mult: 3 };
+    if (betType === 'd3') return { hit: n >= 25 && n <= 36, mult: 3 };
+    if (betType === 'straight') return { hit: n === straightNum, mult: 12 };
+    return { hit: false, mult: 0 };
+  };
+
+  const renderHistory = () => rouletteHistory.slice(0, 8).map(n => {
+    const cls = n === 0 ? 'green' : ROULETTE_RED.has(n) ? 'red' : 'black';
+    return `<span class="roulette-pill ${cls}">${n}</span>`;
+  }).join('') || '<span class="roulette-pill muted">No spins yet</span>';
+
+  const body = `
+    <div class="roulette-pro-table ${isVip ? 'speakeasy' : 'emerald'}" style="background-image:url('${feltSrc}')">
+      <div class="roulette-pro-top">
+        <div class="roulette-wheel-stage">
+          <img id="pro-roulette-wheel" src="${wheelSrc}" alt="Casino Roulette Wheel">
+          <div class="roulette-pointer" aria-hidden="true">▼</div>
+        </div>
+        <div class="roulette-info-col">
+          <div class="roulette-marquee" id="pro-roulette-history">${renderHistory()}</div>
+          <div class="roulette-readout" id="pro-roulette-readout" aria-live="polite">
+            <strong>${isVip ? 'Velvet Vault High-Roller Table' : 'Boardwalk Casino Roulette'}</strong>
+            <p>Choose your bet &amp; chip (Free House Chip always available), then spin!</p>
+          </div>
+          <div class="roulette-chips" role="group" aria-label="Chip wager">
+            <button type="button" class="chip-btn selected" data-chip="0">Free Chip</button>
+            <button type="button" class="chip-btn" data-chip="25">25 Bread</button>
+            <button type="button" class="chip-btn" data-chip="50">50 Bread</button>
+            <button type="button" class="chip-btn" data-chip="100">100 Bread</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="roulette-felt-grid" role="group" aria-label="Roulette bets">
+        <button type="button" class="felt-btn red selected" data-bet="red">RED (2×)</button>
+        <button type="button" class="felt-btn black" data-bet="black">BLACK (2×)</button>
+        <button type="button" class="felt-btn" data-bet="even">EVEN (2×)</button>
+        <button type="button" class="felt-btn" data-bet="odd">ODD (2×)</button>
+        <button type="button" class="felt-btn" data-bet="low">1–18 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="high">19–36 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="d1">1st 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d2">2nd 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d3">3rd 12 (3×)</button>
+        <label class="felt-straight">
+          <input type="radio" name="r-straight" id="pro-straight-radio">
+          <span>Straight # (12×):</span>
+          <input type="number" id="pro-straight-num" min="0" max="36" value="${straightNum}">
+        </label>
+      </div>
+    </div>
+  `;
+
+  const spinPro = () => {
+    if (spinning) return;
+    if (chipAmount > save.credits) {
+      $('pro-roulette-readout').innerHTML = '<strong>Not enough Bread for that chip</strong><p>Pick a smaller chip, or the Free Chip.</p>';
+      return;
+    }
+    const wager = chipAmount;
+    const landed = Math.floor(Math.random() * 37);
+    const { hit, mult } = evalBet(landed);
+    const baseHouseWin = isVip ? 95 : 45;
+    const payout = hit ? (wager > 0 ? wager * mult : baseHouseWin) : (wager === 0 ? 15 : 0);
+    const ticket = hit && (isVip || landed >= 28 || betType === 'straight') ? 1 : 0;
+    const next = structuredClone(save);
+    next.credits = Math.max(0, (next.credits ?? 0) - wager + payout);
+    next.tickets = (next.tickets ?? 0) + ticket;
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+
+    const finish = () => {
+      spinning = false;
+      rouletteHistory.unshift(landed);
+      const colorName = landed === 0 ? 'GREEN 0' : ROULETTE_RED.has(landed) ? `RED ${landed}` : `BLACK ${landed}`;
+      const readout = $('pro-roulette-readout');
+      const hist = $('pro-roulette-history');
+      if (hist) hist.innerHTML = renderHistory();
+      if (readout) {
+        readout.innerHTML = hit
+          ? `<strong>🎉 ${colorName} — WINNER!</strong><p>+${payout} Bread${ticket ? ' &amp; +1 🎟' : ''}${wager ? ` (wagered ${wager})` : ' (House Chip)'}</p>`
+          : `<strong>${colorName}</strong><p>${wager ? `Wager ${wager} Bread — try another spin!` : `+${payout} Bread on the House!`}</p>`;
+      }
+      updateWallet();
+    };
+
+    const wheel = $('pro-roulette-wheel');
+    // The painted wheel has 32 pockets: green at the top, then red and black in turn. Stop on the right color.
+    const color = landed === 0 ? 0 : ROULETTE_RED.has(landed) ? 1 + 2 * Math.floor(Math.random() * 16) : 2 + 2 * Math.floor(Math.random() * 15);
+    const target = (360 - color * 11.25) % 360;
+    wheelAngle += 720 + ((target - (wheelAngle % 360) + 360) % 360);
+    if (wheel) wheel.style.transform = `rotate(${wheelAngle}deg)`;
+    if (!wheel || save.settings.reducedMotion) {
+      finish();
+      return;
+    }
+    spinning = true;
+    const readout = $('pro-roulette-readout');
+    if (readout) readout.innerHTML = '<strong>Spinning the wheel…</strong><p>No more bets!</p>';
+    window.setTimeout(finish, 950);
+  };
+
+  openModal(
+    table.title,
+    body,
+    [
+      { label: '🎡 SPIN ROULETTE', className: 'spin-button', run: spinPro },
+      { label: 'Leave Table', className: 'quiet-button', run: closeModal },
+    ],
+    isVip ? 'THE VELVET VAULT · SPEAKEASY' : 'CASINO ROULETTE'
+  );
+
+  const root = $('modal-content');
+  root?.querySelectorAll('[data-bet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      betType = btn.dataset.bet;
+      root.querySelectorAll('[data-bet]').forEach(b => b.classList.toggle('selected', b === btn));
+      const r = $('pro-straight-radio');
+      if (r) r.checked = false;
+    });
+  });
+  $('pro-straight-num')?.addEventListener('input', e => {
+    straightNum = Math.max(0, Math.min(36, Number(e.target.value) || 0));
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+    const r = $('pro-straight-radio');
+    if (r) r.checked = true;
+  });
+  $('pro-straight-radio')?.addEventListener('change', () => {
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+  });
+  root?.querySelectorAll('[data-chip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      chipAmount = Number(btn.dataset.chip) || 0;
+      root.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('selected', b === btn));
+    });
+  });
+}
+
+// ── Pier Prize Shop Modal (Phase 2 — 16 Items across Boutique & Emporium) ────
+export function openPrizeShop(storeFilter = null) {
+  const owned = new Set(save.inventory?.owned ?? []);
+  const cats = storeFilter
+    ? SHOP_CATEGORIES.filter(c => c.store === storeFilter)
+    : SHOP_CATEGORIES;
+  const bg = storeFilter === 'boutique'
+    ? '/assets/shop-menus/shop-menu-boutique-bg.jpg'
+    : '/assets/shop-menus/shop-menu-emporium-bg.jpg';
+  const title = storeFilter === 'boutique'
+    ? 'Boardwalk Boutique'
+    : storeFilter === 'emporium'
+    ? 'Pier Souvenir Emporium'
+    : 'Boardwalk Pier Prize Shops';
+  const sections = cats.map(cat => {
+    const items = SHOP_ITEMS.filter(item => item.category === cat.id);
+    return `<section class="shop-section">
+      <h3>${cat.label}</h3>
+      <div class="shop-grid">${items.map(item => {
+        const isOwned = owned.has(item.id);
+        const canAfford = (save.credits ?? 0) >= item.price;
+        return `<div class="shop-card ${isOwned ? 'owned' : ''}">
+          <img class="shop-item-icon" src="${item.icon}" alt="${item.name}">
+          <strong>${item.name}</strong>
+          <p>${item.desc}</p>
+          <div class="shop-card-foot">
+            <span>${item.price} Bread</span>
+            <button type="button" class="${isOwned ? 'quiet-button' : 'bonus-button'}" data-buy-id="${item.id}" ${isOwned || !canAfford ? 'disabled' : ''}>${isOwned ? 'Owned' : canAfford ? 'Buy' : 'Need Bread'}</button>
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
+  openModal(
+    title,
+    `<div class="shop-modal-wrap" style="background-image:linear-gradient(rgba(14,18,26,.84),rgba(14,18,26,.92)),url('${bg}')">
+      <p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). You own ${owned.size} of ${SHOP_ITEMS.length}. Nothing here is required for slots or story.</p>
+      ${sections}
+    </div>`,
+    [
+      ...(storeFilter ? [{ label: 'Browse All 16 Pier Items', className: 'quiet-button', run: () => openPrizeShop(null) }] : []),
+      { label: 'Back to Pier', className: 'quiet-button', run: closeModal },
+    ],
+    'PIER PRIZE SHOP'
+  );
+  $('modal-content')?.querySelectorAll('[data-buy-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const res = purchaseShopItem(save, btn.dataset.buyId);
+      if (!res.ok) return;
+      if (!writeSave(() => persistSave(res.nextSave, save))) return;
+      Object.assign(save, res.nextSave);
+      updateWallet();
+      const card = document.querySelector('.modal-card');
+      const spot = card.scrollTop;
+      openPrizeShop(storeFilter);
+      card.scrollTop = spot; // stay where she was in the list
+      playSound('bonusUnlock', save.settings);
+      showToast(`${res.item.name} is yours!`);
+    });
+  });
+}
+
+// ── Game Mode Selector & Quick Mode Switching (FREE PLAY / BONUS / CASINO) ───
+const GAME_MODES = Object.freeze({
+  free: {
+    id: 'free',
+    title: 'FREE PLAY',
+    short: 'No credits at risk',
+    detail: 'Spins cost 0 Credits while still awarding Bread, Bonus charge, and Story progress. Uses the Easy Win match profile for frequent, relaxing matches.',
+    patch: { creditRisk: 'free', matchProfile: 'easy', bonusIntensity: 'standard' },
+  },
+  bonus: {
+    id: 'bonus',
+    title: 'BONUS',
+    short: 'Faster bonus trails (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with the Super Bonus profile and Quick bonus trail so you reach bonus rounds faster.',
+    patch: { creditRisk: 'virtual', matchProfile: 'super', bonusIntensity: 'quick' },
+  },
+  casino: {
+    id: 'casino',
+    title: 'CASINO',
+    short: 'Classic swings (9 / 15 / 25 Credits)',
+    detail: 'Uses virtual Bread (9 Credits on 3×3, 15 on 3×5, 25 on 5×5) with Casino Real Feel odds for wider payout swings. Free virtual credits are always available if you run low.',
+    patch: { creditRisk: 'virtual', matchProfile: 'real', bonusIntensity: 'standard' },
+  },
+});
+
+function getActiveGameModeId() {
+  if (save.settings?.creditRisk === 'free') return 'free';
+  if (save.settings?.bonusIntensity === 'quick' || save.settings?.matchProfile === 'super') return 'bonus';
+  return save.settings?.matchProfile === 'real' ? 'casino' : 'easy'; // Easy Win has no button of its own
+}
+
+function syncMainMenuMode() {
+  const activeId = getActiveGameModeId();
+  const label = $('mm-mode-active');
+  if (label) label.textContent = `Active: ${GAME_MODES[activeId]?.title ?? 'EASY WIN'}`;
+  document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+    const isAct = btn.dataset.mode === activeId;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-pressed', String(isAct));
+  });
+}
+
+function openModeSelectorModal(preselect = null) {
+  const currentId = getActiveGameModeId();
+  let chosenId = GAME_MODES[preselect] ? preselect : GAME_MODES[currentId] ? currentId : 'casino';
+  const isOn = mode => Object.entries(mode.patch).every(([key, value]) => save.settings[key] === value);
+
+  const renderModeModal = () => {
+    const chosen = GAME_MODES[chosenId];
+    const isSame = isOn(chosen);
+    const body = `
+      <div class="mm-mode-pills" role="radiogroup" aria-label="Choose game mode">
+        ${Object.values(GAME_MODES).map(m => `
+          <button type="button" class="quiet-button mm-mode-btn ${m.id === chosenId ? 'active' : ''}" data-pick-mode="${m.id}">
+            ${m.title}${isOn(m) ? ' ★' : ''}
+            <small>${m.short}</small>
+          </button>`).join('')}
+      </div>
+      <div class="journal-entry" style="margin-top:.75rem">
+        <span>🎰</span>
+        <div>
+          <strong>${chosen.title} Mode${isSame ? ' (Currently Active)' : ''}</strong>
+          <p>${chosen.detail}</p>
+          <p style="margin-top:.35rem;opacity:.85">Switching modes applies to future spins and keeps all your Bread, Tickets, Story progress, and saves intact.</p>
+        </div>
+      </div>
+    `;
+    openModal(
+      'Choose Game Mode',
+      body,
+      [
+        ...(isSame ? [] : [{
+          label: `Confirm Switch to ${chosen.title}`,
+          className: 'spin-button',
+          run: () => {
+            const next = { ...save, settings: { ...save.settings, ...chosen.patch } };
+            if (!writeSave(() => persistSave(next, save))) return;
+            Object.assign(save, next);
+            closeModal();
+            syncMainMenuMode();
+            cabinetUI.renderModeAndStake(save, bet);
+            updateWallet();
+          },
+        }]),
+        { label: isSame ? 'Keep Current Mode' : 'Cancel', className: 'quiet-button', run: closeModal },
+      ],
+      'GAME MODE'
+    );
+    $('modal-content')?.querySelectorAll('[data-pick-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chosenId = btn.dataset.pickMode;
+        renderModeModal();
+      });
+    });
+  };
+  renderModeModal();
+}
+
+function openCurrencyHudInfo() {
+  openModal(
+    'Your Balances & Progress',
+    `<div class="journal-entry"><span>🪙</span><div><strong>Bread (Credits): ${save.credits ?? 0}</strong><p>Bread and Credits are the same single virtual balance. Use them for slot spins (9 on 3×3, 15 on 3×5, 25 on 5×5), Roulette, and optional Pier Shop keepsakes. Zero real money—never purchasable.</p></div></div>
+     <div class="journal-entry"><span>🎟</span><div><strong>Spin Tickets: ${save.tickets ?? 0}</strong><p>Earned from word puzzles, Funk Brawls, and bonus rounds. Spend 1 Ticket for a boosted Super Spin.</p></div></div>
+     <div class="journal-entry"><span>⭐</span><div><strong>Story Progress: ${save.storyPoints ?? 0}</strong><p>Ordinary slot spins (including misses) advance your 6-chapter mystery automatically—no lucky wins or credits required.</p></div></div>`,
+    [{ label: 'Got It', className: 'spin-button', run: closeModal }],
+    'CURRENCY & PROGRESS'
+  );
+}
+
+$('round-label')?.addEventListener('click', () => openModeSelectorModal());
+$('wallet-hud')?.addEventListener('click', openCurrencyHudInfo);
+document.querySelectorAll('.mm-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => openModeSelectorModal(btn.dataset.mode));
+});
+syncMainMenuMode();

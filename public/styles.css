@@ -1352,8 +1352,7 @@ button { color: inherit; }
 .reduce-motion .reel-strip.spinning-strip,
 .reduce-motion .reel-column.landing-bounce .reel-strip,
 .reduce-motion .reel-cell.clearing,
-.reduce-motion .reel-cell.dropping,
-.reduce-motion .float-pill {
+.reduce-motion .reel-cell.dropping {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
 }
@@ -1773,7 +1772,6 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 .brawl-meter-row { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; font-weight: 700; color: #ffe082; }
 .brawl-meter-track { flex: 1; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .brawl-meter-fill { height: 100%; background: linear-gradient(90deg, #ff7eb6, #ffe082); transition: width 0.15s ease; }
-.brawl-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .brawl-status { margin: 0; text-align: center; font-size: 0.9rem; color: #f5ebd6; }
 
 /* === Full-Body Brawl Cutouts & Main Menu Hero Banner === */
@@ -1922,7 +1920,7 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 .virtual-stick,
 .interact-button,
 .brawl-card,
-.brawl-controls button,
+.brawl-controls-grid button,
 .spin-button {
   user-select: none;
   -webkit-user-select: none;
@@ -2362,7 +2360,8 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 }
 @media (max-width: 700px) {
   .cabinet-top { min-height: 44px; padding: 0; }
-  .cabinet-top-center { display: none; }
+  .cabinet-top-center .phase-pill { display: none; }
+  .mode-quick-btn { padding: 0 8px; white-space: nowrap; }
   .grid-pills { gap: 2px; padding: 1px; }
   .grid-pill { padding: 0 4px; }
   .back-button { padding: 0 9px; }
@@ -2570,7 +2569,6 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
 }
 .brawl-telegraph.hidden { visibility: hidden; }
 .brawl-fighter { min-width: 0; }
-.brawl-btn-block { min-height: 48px; font-size: 14px; }
 @media (max-width: 700px), (max-height: 620px) {
   .brawl-overlay { padding: 8px; }
   .brawl-card { padding: 12px; gap: 8px; }
@@ -2587,9 +2585,7 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
     pointer-events: none;
   }
   .brawl-avatar { width: 104px; height: 104px; }
-  .brawl-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .brawl-btn-punch { grid-column: 1 / -1; min-height: 54px; }
-  .brawl-btn-block, .brawl-btn-finisher { min-height: 54px; }
 }
 @media (max-width: 480px) {
   .brawl-header { flex-direction: column; gap: 6px; }
@@ -2612,7 +2608,6 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   .brawl-telegraph { grid-column: 1 / -1; justify-self: center; }
   .brawl-arena { grid-column: 1; padding: 6px; }
   .brawl-meter-row { grid-column: 1; }
-  .brawl-controls { grid-column: 2; grid-row: 3 / span 2; grid-template-columns: minmax(0, 1fr); align-self: center; }
   .brawl-avatar { width: 88px; height: 88px; }
   .brawl-header .eyebrow { display: none; }
 }
@@ -2879,3 +2874,350 @@ body.reduce-motion .cabinet-art.is-tennessee-cabinet::before {
   .strike-punch .strike-arm, .strike-kick .strike-leg { animation:none; opacity:1; }
 }
 body:has(.in-cabinet) .brawl-fighter .fighter-sprite { pointer-events:none; }
+
+/* ── Phase 1 & 2: Cutscenes, Reward Inbox, Brawl Controls/Results & Prize Shop ── */
+.cabinet-cutscene-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at center, rgba(34, 24, 16, .88), rgba(8, 10, 14, .96));
+  cursor: pointer;
+}
+.cabinet-cutscene-card {
+  position: relative; overflow: hidden;
+  padding: 2rem 2.5rem; border-radius: 18px;
+  border: 2px solid rgba(255, 210, 96, .7);
+  background: rgba(18, 22, 30, .92);
+  text-align: center; color: #fff6dc;
+  box-shadow: 0 0 48px rgba(255, 198, 70, .28);
+}
+.cabinet-cutscene-hint { margin-top: .75rem; font-size: .88rem; opacity: .82; }
+.cabinet-power-beam {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255, 215, 100, .22), transparent);
+}
+
+.reward-inbox-badge {
+  position: absolute; right: 12px; top: 56px; z-index: 5;
+  padding: .65rem .95rem; border-radius: 999px;
+  border: 2px solid #f7dc6f; background: #1e2430; color: #fff;
+  font-weight: 700; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+.reward-inbox-list { display: grid; gap: .65rem; }
+.reward-inbox-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem .9rem; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 224, 130, .28);
+}
+
+.brawl-header-actions { display: flex; align-items: center; gap: .6rem; }
+.brawl-timer {
+  min-width: 2.6rem; text-align: center; padding: .35rem .55rem;
+  border-radius: 10px; font-weight: 800; font-size: 1.25rem;
+  background: #141821; border: 2px solid #f7dc6f; color: #f7dc6f;
+}
+.brawl-btn-pause { font-size: .78rem; padding: .4rem .65rem; }
+.brawl-controls-grid {
+  display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 1fr;
+  gap: .55rem; margin-top: .75rem;
+}
+.brawl-btn-punch, .brawl-btn-kick { min-height: 3.6rem; font-size: 1.02rem; font-weight: 800; }
+.brawl-btn-dodge, .brawl-btn-run { min-height: 2.9rem; font-size: .9rem; }
+.brawl-btn-finisher {
+  grid-column: 1 / -1; min-height: 3.35rem; font-size: 1.05rem; font-weight: 800;
+  border: 2px solid var(--sig-color, #f5b041);
+}
+.brawl-callout {
+  margin: .4rem auto; padding: .4rem .9rem; width: fit-content;
+  border-radius: 999px; border: 2px solid #f5b041;
+  background: rgba(16, 18, 24, .92); font-weight: 900; letter-spacing: .04em;
+}
+.brawl-fallback-avatar {
+  display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto;
+  border-radius: 14px; background: linear-gradient(135deg, #2d3748, #1a202c);
+  border: 2px solid rgba(255, 224, 130, .45); color: #f7dc6f; font-weight: 900; font-size: 1.8rem;
+}
+.brawl-pause-overlay {
+  position: absolute; inset: 0; z-index: 20;
+  display: grid; place-content: center; gap: .75rem; text-align: center;
+  background: rgba(10, 14, 22, .88); border-radius: 14px;
+}
+.brawl-pause-buttons { display: flex; gap: .6rem; justify-content: center; }
+.brawl-results {
+  margin-top: .75rem; padding: 1rem; border-radius: 14px;
+  border: 2px solid rgba(255, 215, 100, .6);
+  background: radial-gradient(circle at top, rgba(46, 34, 20, .96), rgba(14, 18, 26, .98));
+  text-align: center;
+}
+.brawl-results-banner { font-size: 1.25rem; font-weight: 900; margin-bottom: .75rem; color: #f7dc6f; }
+.brawl-results-banner.loss { color: #f1948a; }
+.brawl-results-portraits { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: .6rem; }
+.brawl-result-fighter { display: grid; justify-items: center; gap: .25rem; }
+.brawl-result-fighter.defeated { opacity: .6; }
+.brawl-result-fighter .brawl-cutout-img { width: 84px; height: 84px; object-fit: contain; }
+.brawl-result-quote { font-style: italic; margin: .5rem 0; color: #fff6dc; }
+.brawl-results-ledger { display: grid; gap: .35rem; max-width: 340px; margin: .6rem auto; text-align: left; }
+.brawl-results-ledger > div { display: flex; justify-content: space-between; font-size: .92rem; }
+.brawl-results-actions { display: flex; gap: .75rem; justify-content: center; margin-top: .75rem; }
+
+.shop-section { margin-top: .9rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .65rem; margin-top: .45rem; }
+.shop-card {
+  padding: .75rem; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 224, 130, .25);
+  display: grid; gap: .4rem;
+}
+.shop-card.owned { border-color: rgba(88, 214, 141, .55); }
+.shop-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .25rem; }
+
+/* ── Regal Speakeasy Cabinets, Professional Roulette & 16-Item Pier Shops ── */
+#cabinet-screen.speakeasy-mode {
+  background: radial-gradient(circle at top, #3b1329, #150912 72%);
+  border: 3px solid #d4a94f;
+  box-shadow: inset 0 0 60px rgba(212, 169, 79, .22);
+}
+.cabinet-power-beam {
+  background: url('/assets/story/cabinet-power-beam.png') center/cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: .75;
+}
+.brawl-results {
+  background: linear-gradient(rgba(12, 16, 26, .62), rgba(12, 16, 26, .88)),
+    url('/assets/world/brawl-results-bg.jpg') center/cover no-repeat;
+}
+.roulette-pro-table {
+  padding: 1rem; border-radius: 14px; background-size: cover; background-position: center;
+  border: 2px solid #d4a94f; box-shadow: inset 0 0 40px rgba(0, 0, 0, .55);
+}
+.roulette-pro-top {
+  display: grid; grid-template-columns: 168px 1fr; gap: 1rem; align-items: center; margin-bottom: .85rem;
+}
+.roulette-wheel-stage { position: relative; width: 164px; height: 164px; margin: 0 auto; }
+#pro-roulette-wheel {
+  width: 100%; height: 100%; object-fit: contain;
+  transition: transform .95s cubic-bezier(.15, .85, .25, 1);
+}
+body.reduce-motion #pro-roulette-wheel { transition: none; }
+.roulette-pointer {
+  position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+  color: #f7dc6f; font-size: 1.1rem; text-shadow: 0 2px 6px #000;
+}
+.roulette-marquee { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .45rem; }
+.roulette-pill {
+  padding: .15rem .45rem; border-radius: 999px; font-weight: 800; font-size: .78rem; color: #fff;
+}
+.roulette-pill.red { background: #b02a2a; }
+.roulette-pill.black { background: #1d2129; border: 1px solid rgba(255,255,255,.3); }
+.roulette-pill.green { background: #1e8449; }
+.roulette-pill.muted { background: rgba(0,0,0,.45); font-weight: 500; }
+.roulette-readout {
+  padding: .55rem .75rem; border-radius: 10px; background: rgba(10, 14, 20, .78);
+  border: 1px solid rgba(212, 169, 79, .45); margin-bottom: .5rem;
+}
+.roulette-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip-btn, .felt-btn {
+  padding: .45rem .65rem; border-radius: 8px; border: 1px solid rgba(255, 224, 130, .45);
+  background: rgba(12, 16, 24, .78); color: #fff6dc; font-weight: 700; cursor: pointer;
+}
+.chip-btn.selected, .felt-btn.selected {
+  border-color: #f7dc6f; background: #d4a94f; color: #16120c;
+}
+.felt-btn.red { background: rgba(155, 28, 28, .88); }
+.felt-btn.black { background: rgba(24, 28, 36, .9); }
+.roulette-felt-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem;
+}
+.felt-straight {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .65rem; border-radius: 8px; background: rgba(12, 16, 24, .78);
+  border: 1px solid rgba(255, 224, 130, .35); font-size: .88rem;
+}
+.felt-straight input[type="number"] { width: 4rem; padding: .2rem .35rem; border-radius: 6px; }
+.shop-modal-wrap { padding: .85rem; border-radius: 14px; background-size: cover; background-position: center; }
+.shop-item-icon { width: 64px; height: 64px; object-fit: contain; margin: 0 auto; display: block; }
+
+/* ── Round 2 UX: Unified Currency HUD, Quick Mode Switch, Button Clarity & Win Feedback ── */
+.wallet-hud-btn {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  background: rgba(16, 28, 36, .82); border: 1px solid rgba(212, 169, 79, .45);
+  border-radius: 999px; padding: .28rem .75rem; color: inherit;
+}
+.wallet-hud-btn:hover { border-color: #f7dc6f; }
+.hud-chip { display: inline-flex; align-items: center; gap: .3rem; }
+.hud-icon { width: 20px; height: 20px; object-fit: contain; }
+.hud-lbl { font-size: .78rem; opacity: .82; }
+
+.labeled-icon-btn { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; padding: .35rem .65rem; }
+.mode-quick-btn {
+  cursor: pointer; border: 1px solid rgba(247, 220, 111, .55);
+  background: rgba(20, 32, 42, .88); color: #f7dc6f; border-radius: 999px;
+  padding: .25rem .75rem; font-weight: 800; letter-spacing: .04em;
+}
+.mode-quick-btn:hover { background: rgba(247, 220, 111, .16); }
+
+.mm-mode-box {
+  margin: .65rem 0; padding: .65rem; border-radius: 12px;
+  background: rgba(12, 22, 30, .78); border: 1px solid rgba(212, 169, 79, .38);
+}
+.mm-mode-heading { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: #f7dc6f; margin-bottom: .45rem; }
+.mm-mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.mm-mode-btn { display: grid; gap: .12rem; padding: .5rem .4rem; text-align: center; font-weight: 800; }
+.mm-mode-btn small { font-weight: 500; font-size: .72rem; opacity: .82; }
+.mm-mode-btn.active { border-color: #f7dc6f; background: rgba(212, 169, 79, .24); color: #fff6dc; }
+.mm-local-note { font-size: .78rem; opacity: .78; margin-top: .5rem; text-align: center; }
+
+#spin.insufficient-credits { opacity: .82; border: 2px dashed #f5b041; }
+
+/* Enhanced Winning Visual Feedback (color + outline + motion, reduced-motion safe) */
+.reel-cell.win-cell {
+  outline: 3px solid #f7dc6f;
+  box-shadow: 0 0 18px rgba(247, 220, 111, .75), inset 0 0 12px rgba(88, 214, 141, .45);
+  animation: winPop .55s ease-in-out infinite alternate;
+}
+@keyframes winPop {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+body.reduce-motion .reel-cell.win-cell { animation: none; transform: none; }
+.win-message.positive {
+  border-left: 4px solid #58d68d; padding-left: .65rem; font-weight: 800;
+}
+.win-message.jackpot, .win-message.bonus {
+  border-left: 4px solid #f7dc6f; padding-left: .65rem; font-weight: 900; color: #f7dc6f;
+}
+
+@media (max-width: 640px) {
+  .hud-lbl { display: none; }
+  .labeled-icon-btn span { display: none; }
+  .mm-mode-pills { grid-template-columns: 1fr; }
+  .grid-pill, .mode-quick-btn, .spin-button { min-height: 44px; }
+}
+
+/* ── Velvet Vault roulette: two slim rows under the picture, never over it ── */
+.vault-bar { flex-shrink: 0; display: grid; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 12px; background: #24101a; border: 1px solid #b98f42; }
+.vault-row { display: flex; gap: 6px; }
+.vault-row > * { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
+.vault-row .vault-close { flex: 0 0 44px; }
+.vault-row .vault-spin { flex: 2 1 0; min-height: 44px; font-size: 16px; }
+.vault-bar .selected { border-color: #fff; background: #f3cf74; color: #1a130a; }
+.vault-bar .felt-btn.red.selected { background: #d8323e; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.vault-bar .felt-btn.black.selected { background: #000; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.vault-bar button:disabled { opacity: .5; cursor: default; }
+.vault-number { display: flex; align-items: center; justify-content: center; gap: 3px; border: 1px solid rgba(255, 224, 130, .45); border-radius: 8px; color: #fff6dc; font-weight: 700; }
+.vault-number input { width: 100%; max-width: 42px; min-height: 32px; border: 0; border-radius: 5px; background: #0d0a0f; color: #fff; font: inherit; text-align: center; appearance: textfield; }
+.vault-number input::-webkit-inner-spin-button { display: none; }
+.vault-notice { margin: 0; color: #ffe8a3; font-size: 14px; text-align: center; }
+.at-roulette .world-prompt, .at-roulette #interact-button, .at-roulette .hud-controls-pill, .at-roulette .mobile-control-deck, .at-roulette .virtual-stick, .at-roulette .mobile-deck-right, .at-roulette .world-footer { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) and (orientation: landscape) {
+  .world-screen.at-roulette { display: flex; gap: 0; }
+  .at-roulette .vault-bar { grid-template-columns: 1.2fr 1fr; margin-top: 6px; padding: 6px; }
+  .at-roulette .vault-notice { grid-column: 1 / -1; }
+}
+
+/* ── Keyboard highlight ── */
+body.kb-nav :focus, :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#world-canvas:focus { outline: none; }
+.import-button:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ── Fight result: takes the place of the fight, with both buttons always in view ── */
+.brawl-card.is-over > :not(.brawl-results) { display: none !important; }
+.brawl-card.is-over { padding: 0; overflow: hidden; }
+.brawl-card.is-over .brawl-results { display: flex; flex-direction: column; min-height: 0; max-height: 92dvh; margin: 0; padding: 16px; border: 0; }
+.brawl-card.is-over .brawl-results-actions { order: 9; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex-shrink: 0; margin-top: 14px; }
+.brawl-results-actions .spin-button { min-height: 72px; padding: 0 8px; font-size: 20px; }
+.brawl-results-actions .brawl-rematch { background: #2b3440; border-color: #9fb0c0; }
+.brawl-results-actions .spin-button:focus { outline: 4px solid #fff; outline-offset: 2px; }
+@media (max-height: 640px) {
+  .brawl-card.is-over .brawl-result-quote, .brawl-card.is-over .brawl-results-meta { display: none; }
+  .brawl-card.is-over .brawl-result-fighter .brawl-cutout-img { width: 52px; height: 52px; }
+  .brawl-card.is-over .brawl-results { padding: 10px; }
+  .brawl-results-actions .spin-button { min-height: 60px; }
+}
+@media (max-height: 440px) {
+  .brawl-card.is-over .brawl-results-portraits { display: none; }
+}
+
+/* ── Longer, steadier touch stick ── */
+.virtual-stick { width: 120px; height: 120px; }
+.virtual-stick-ring { width: 80px; height: 80px; }
+.virtual-stick-knob { width: 50px; height: 50px; }
+
+/* ── Card tables and bars ── */
+.card-table { padding: 12px; border-radius: 12px; background: #17543c; border: 2px solid #b98f42; }
+.card-row { margin-bottom: 10px; }
+.card-row small { display: block; margin-bottom: 4px; color: #e9f3e6; font-size: 14px; font-weight: 700; }
+.card-row > div { display: flex; flex-wrap: wrap; gap: 6px; min-height: 84px; }
+.play-card {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 4px;
+  width: calc((100% - 24px) / 5); max-width: 66px; height: 84px; padding: 0; border: 2px solid #cbbd9c; border-radius: 8px;
+  background: #fffaf0; color: #1c1c22; font: 700 24px/1 Georgia, serif;
+}
+.play-card.red { color: #b3202c; }
+.play-card.back { background: repeating-linear-gradient(45deg, #7c2333 0 6px, #96303f 6px 12px); border-color: #fffaf0; }
+button.play-card { cursor: pointer; }
+.play-card.held { border-color: #ffd34d; box-shadow: 0 0 0 3px #ffd34d; transform: translateY(-4px); }
+.play-card em { position: absolute; bottom: 2px; font: 800 11px/1 "DM Sans", sans-serif; color: #6b4a00; }
+.card-result { margin: 8px 0; color: #fff; font-size: 16px; }
+.card-result strong { color: #ffe08a; }
+.card-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.card-chips .chip-btn { min-height: 44px; }
+.card-chips .chip-btn:disabled { opacity: .45; cursor: default; }
+.card-actions { display: flex; gap: 8px; margin-top: 10px; }
+.card-actions button { flex: 1; min-height: 52px; padding: 0 8px; font-size: 16px; letter-spacing: .02em; }
+.card-rules { margin: 10px 0 0; color: #d5e6d6; font-size: 13px; line-height: 1.45; }
+.bar-host { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.bar-host img { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 2px solid #ffd36b; }
+.bar-host .modal-lede { margin: 4px 0 0; min-height: 3em; font-size: 15px; }
+.bar-menu { display: grid; gap: 8px; }
+.bar-menu button { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: left; }
+.bar-menu small { margin-left: auto; font-size: 14px; }
+.bar-menu button:disabled { opacity: .5; cursor: default; }
+.brawl-results-ledger > div { gap: 18px; }
+.brawl-card.is-over { display: block; }
+.brawl-card.is-over .brawl-results-ledger { width: min(100%, 420px); margin-inline: auto; }
+/* The wheel has the whole view while she plays */
+.at-roulette .reward-inbox-badge { display: none; }
+.reduce-motion .float-pill { animation: none; }
+@media (max-width: 860px) {
+  .hud-lbl, .brand span:last-child { display: none; }
+}
+
+/* ── Fight buttons: all of them on screen on phones ── */
+@media (max-width: 700px), (max-height: 620px) {
+  .brawl-controls-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+  .brawl-controls-grid .brawl-btn-punch { grid-column: 1 / -1; }
+  .brawl-controls-grid button { padding-left: 8px; padding-right: 8px; }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  .brawl-card { grid-template-areas: "head head" "call tele" "arena ctrl" "meter ctrl" "status status" "results results"; }
+  .brawl-header { grid-area: head; }
+  .brawl-callout { grid-area: call; justify-self: center; }
+  .brawl-telegraph { grid-area: tele; grid-column: auto; }
+  .brawl-arena { grid-area: arena; }
+  .brawl-meter-row { grid-area: meter; }
+  .brawl-controls-grid { grid-area: ctrl; align-self: center; }
+  .brawl-status { grid-area: status; }
+  .brawl-results { grid-area: results; }
+}
+
+/* ── Big-table roulette on a phone ── */
+@media (max-width: 560px) {
+  .roulette-pro-top { grid-template-columns: 1fr; gap: 8px; }
+  .roulette-wheel-stage { width: 120px; height: 120px; }
+  .roulette-pro-table { padding: 10px; }
+  .roulette-felt-grid { gap: 5px; }
+  .modal-card:has(.roulette-pro-table) { padding: 16px 12px; }
+  .modal-card:has(.roulette-pro-table) .modal-actions { position: sticky; bottom: 0; padding: 8px 0; background: #1b2429; }
+}
+.felt-btn.red.selected, .felt-btn.black.selected { color: #fff; }
+
+/* ── Smallest phones: every button on the machine's top bar stays on screen ── */
+@media (max-width: 440px) {
+  .cabinet-top { gap: 4px; }
+  .back-short { display: none; }
+  .back-button { min-width: 34px; padding: 0 4px; }
+  .cabinet-top .grid-pill { min-width: 34px; padding: 0 3px; font-size: 12px; }
+  .mode-quick-btn { padding: 0 4px; font-size: 11px; }
+  .cabinet-top-icons { gap: 3px; }
+  .cabinet-top .icon-button, .cabinet-top .labeled-icon-btn { width: 34px; padding: 0; justify-content: center; }
+}
