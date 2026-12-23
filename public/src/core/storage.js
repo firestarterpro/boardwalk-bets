@@ -14,7 +14,7 @@ const VALID_MODIFIERS = ['wild', 'stretched_wild', 'section_wild', 'diagonal', '
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isLocation = value => isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
-  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck', 'vip', 'pier', 'shop'].includes(value.scene)
+  && ['boardwalk', 'casino', 'corridor', 'lounge', 'deck', 'vip', 'pier', 'shop', 'emporium', 'boutique'].includes(value.scene)
   && ['up', 'down', 'left', 'right'].includes(value.facing);
 
 export function emptySave() {

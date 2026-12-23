@@ -1,5 +1,13 @@
 # Decision log
 
+## 2026-12-23 (addendum): Velvet Vault speakeasy, stationary Carl, professional roulette UI, and extensive pier shops
+
+- **Kung Fu Carl:** Keep Carl permanently stationed beside the Velvet Vault west door in the Ship Corridor (no wide corridor patrol) and reuse his existing art; no new standalone Carl artwork is required.
+- **Velvet Vault Speakeasy:** Place selected slot machines behind the Velvet Vault secret door with a **regal speakeasy presentation** (dark mahogany, burgundy velvet, brushed brass/gold trim), alongside the upgraded Velvet Vault roulette table.
+- **Professional Roulette Gaming UI:** Replace the minimal Lucky Wheel modal with a full, professional casino roulette UI (large mahogany/brass wheel, ball animation honoring `reducedMotion`, felt betting grid for Red/Black, Odd/Even, Dozens, High/Low, and Straight numbers, recent-numbers marquee, free-spin/zero-credit safe play). Standard casinos use emerald felt; Velvet Vault uses regal burgundy-velvet & gold felt.
+- **Extensive Pier Shop District:** Expand the Phase 2 pier shop beyond a small 9-item list into a richer multi-stall boardwalk shopping promenade leveraging the existing striped-awning storefronts on the Atlantic Boardwalk (Boutique Cosmetics, Cabin & Speakeasy Decor, Collectible Souvenirs, Showtime Keepsakes) — still spending existing virtual Bread only, with no new currency and no RPG stats.
+- **Artwork Routing:** Split recommended AI art generation between **Gemini AI** (symmetric UI frames, roulette wheel/felt, crisp item icon grids) and **Meta AI** (wide atmospheric room/shop/stage backdrops). See `docs/META_AI_ASSET_PROMPTS.md`.
+
 ## 2026-12-23: owner-approved UX, Funk Brawls, and pier prize-shop scope
 
 - **Supersession:** Explicitly approves optional **Funk Brawls** (`public/src/brawl/brawl.js`) and **bounded virtual-credit prize shops** (cosmetics, cabin decorations, collectible souvenirs), superseding the old combat exclusion and narrowing the shop/inventory exclusions in `docs/MASTER_PLAN.md` §19.

@@ -30,7 +30,11 @@ export const BOARDS = {
     label: 'THE ATLANTIC BOARDWALK',
     width: WORLD_COLS,
     height: WORLD_ROWS,
-    exits: [{ x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 9.7, prompt: 'Board the casino ship' }],
+    exits: [
+      { x: 9, y: 3.5, to: 'corridor', tx: 9, ty: 9.7, prompt: 'Board the casino ship' },
+      { x: 15.2, y: 7.1, to: 'emporium', tx: 9, ty: 9.6, prompt: 'Enter Pier Souvenir Emporium' },
+      { x: 15.2, y: 9.7, to: 'boutique', tx: 9, ty: 9.6, prompt: 'Enter Boardwalk Boutique' },
+    ],
     machines: [],
   },
   corridor: {
@@ -75,10 +79,26 @@ export const BOARDS = {
   },
   vip: {
     title: 'The Velvet Vault',
-    label: 'VIP PARLOR · THE VELVET VAULT',
+    label: 'VIP SPEAKEASY · THE VELVET VAULT',
     width: WORLD_COLS,
     height: WORLD_ROWS,
     exits: [{ x: 16.5, y: 5.8, to: 'corridor', tx: 2.9, ty: 5.8, prompt: 'Return to Ship’s Corridors' }],
+    machines: PHYSICAL_BAYS.vip,
+  },
+  emporium: {
+    title: 'Pier Souvenir Emporium',
+    label: 'BOARDWALK PIER · SOUVENIR EMPORIUM',
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 10.6, to: 'boardwalk', tx: 14.2, ty: 7.1, prompt: 'Return to the Atlantic Boardwalk' }],
+    machines: [],
+  },
+  boutique: {
+    title: 'Boardwalk Boutique',
+    label: 'BOARDWALK PIER · BOUTIQUE',
+    width: WORLD_COLS,
+    height: WORLD_ROWS,
+    exits: [{ x: 9, y: 10.6, to: 'boardwalk', tx: 14.2, ty: 9.7, prompt: 'Return to the Atlantic Boardwalk' }],
     machines: [],
   },
 };

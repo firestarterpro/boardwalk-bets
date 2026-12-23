@@ -64,18 +64,26 @@ const palette = {
   lounge: ['#162837', '#24486e', '#31587b', '#26415d'],
   deck: ['#153344', '#375a60', '#385c66', '#396978'],
   vip: ['#28102b', '#521b42', '#702854', '#d4a94f'],
+  emporium: ['#3a2617', '#6c492a', '#9c6c3f', '#e0be78'],
+  boutique: ['#2d1b26', '#613448', '#8d4c63', '#e5c17d'],
 };
 
 const PIT_TABLES = {
   casino: [
     { id: 'seafarer-21', kind: 'pit-table', game: 'blackjack', x: 6.4, y: 5.5, prompt: 'Play Lucky Deal', title: 'Seafarer Lucky Deal' },
-    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Spin the Lucky Wheel', title: 'Seafarer Lucky Wheel' },
+    { id: 'seafarer-roulette', kind: 'pit-table', game: 'roulette', x: 11.6, y: 6.4, prompt: 'Play Seafarer Roulette', title: 'Seafarer Roulette' },
   ],
   lounge: [
-    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Spin the Lucky Wheel', title: 'Promenade Lucky Wheel' },
+    { id: 'promenade-roulette', kind: 'pit-table', game: 'roulette', x: 11.4, y: 6.3, prompt: 'Play Promenade Roulette', title: 'Promenade Roulette' },
   ],
   vip: [
-    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Spin the Velvet Vault Wheel', title: 'Velvet Vault Lucky Wheel' },
+    { id: 'velvet-vault-wheel', kind: 'pit-table', game: 'vip', x: 9.0, y: 5.9, prompt: 'Play Velvet Vault Roulette', title: 'Velvet Vault Speakeasy Roulette' },
+  ],
+  emporium: [
+    { id: 'emporium-counter', kind: 'pit-table', game: 'shop-emporium', x: 9.0, y: 4.9, prompt: 'Browse Souvenir Emporium', title: 'Pier Souvenir Emporium' },
+  ],
+  boutique: [
+    { id: 'boutique-counter', kind: 'pit-table', game: 'shop-boutique', x: 9.0, y: 4.9, prompt: 'Browse Boardwalk Boutique', title: 'Boardwalk Boutique' },
   ],
 };
 
@@ -86,12 +94,14 @@ const WORLD_SIGNS = {
   boardwalk: [
     { to: 'corridor', x: 9, y: 2.75, text: 'CASINO SHIP' },
     { words: true, x: 4.2, y: 5.1, text: 'BOARDWALK WORDS' },
+    { to: 'emporium', x: 15.2, y: 5.9, text: 'SOUVENIR EMPORIUM' },
+    { to: 'boutique', x: 15.2, y: 8.6, text: 'BOARDWALK BOUTIQUE' },
   ],
   corridor: [
     { to: 'casino', x: 9, y: 2.35, text: `SEAFARER CASINO · ${BOARDS.casino.machines.length} SLOTS` },
     { to: 'lounge', x: 14.3, y: 4.15, text: `PROMENADE CASINO · ${BOARDS.lounge.machines.length} SLOTS` },
     { to: 'boardwalk', x: 9, y: 10.65, text: 'ATLANTIC BOARDWALK' },
-    { to: 'vip', x: 2, y: 4.15, text: 'VELVET VAULT' },
+    { to: 'vip', x: 2, y: 4.15, text: `VELVET VAULT · ${BOARDS.vip.machines.length} SLOTS` },
   ],
   casino: [
     { to: 'corridor', x: 9, y: 10.35, text: 'SHIP CORRIDOR' },
@@ -100,6 +110,8 @@ const WORLD_SIGNS = {
   lounge: [{ to: 'corridor', x: 9, y: 10.6, text: 'SHIP CORRIDOR' }],
   deck: [{ to: 'casino', x: 9, y: 11, text: 'SEAFARER CASINO' }],
   vip: [{ to: 'corridor', x: 15.6, y: 4.3, text: 'SHIP CORRIDOR' }],
+  emporium: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
+  boutique: [{ to: 'boardwalk', x: 9, y: 11.0, text: 'ATLANTIC BOARDWALK' }],
 };
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const touchScreen = window.matchMedia('(pointer: coarse)');
@@ -1046,6 +1058,7 @@ function openCabinet(id, placement, recovering = false) {
     bet = save.cabinets[id].bet ?? 10;
     $('world-screen').classList.add('hidden');
     $('cabinet-screen').classList.remove('hidden');
+    $('cabinet-screen').classList.toggle('speakeasy-mode', Boolean(placement?.speakeasy || world.scene === 'vip'));
     cabinetUI.open(id, save, bet, artwork);
     syncMusic();
     if (hotHandsApplied) {
@@ -2349,16 +2362,24 @@ function spinLuckyWheel(winFrom, ticketFrom, isVip) {
 }
 
 function openPitTableModal(table) {
-  const artHtml = table.game === 'blackjack'
-    ? `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`
-    : `<div style="display:flex;justify-content:center;margin-bottom:10px;"><img id="pit-wheel-img" src="/assets/world/pit-roulette-wheel.png" alt="Lucky Wheel" style="width:120px;height:120px;${save.settings.reducedMotion ? '' : 'transition:transform .6s cubic-bezier(.2,.8,.2,1);'}"></div>`;
+  if (table.game === 'shop-emporium') {
+    openPrizeShop('emporium');
+    return;
+  }
+  if (table.game === 'shop-boutique') {
+    openPrizeShop('boutique');
+    return;
+  }
+  if (table.game === 'roulette' || table.game === 'vip') {
+    openProRouletteModal(table);
+    return;
+  }
+  const artHtml = `<div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,224,130,.35);margin-bottom:10px;"><img src="/assets/world/pit-blackjack-felt.jpg" alt="" style="width:100%;max-height:140px;object-fit:cover;display:block;"></div>`;
   const isDeal = table.game === 'blackjack';
   const isVip = table.game === 'vip';
   const winFrom = isVip ? 8 : 13;
   const ticketFrom = isVip ? 28 : 30;
-  const rules = isDeal
-    ? 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.'
-    : `The wheel lands on a number from 1 to 36. Land on ${winFrom} or higher to win. Land on ${ticketFrom} or higher and you get a Spin Ticket too.`;
+  const rules = 'You get a card and the House gets a card. High card wins, Aces are high, and a tie goes to you. Win with a Jack or better and you get a Spin Ticket too.';
   let turned = 0;
   let spinning = false;
   const playPit = () => {
@@ -2489,10 +2510,177 @@ export function getEffectiveNpcRadius(npc) {
   return npc?.id === 'kung-fu-carl' ? 2.4 : 1.35;
 }
 
-// ── Pier Prize Shop Modal (Phase 2) ───────────────────────────────────────────
-export function openPrizeShop() {
+// ── Professional Casino Roulette UI (Emerald & Velvet Speakeasy) ─────────────
+const ROULETTE_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const rouletteHistory = [];
+
+function openProRouletteModal(table) {
+  const isVip = table.game === 'vip';
+  const feltSrc = isVip ? '/assets/world/roulette-felt-speakeasy.jpg' : '/assets/world/roulette-felt-emerald.jpg';
+  const wheelSrc = '/assets/world/roulette-wheel-pro.png';
+  let betType = 'red';
+  let straightNum = 7;
+  let chipAmount = 0; // 0 = Free House Chip (always playable at 0 credits)
+  let wheelAngle = 0;
+  let spinning = false;
+
+  const evalBet = (n) => {
+    const isRed = ROULETTE_RED.has(n);
+    const isBlack = n > 0 && !isRed;
+    if (betType === 'red') return { hit: isRed, mult: 2 };
+    if (betType === 'black') return { hit: isBlack, mult: 2 };
+    if (betType === 'even') return { hit: n > 0 && n % 2 === 0, mult: 2 };
+    if (betType === 'odd') return { hit: n > 0 && n % 2 === 1, mult: 2 };
+    if (betType === 'low') return { hit: n >= 1 && n <= 18, mult: 2 };
+    if (betType === 'high') return { hit: n >= 19 && n <= 36, mult: 2 };
+    if (betType === 'd1') return { hit: n >= 1 && n <= 12, mult: 3 };
+    if (betType === 'd2') return { hit: n >= 13 && n <= 24, mult: 3 };
+    if (betType === 'd3') return { hit: n >= 25 && n <= 36, mult: 3 };
+    if (betType === 'straight') return { hit: n === straightNum, mult: 12 };
+    return { hit: false, mult: 0 };
+  };
+
+  const renderHistory = () => rouletteHistory.slice(0, 8).map(n => {
+    const cls = n === 0 ? 'green' : ROULETTE_RED.has(n) ? 'red' : 'black';
+    return `<span class="roulette-pill ${cls}">${n}</span>`;
+  }).join('') || '<span class="roulette-pill muted">No spins yet</span>';
+
+  const body = `
+    <div class="roulette-pro-table ${isVip ? 'speakeasy' : 'emerald'}" style="background-image:url('${feltSrc}')">
+      <div class="roulette-pro-top">
+        <div class="roulette-wheel-stage">
+          <img id="pro-roulette-wheel" src="${wheelSrc}" alt="Casino Roulette Wheel">
+          <div class="roulette-pointer" aria-hidden="true">▼</div>
+        </div>
+        <div class="roulette-info-col">
+          <div class="roulette-marquee" id="pro-roulette-history">${renderHistory()}</div>
+          <div class="roulette-readout" id="pro-roulette-readout" aria-live="polite">
+            <strong>${isVip ? 'Velvet Vault High-Roller Table' : 'Boardwalk Casino Roulette'}</strong>
+            <p>Choose your bet &amp; chip (Free House Chip always available), then spin!</p>
+          </div>
+          <div class="roulette-chips" role="group" aria-label="Chip wager">
+            <button type="button" class="chip-btn selected" data-chip="0">Free Chip</button>
+            <button type="button" class="chip-btn" data-chip="25">25 Bread</button>
+            <button type="button" class="chip-btn" data-chip="50">50 Bread</button>
+            <button type="button" class="chip-btn" data-chip="100">100 Bread</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="roulette-felt-grid" role="group" aria-label="Roulette bets">
+        <button type="button" class="felt-btn red selected" data-bet="red">RED (2×)</button>
+        <button type="button" class="felt-btn black" data-bet="black">BLACK (2×)</button>
+        <button type="button" class="felt-btn" data-bet="even">EVEN (2×)</button>
+        <button type="button" class="felt-btn" data-bet="odd">ODD (2×)</button>
+        <button type="button" class="felt-btn" data-bet="low">1–18 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="high">19–36 (2×)</button>
+        <button type="button" class="felt-btn" data-bet="d1">1st 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d2">2nd 12 (3×)</button>
+        <button type="button" class="felt-btn" data-bet="d3">3rd 12 (3×)</button>
+        <label class="felt-straight">
+          <input type="radio" name="r-straight" id="pro-straight-radio">
+          <span>Straight # (12×):</span>
+          <input type="number" id="pro-straight-num" min="0" max="36" value="${straightNum}">
+        </label>
+      </div>
+    </div>
+  `;
+
+  const spinPro = () => {
+    if (spinning) return;
+    const wager = chipAmount > 0 && (save.credits ?? 0) >= chipAmount ? chipAmount : 0;
+    const landed = Math.floor(Math.random() * 37);
+    const { hit, mult } = evalBet(landed);
+    const baseHouseWin = isVip ? 95 : 45;
+    const payout = hit ? (wager > 0 ? wager * mult : baseHouseWin) : (wager === 0 ? 15 : 0);
+    const ticket = hit && (isVip || landed >= 28 || betType === 'straight') ? 1 : 0;
+    const next = structuredClone(save);
+    next.credits = Math.max(0, (next.credits ?? 0) - wager + payout);
+    next.tickets = (next.tickets ?? 0) + ticket;
+    if (!writeSave(() => persistSave(next, save))) return;
+    Object.assign(save, next);
+
+    const finish = () => {
+      spinning = false;
+      rouletteHistory.unshift(landed);
+      const colorName = landed === 0 ? 'GREEN 0' : ROULETTE_RED.has(landed) ? `RED ${landed}` : `BLACK ${landed}`;
+      const readout = $('pro-roulette-readout');
+      const hist = $('pro-roulette-history');
+      if (hist) hist.innerHTML = renderHistory();
+      if (readout) {
+        readout.innerHTML = hit
+          ? `<strong>🎉 ${colorName} — WINNER!</strong><p>+${payout} Bread${ticket ? ' &amp; +1 🎟' : ''}${wager ? ` (wagered ${wager})` : ' (House Chip)'}</p>`
+          : `<strong>${colorName}</strong><p>${wager ? `Wager ${wager} Bread — try another spin!` : `+${payout} Bread on the House!`}</p>`;
+      }
+      updateWallet();
+    };
+
+    const wheel = $('pro-roulette-wheel');
+    if (!wheel || save.settings.reducedMotion) {
+      finish();
+      return;
+    }
+    spinning = true;
+    wheelAngle += 720 + Math.floor(Math.random() * 360);
+    wheel.style.transform = `rotate(${wheelAngle}deg)`;
+    const readout = $('pro-roulette-readout');
+    if (readout) readout.innerHTML = '<strong>Spinning the wheel…</strong><p>No more bets!</p>';
+    window.setTimeout(finish, 950);
+  };
+
+  openModal(
+    table.title,
+    body,
+    [
+      { label: '🎡 SPIN ROULETTE', className: 'spin-button', run: spinPro },
+      { label: 'Leave Table', className: 'quiet-button', run: closeModal },
+    ],
+    isVip ? 'THE VELVET VAULT · SPEAKEASY' : 'CASINO ROULETTE'
+  );
+
+  const root = $('modal-body');
+  root?.querySelectorAll('[data-bet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      betType = btn.dataset.bet;
+      root.querySelectorAll('[data-bet]').forEach(b => b.classList.toggle('selected', b === btn));
+      const r = $('pro-straight-radio');
+      if (r) r.checked = false;
+    });
+  });
+  $('pro-straight-num')?.addEventListener('input', e => {
+    straightNum = Math.max(0, Math.min(36, Number(e.target.value) || 0));
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+    const r = $('pro-straight-radio');
+    if (r) r.checked = true;
+  });
+  $('pro-straight-radio')?.addEventListener('change', () => {
+    betType = 'straight';
+    root?.querySelectorAll('[data-bet]').forEach(b => b.classList.remove('selected'));
+  });
+  root?.querySelectorAll('[data-chip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      chipAmount = Number(btn.dataset.chip) || 0;
+      root.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('selected', b === btn));
+    });
+  });
+}
+
+// ── Pier Prize Shop Modal (Phase 2 — 16 Items across Boutique & Emporium) ────
+export function openPrizeShop(storeFilter = null) {
   const owned = new Set(save.inventory?.owned ?? []);
-  const sections = SHOP_CATEGORIES.map(cat => {
+  const cats = storeFilter
+    ? SHOP_CATEGORIES.filter(c => c.store === storeFilter)
+    : SHOP_CATEGORIES;
+  const bg = storeFilter === 'boutique'
+    ? '/assets/shop-menus/shop-menu-boutique-bg.jpg'
+    : '/assets/shop-menus/shop-menu-emporium-bg.jpg';
+  const title = storeFilter === 'boutique'
+    ? 'Boardwalk Boutique'
+    : storeFilter === 'emporium'
+    ? 'Pier Souvenir Emporium'
+    : 'Boardwalk Pier Prize Shops';
+  const sections = cats.map(cat => {
     const items = SHOP_ITEMS.filter(item => item.category === cat.id);
     return `<section class="shop-section">
       <h3>${cat.label}</h3>
@@ -2500,6 +2688,7 @@ export function openPrizeShop() {
         const isOwned = owned.has(item.id);
         const canAfford = (save.credits ?? 0) >= item.price;
         return `<div class="shop-card ${isOwned ? 'owned' : ''}">
+          <img class="shop-item-icon" src="${item.icon}" alt="${item.name}">
           <strong>${item.name}</strong>
           <p>${item.desc}</p>
           <div class="shop-card-foot">
@@ -2511,10 +2700,16 @@ export function openPrizeShop() {
     </section>`;
   }).join('');
   openModal(
-    'Boardwalk Pier Prize Shop',
-    `<p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). Nothing here is required for slots or story.</p>${sections}`,
-    [{ label: 'Back to Pier', className: 'quiet-button', run: closeModal }],
-    'PRIZE SHOP'
+    title,
+    `<div class="shop-modal-wrap" style="background-image:linear-gradient(rgba(14,18,26,.84),rgba(14,18,26,.92)),url('${bg}')">
+      <p class="modal-lede">Optional keepsakes using your existing virtual Bread (<strong>${save.credits ?? 0}</strong>). Nothing here is required for slots or story.</p>
+      ${sections}
+    </div>`,
+    [
+      ...(storeFilter ? [{ label: 'Browse All 16 Pier Items', className: 'quiet-button', run: () => openPrizeShop(null) }] : []),
+      { label: 'Back to Pier', className: 'quiet-button', run: closeModal },
+    ],
+    'PIER PRIZE SHOP'
   );
   $('modal-body')?.querySelectorAll('[data-buy-id]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2523,7 +2718,7 @@ export function openPrizeShop() {
       if (!writeSave(() => persistSave(res.nextSave, save))) return;
       Object.assign(save, res.nextSave);
       updateWallet();
-      openPrizeShop();
+      openPrizeShop(storeFilter);
     });
   });
 }
