@@ -1,5 +1,5 @@
 // Bump the number on EVERY deploy, including art-only changes. Keep the prefix: old caches are found by it.
-const CACHE = 'boardwalk-bets-shell-v47';
+const CACHE = 'boardwalk-bets-shell-v48';
 const SHELL = [
   './',
   './styles.css',
@@ -57,8 +57,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     if (!storable(response)) throw new Error(`${path} ${response.status}`);
     await cache.put(abs(path), response);
   }));
-  // One missing picture must not cancel offline play; the page asks again later for any that failed.
-  await fillArt();
+  // Do not block activation on all ~400 media files; warm them in the background after activate.
   await self.skipWaiting();
 })()));
 
@@ -98,6 +97,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
     if (key.startsWith('boardwalk-bets-shell-') && key !== CACHE) await caches.delete(key);
   }
   await self.clients.claim();
+  void fillArt().catch(() => {});
 })()));
 
 self.addEventListener('message', event => {
@@ -105,13 +105,36 @@ self.addEventListener('message', event => {
   event.waitUntil(fillArt().then(status => event.source?.postMessage({ type: 'offline-status', ...status })));
 });
 
-// Saved copy first, so weak or dead Wi-Fi never leaves the game waiting. New versions arrive through a new CACHE name.
+// Network-first for HTML & app shell so online players always get the latest deploy on first refresh;
+// cache-first for heavy art/music/voices, with full offline fallback for everything.
+const isShellRequest = (request, url) =>
+  request.mode === 'navigate'
+  || url.pathname === '/'
+  || url.pathname.endsWith('.js')
+  || url.pathname.endsWith('.css')
+  || url.pathname.endsWith('.json')
+  || url.pathname.endsWith('.webmanifest');
+
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || NETWORK_ONLY.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = event.request.mode === 'navigate' ? abs('./') : event.request;
+    if (isShellRequest(event.request, url)) {
+      try {
+        const fresh = await fetch(event.request, { cache: 'no-cache' });
+        if (storable(fresh)) {
+          await cache.put(key, fresh.clone());
+          return fresh;
+        }
+      } catch {
+        // Offline or slow network: fall back to cached shell below.
+      }
+      const hit = await cache.match(key);
+      if (hit) return hit;
+      return fetch(event.request);
+    }
     const hit = await cache.match(key);
     if (hit) return hit;
     const fresh = await fetch(event.request);
