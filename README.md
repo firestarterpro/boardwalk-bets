@@ -120,6 +120,6 @@ npm run simulate  # Headless math, recovery, bays, NPC & save simulation
 ## Collaboration Workflow
 
 - `main` holds the current organized playable game (so Copilot 365, ChatGPT, and GitHub browsing always show the real project).
-- `firestarterpro` (owner, `admin`) develops on `feat/gameplay-reconstruction` (local checkout: `C:\Templar Archives\Boardwalk Bets`).
+- `firestarterpro` (owner, `admin`) develops on `feat/gameplay-reconstruction` (local checkout: `C:\Templar Archives\Robotics Facility\Boardwalk Bets`).
 - `flipklick` (collaborator, `write`) develops on the `flipklick` branch in a separate clone/worktree and opens PRs back for review.
 - New to the repo? Start with [docs/FLIPKLICK_START.md](docs/FLIPKLICK_START.md) for copy-paste prompts for **OpenCode**, **Copilot 365**, and **ChatGPT**.
