@@ -19,7 +19,7 @@ If sources conflict, follow the higher authority and correct the stale source. D
 - Canonical GitHub repository: `firestarterpro/boardwalk-bets`.
 - Branches:
   - `main`: live, organized playable game (default branch for browsing, Copilot 365, and ChatGPT).
-  - `feat/gameplay-reconstruction`: owner (`firestarterpro`, `admin`) active development branch (local checkout: `C:\Templar Archives\Boardwalk Bets`).
+  - `feat/gameplay-reconstruction`: owner (`firestarterpro`, `admin`) active development branch (local checkout: `C:\Templar Archives\Robotics Facility\Boardwalk Bets`).
   - `flipklick`: collaborator (`flipklick`, `write` push access) development branch. Use a separate clone or worktree; open PRs back for review.
 - Before editing, fetch and inspect remote branches, current checkout, `git status`, recent commits, and open PRs. Never reset, force-push, clean, discard, or overwrite someone else's uncommitted work.
 - Identify the actual GitHub account, branch, machine, and worktree being used. Keep human decisions distinct from AI proposals and work.
