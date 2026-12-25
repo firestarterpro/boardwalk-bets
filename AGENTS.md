@@ -28,7 +28,7 @@ If sources conflict, follow the higher authority and correct the stale source. D
   - **Funk Brawls (`public/src/brawl/brawl.js` / `brawlPerk`)** — **OWNER-APPROVED 2026-12-23** as an optional side game (reconciled in `docs/MASTER_PLAN.md` §19).
   - **Pier & Prize Shops** — **OWNER-APPROVED 2026-12-23** as bounded virtual-credit-only shops (cosmetics, cabin decorations, collectibles; no extra currency).
   - **`Word Dice`** (listed in `docs/MASTER_PLAN.md` §19) — planned, not yet implemented.
-- Collaborator onboarding prompts for OpenCode, Copilot 365, and ChatGPT live in `docs/FLIPKLICK_START.md`.
+- **Startup protocol for `flipklick`:** When the user says **`Start Protocol Flipklick Launch`** (or runs `/flipklick-launch`), load `.opencode/skills/flipklick-launch/SKILL.md` (command: `.opencode/commands/flipklick-launch.md`), run `node tools/flipklick-launch.mjs`, verify `flipklick` auth/branch without overwriting uncommitted edits, present choices **A–F**, and generate live prompts for Copilot, ChatGPT, and Codex. One-time global install for fresh OpenCode sessions: `tools/setup-flipklick-opencode.ps1`. Details: `docs/FLIPKLICK_START.md`.
 
 ## Product rules
 
